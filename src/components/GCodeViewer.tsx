@@ -3137,7 +3137,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
         if (showToolRef.current) {
           const wpos = simulationRendering ? simulationToolPosRef.current : store.status.wpos
           if (!wpos) return
-          drawToolPosition(ctx, t, wpos.x, wpos.y, running)
+          drawToolPosition(ctx, t, wpos.z, wpos.x, running)
         }
         return
       }
@@ -3178,7 +3178,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       if (showToolRef.current) {
         const wpos = simulationRendering ? simulationToolPosRef.current : store.status.wpos
         if (!wpos) return
-        drawToolPosition(ctx, t, wpos.x, wpos.y, running)
+        drawToolPosition(ctx, t, wpos.z, wpos.x, running)
       }
     }
   }
