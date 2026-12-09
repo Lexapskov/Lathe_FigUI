@@ -1,7 +1,7 @@
 import { uiText as __uiText } from './i18n'
 import { sendRaw, sendRealtime } from './ws'
 
-const CRITICAL_ALARMS = new Set([1, 2, 13, 16])
+const CRITICAL_ALARMS = new Set([1, 2, 13, 16, 17])
 
 export function alarmRequiresSoftReset(alarmCode: number | undefined) {
   return alarmCode != null && CRITICAL_ALARMS.has(alarmCode)
