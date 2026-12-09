@@ -101,6 +101,15 @@ export function DRO({
   const [pendingAxisAction, setPendingAxisAction] = useState<PendingAxisAction | null>(null)
   const [pendingAxisActionStarted, setPendingAxisActionStarted] = useState(false)
   const [workOriginOpen, setWorkOriginOpen] = useState(false)
+  const [xDiameterMode, setXDiameterMode] = useState(() => localStorage.getItem("lathe.xDiameterMode") === "true")
+  function toggleXDiameterMode() {
+    setXDiameterMode(prev => {
+      const next = !prev
+      localStorage.setItem("lathe.xDiameterMode", String(next))
+      return next
+    })
+  }
+  const displayCoord = (ax: string, val: number) => (ax === "X" && xDiameterMode ? val * 2 : val)
   const workOriginRef = useRef<HTMLDivElement>(null)
   const pos = activePosition(status, positionMode)
   const isPortrait = useIsPortrait()
@@ -252,13 +261,18 @@ export function DRO({
   }
 
   function openAxisEditor(axis: string, mode: AxisPositionMode, value: number) {
-    if (!axisEntryDisabled) setAxisEditor({ axis, mode, value, units })
+    if (!axisEntryDisabled) setAxisEditor({ axis, mode, value: displayCoord(axis, value), units })
   }
 
   function applyAxisPosition(action: AxisPositionAction, input: string) {
     if (!axisEditor || axisEntryDisabled) return false
     const { axis, mode, units: entryUnits } = axisEditor
-    if (!sendAxisPosition(action, axis, mode, input, entryUnits)) return false
+    let effectiveInput = input
+    if (axis === "X" && xDiameterMode) {
+      const parsed = Number.parseFloat(input.replace(",", "."))
+      if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
+    }
+    if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
       setPendingAxisAction({ kind: 'move', axis })
       setPendingAxisActionStarted(false)
@@ -367,8 +381,7 @@ export function DRO({
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax}
-            </span>
+              {ax === "X" && xDiameterMode ? "XØ" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-2 gap-2 min-w-0">
                 <button
@@ -380,7 +393,7 @@ export function DRO({
                   className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordBothSize}`}
                   style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}
                 >
-                  {formatAxisCoord(wCoords[ax], ax, units)}
+                  {formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}
                 </button>
                 <button
                   disabled={axisEntryDisabled}
@@ -391,7 +404,7 @@ export function DRO({
                   className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordBothSize}`}
                   style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-muted)' }}
                 >
-                  {formatAxisCoord(mCoords[ax], ax, units)}
+                  {formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}
                 </button>
               </div>
             ) : (
@@ -404,7 +417,7 @@ export function DRO({
                 className={`flex-1 text-right font-mono tabular-nums tracking-tight rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordSingleSize}`}
                 style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}
               >
-                {formatAxisCoord(coordValues[ax], ax, units)}
+                {formatAxisCoord(displayCoord(ax, coordValues[ax]), ax, units)}
               </button>
             )}
             {!shouldHideMotionControls && (
@@ -570,6 +583,18 @@ export function DRO({
           <span className="text-text-primary">{formatFeedRate(status.feed, units)}</span>
           <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>{droFeedUnitLabel(units)}</span>
         </div>
+        <button
+          type="button"
+          onClick={toggleXDiameterMode}
+          title={xDiameterMode ? "Режим диаметра (X × 2). Нажмите для переключения на радиус" : "Режим радиуса (X × 1). Нажмите для переключения на диаметр"}
+          className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
+            xDiameterMode
+              ? "bg-accent/20 border-accent text-accent"
+              : "bg-elevated border-border text-text-muted hover:text-text-primary"
+          }`}
+        >
+          {xDiameterMode ? "X: Ø" : "X: R"}
+        </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
           <span className="text-text-primary">{status.spindle}</span>
