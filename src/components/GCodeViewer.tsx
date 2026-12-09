@@ -556,11 +556,11 @@ function drawSegment(
     return
   }
 
+  const z = seg.z0 + (seg.z1 - seg.z0) * clampedFraction
   const x = seg.x0 + (seg.x1 - seg.x0) * clampedFraction
-  const y = seg.y0 + (seg.y1 - seg.y0) * clampedFraction
   ctx.beginPath()
   ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
-  ctx.lineTo(t.ox + x * t.scale, t.oy - y * t.scale)
+  ctx.lineTo(t.ox + z * t.scale, t.oy - x * t.scale)
   ctx.stroke()
 }
 
