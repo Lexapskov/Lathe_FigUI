@@ -336,9 +336,9 @@ function ContWedge({ dir, axis, sign, feed, disabled, hover, onHover, activeKeys
 
 
 const DIRS = [
-  { axis: "X", sign: 1 as const, dir: 0, label: "+X", color: "var(--danger)" },
+  { axis: "X", sign: -1 as const, dir: 0, label: "−X", color: "var(--danger)" },
   { axis: "Z", sign: 1 as const,  dir: 1, label: "+Z", color: "var(--info)" },
-  { axis: "X", sign: -1 as const, dir: 2, label: "−X", color: "var(--danger)" },
+  { axis: "X", sign: 1 as const, dir: 2, label: "+X", color: "var(--danger)" },
   { axis: "Z", sign: -1 as const, dir: 3, label: "−Z", color: "var(--info)" },
 ]
 
@@ -849,8 +849,8 @@ function useKeyboardJog(
       switch (e.key) {
         case 'ArrowRight': axis = 'Z'; sign =  1; break
         case 'ArrowLeft':  axis = 'Z'; sign = -1; break
-        case 'ArrowUp':    axis = 'X'; sign =  1; break
-        case 'ArrowDown':  axis = 'X'; sign = -1; break
+        case 'ArrowUp':    axis = 'X'; sign = -1; break
+        case 'ArrowDown':  axis = 'X'; sign =  1; break
         case '+': case '=': axis = 'Z'; sign =  1; break
         case '-':           axis = 'Z'; sign = -1; break
         default: return
