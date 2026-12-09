@@ -28,7 +28,7 @@ function applyThemeClass(theme: Theme) {
 }
 
 const _savedTheme = localStorage.getItem('theme')
-const _initialTheme: Theme = isValidTheme(_savedTheme) ? _savedTheme : 'midnight-dark'
+const _initialTheme: Theme = isValidTheme(_savedTheme) ? _savedTheme : 'dark'
 applyThemeClass(_initialTheme)
 
 
