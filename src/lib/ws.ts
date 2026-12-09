@@ -878,7 +878,10 @@ function persistPageId() {
 // Public send API
 // ──────────────────────────────────────────────────────────────────────────
 
-export function sendRaw(cmd: string) {
+import { convertManualCommandForLathe } from './latheGcode'
+
+export function sendRaw(rawCmd: string) {
+  const cmd = convertManualCommandForLathe(rawCmd)
   // An acknowledged G-code stream owns the normal response channel. Letting a
   // terminal, plugin, or UI command enter the queue here would make its `ok`
   // indistinguishable from a program-block acknowledgement. During an SD job
