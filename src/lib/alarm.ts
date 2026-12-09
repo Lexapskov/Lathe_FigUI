@@ -17,6 +17,9 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
   if (alarmRequiresSoftReset(alarmCode)) {
     if (!confirm(__uiText("lib.alarm.notice.1", "This alarm requires a soft reset to clear. Continue?"))) return
     sendRealtimeNow(0x18)
+    setTimeout(() => {
+      sendRaw('$X')
+    }, 650)
     return
   }
 
