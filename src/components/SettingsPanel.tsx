@@ -1188,12 +1188,12 @@ function FirmwareTab() {
     setUiChecking(true);
     setUiMsg(null);
     try {
-      const res = await fetch(`https://github.io{Date.now()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch("https://lexapskov.github.io/Lathe_FigUI/version.json?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      setUiReleaseTag(data.version ?? "latest");
+      setUiReleaseTag(data.version || "latest");
       setUiAssetId(1);
-      setUiMsg(`Доступна сборка: ${data.version}`);
+      setUiMsg("Доступна сборка: " + (data.version || "latest"));
     } catch (e) {
       setUiMsg(e instanceof Error ? e.message : "Ошибка проверки обновлений");
     } finally {
@@ -1204,16 +1204,16 @@ function FirmwareTab() {
   async function installLatheUiRelease() {
     if (!uiAssetId || jobRunning) return;
     setUiUpdating(true);
-    setUiMsg("Скачивание index.html.gz с GitHub Pages...");
+    setUiMsg("Скачивание index.html.gz...");
     try {
-      const res = await fetch(`https://github.io{Date.now()}`);
-      if (!res.ok) throw new Error(`Ошибка загрузки: ${res.status}`);
+      const res = await fetch("https://lexapskov.github.io/Lathe_FigUI/index.html.gz?t=" + Date.now());
+      if (!res.ok) throw new Error("Ошибка загрузки: " + res.status);
       const buf = await res.arrayBuffer();
       const file = new File([buf], "index.html.gz", { type: "application/gzip" });
       setUiMsg("Загрузка в память ESP32...");
       const { uploadFile } = await import("../lib/http");
       await uploadFile("/", file, "local");
-      setUiMsg(`Готово! Установлена сборка ${uiReleaseTag}. Обновите страницу (F5).`);
+      setUiMsg("Готово! Установлена сборка " + uiReleaseTag + ". Обновите страницу (F5).");
     } catch (e) {
       setUiMsg(e instanceof Error ? e.message : "Не удалось обновить интерфейс");
     } finally {
