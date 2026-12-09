@@ -1,4 +1,6 @@
 import { defineConfig } from 'vite'
+import { execSync } from 'node:child_process'
+const latheUiVersion = (() => { try { return execSync('git describe --tags --always').toString().trim(); } catch { return 'v0.3.0'; } })()
 import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import tailwindMangle from 'unplugin-tailwindcss-mangle/vite'
@@ -27,7 +29,7 @@ const shouldMangleClass = (className: string) =>
   !mangleReservedPrefixes.some((prefix) => className.startsWith(prefix))
 
 export default defineConfig(({ mode }) => ({
-  define: { __FIGUI_LOCALE__: JSON.stringify(process.env.VITE_FIGUI_LOCALE || 'en'), __CONFIG_STUDIO_BUILD__: JSON.stringify(configStudioBuildId()), __FIGUI_LANGUAGES__: JSON.stringify(enabledLanguages().map(({ code, name }) => ({ code, name }))) },
+  define: { __LATHE_UI_VERSION__: JSON.stringify(latheUiVersion), __FIGUI_LOCALE__: JSON.stringify(process.env.VITE_FIGUI_LOCALE || 'en'), __CONFIG_STUDIO_BUILD__: JSON.stringify(configStudioBuildId()), __FIGUI_LANGUAGES__: JSON.stringify(enabledLanguages().map(({ code, name }) => ({ code, name }))) },
   resolve: {
     alias: {
       'react':             'preact/compat',

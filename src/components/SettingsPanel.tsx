@@ -1866,9 +1866,10 @@ export function SettingsPanel({
     );
   }
 
+  const filterOutAxisY = (arr: Setting[]) => arr.filter(s => !/^\/?axes\/y(?:\/|$)/i.test(s.P));
   async function load(force = false) {
     if (!force && cachedSettings) {
-      setSettings(cachedSettings);
+      setSettings(filterOutAxisY(cachedSettings));
       setError("");
       return;
     }
@@ -1876,7 +1877,7 @@ export function SettingsPanel({
     setLoading(true);
     setError("");
     try {
-      setSettings(await loadControllerConfigSettings(force));
+      setSettings(filterOutAxisY(await loadControllerConfigSettings(force)));
     } catch (e) {
       setError(e instanceof Error ? e.message : __uiText("components.SettingsPanel.late_coverage.12", "Failed to load settings"));
     } finally {
@@ -1891,7 +1892,7 @@ export function SettingsPanel({
 
   useEffect(() => {
     if (cachedSettings) {
-      setSettings(cachedSettings);
+      setSettings(filterOutAxisY(cachedSettings));
       setError("");
     }
   }, [cachedSettings]);
@@ -1920,7 +1921,7 @@ export function SettingsPanel({
       p,
       v,
     );
-    setSettings(updatedSettings);
+    setSettings(filterOutAxisY(updatedSettings));
     useMachineStore.getState().setControllerConfigSettings(updatedSettings);
 
     if (setting?.F === "tree") {
