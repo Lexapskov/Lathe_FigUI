@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from '../icons'
 import { ProgramExecutionPanel } from './ProgramExecutionPanel'
 import { TabletTabbedPanel } from './TabletTabbedPanel'
 import { GCodeViewer } from './GCodeViewer'
+import { MiniTerminal } from './MiniTerminal'
 import { FileManager } from './FileManager'
 import { Macros } from './Macros'
 import { ProbePanel } from './ProbePanel'
@@ -154,10 +155,11 @@ export function TabletAccordion({
                   <ChevronDown size={22} />
                 </button>
               </div>
-              <div className="flex-1 min-h-0 overflow-hidden">
-                <div className={`h-full flex flex-col gap-3 p-3 overflow-y-auto ${tabletTab !== 'viewer' ? 'hidden' : ''}`}>
+              <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                <div className={`flex-1 min-h-0 flex flex-col gap-3 p-3 overflow-y-auto ${tabletTab !== 'viewer' ? 'hidden' : ''}`}>
                   <GCodeViewer className="flex-1 min-h-[300px]" isTablet fitToViewSignal={expanded === 'visualizer'} />
                 </div>
+                {tabletTab === 'viewer' && <div className="px-3 pb-3 shrink-0"><MiniTerminal /></div>}
                 {!isPortrait && tabletTab === 'files' && <FileManager isTablet />}
                 {tabletTab === 'macros' && <Macros isTablet />}
                 {tabletTab === 'tooling' && hasManualATC && (
