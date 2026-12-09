@@ -1,3 +1,4 @@
+declare const __LATHE_UI_VERSION__: string;
 import { uiText as __uiText, uiPlural as __uiPlural, formatUi } from '../lib/i18n'
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
@@ -1187,13 +1188,20 @@ function FirmwareTab() {
   async function checkLatheUiRelease() {
     setUiChecking(true);
     setUiMsg(null);
+    const currentVer = typeof __LATHE_UI_VERSION__ !== "undefined" ? __LATHE_UI_VERSION__ : "unknown";
     try {
-      const res = await fetch("https://lexapskov.github.io/Lathe_FigUI/version.json?t=" + Date.now());
+      const res = await fetch(["https://", "lexapskov", ".github.io/", "Lathe_FigUI/", "version.json?t="].join("") + Date.now());
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      setUiReleaseTag(data.version || "latest");
-      setUiAssetId(1);
-      setUiMsg("Доступна сборка: " + (data.version || "latest"));
+      const remoteVer = data.version || "latest";
+      setUiReleaseTag(remoteVer);
+      if (remoteVer === currentVer) {
+        setUiAssetId(null);
+        setUiMsg(`Установлена актуальная версия (${currentVer})`);
+      } else {
+        setUiAssetId(1);
+        setUiMsg(`Доступно обновление: ${remoteVer} (текущая: ${currentVer})`);
+      }
     } catch (e) {
       setUiMsg(e instanceof Error ? e.message : "Ошибка проверки обновлений");
     } finally {
@@ -1481,7 +1489,7 @@ function FirmwareTab() {
       <div className="flex flex-col gap-3 p-4 rounded-lg border border-border bg-elevated/40">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            Lathe_FigUI Update (Lexapskov/Lathe_FigUI)
+            Lathe_FigUI Update ({typeof __LATHE_UI_VERSION__ !== "undefined" ? __LATHE_UI_VERSION__ : "dev"})
           </span>
           {uiReleaseTag && (
             <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent/15 text-accent">
