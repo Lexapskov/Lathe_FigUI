@@ -1,5 +1,6 @@
 import { uiText as __uiText } from './i18n'
 import { sendRaw, sendRealtime } from './ws'
+import { useMachineStore } from '../store'
 
 const CRITICAL_ALARMS = new Set([1, 2, 13, 16, 17])
 
@@ -21,4 +22,10 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
   }
 
   sendRaw('$X')
+  // Если контроллер не сбросил тревогу по $X (например, ALARM:17 без кода в статусе) — выполняем мягкий сброс
+  setTimeout(() => {
+    if (useMachineStore.getState().status.state === 'Alarm') {
+      sendRealtime(0x18)
+    }
+  }, 450)
 }
