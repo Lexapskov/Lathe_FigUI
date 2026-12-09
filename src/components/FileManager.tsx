@@ -658,8 +658,14 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
   }, []);
 
   useEffect(() => {
+    const refreshLocalFiles = () => {
+      invalidateFileCache();
+      if (_fmLastFs === "local") load("/", "local");
+    };
+    window.addEventListener("files:refresh-local", refreshLocalFiles);
     window.addEventListener("files:open-config-editor", openConfigEditor);
     return () => {
+      window.removeEventListener("files:refresh-local", refreshLocalFiles);
       window.removeEventListener("files:open-config-editor", openConfigEditor);
     };
   }, [openConfigEditor]);

@@ -2989,6 +2989,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     const newName = `G8_${cleanOrig}`
     try {
       await saveFileContent("/", newName, converted, "local")
+      window.dispatchEvent(new Event("files:refresh-local"))
       await store.loadFile(`/littlefs/${newName}`)
     } catch (e) {
       alert(e instanceof Error ? e.message : "Не удалось сохранить файл " + newName)
