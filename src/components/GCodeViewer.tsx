@@ -523,10 +523,10 @@ function drawSegment(
     const arc = getArcGeometry(seg)
     const numSubs = Math.max(8, Math.min(64, Math.ceil(arc.sweep * arc.r * 4)))
     ctx.beginPath()
-    ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
+    ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy + seg.x0 * t.scale)
     for (let i = 1; i <= numSubs; i++) {
       const point = getArcPoint(seg, arc, clampedFraction * i / numSubs)
-      ctx.lineTo(t.ox + point.z * t.scale, t.oy - point.x * t.scale)
+      ctx.lineTo(t.ox + point.z * t.scale, t.oy + point.x * t.scale)
     }
     ctx.stroke()
     return
@@ -549,8 +549,8 @@ function drawSegment(
 
     if (arc.r * t.scale < 2) {
       ctx.beginPath()
-      ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
-      ctx.lineTo(t.ox + seg.z1 * t.scale, t.oy - seg.x1 * t.scale)
+      ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy + seg.x0 * t.scale)
+      ctx.lineTo(t.ox + seg.z1 * t.scale, t.oy + seg.x1 * t.scale)
       ctx.stroke()
     }
     return
@@ -559,8 +559,8 @@ function drawSegment(
   const z = seg.z0 + (seg.z1 - seg.z0) * clampedFraction
   const x = seg.x0 + (seg.x1 - seg.x0) * clampedFraction
   ctx.beginPath()
-  ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
-  ctx.lineTo(t.ox + z * t.scale, t.oy - x * t.scale)
+  ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy + seg.x0 * t.scale)
+  ctx.lineTo(t.ox + z * t.scale, t.oy + x * t.scale)
   ctx.stroke()
 }
 
@@ -1353,7 +1353,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, t: Transf
   ctx.textBaseline = 'bottom'
   const startY = Math.floor(-t.oy / pxSpacing) * pxSpacing
   for (let py = startY + (t.oy % pxSpacing + pxSpacing) % pxSpacing; py < h; py += pxSpacing) {
-    const mmVal = -(py - t.oy) / t.scale
+    const mmVal = (py - t.oy) / t.scale
     ctx.beginPath()
     ctx.moveTo(0, py)
     ctx.lineTo(w, py)
@@ -1422,7 +1422,7 @@ function drawOrigin(ctx: CanvasRenderingContext2D, t: Transform) {
   ctx.strokeStyle = AXIS_X_COLOR
   ctx.beginPath()
   ctx.moveTo(t.ox, t.oy)
-  ctx.lineTo(t.ox, t.oy - len)
+  ctx.lineTo(t.ox, t.oy + len)
   ctx.stroke()
   ctx.fillStyle = ORIGIN_COLOR
   ctx.beginPath()
@@ -1450,7 +1450,7 @@ function drawToolPosition(
   isRunning: boolean,
 ) {
   const sx = t.ox + wx * t.scale
-  const sy = t.oy - wy * t.scale
+  const sy = t.oy + wy * t.scale
 
   const glowR = isRunning ? 14 : 10
   const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowR)
@@ -4377,13 +4377,11 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
             viewBox="0 0 76 76"
             aria-hidden="true"
           >
-            <line x1="20" y1="56" x2="50" y2="56" stroke={AXIS_Z_COLOR} strokeWidth="2.4" strokeLinecap="round" />
-            <polygon points={getArrowHeadPoints(20, 56, 50, 56, 6)} fill={AXIS_Z_COLOR} />
-            <line x1="20" y1="56" x2="20" y2="26" stroke={AXIS_X_COLOR} strokeWidth="2.4" strokeLinecap="round" />
-            <polygon points={getArrowHeadPoints(20, 56, 20, 26, 6)} fill={AXIS_X_COLOR} />
-            <circle cx="20" cy="56" r="3" fill="rgba(240,160,48,0.9)" />
-            <text x="58" y="60" fontSize="10" fill={AXIS_Z_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">Z</text>
-            <text x="16" y="18" fontSize="10" fill={AXIS_X_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">X</text>
+            <line x1="20" y1="24" x2="50" y2="24" stroke={AXIS_Z_COLOR} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points={getArrowHeadPoints(20, 24, 50, 24, 6)} fill={AXIS_Z_COLOR} />
+            <line x1="20" y1="24" x2="20" y2="54" stroke={AXIS_X_COLOR} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points={getArrowHeadPoints(20, 24, 20, 54, 6)} fill={AXIS_X_COLOR} />
+            <text x="16" y="66" fontSize="10" fill={AXIS_X_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">X</text>
           </svg>
         )}
       </div>
