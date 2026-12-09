@@ -235,7 +235,8 @@ function useHoldJog(
       return
     }
 
-    const dist = sign * step
+    const isXDiameter = axis === "X" && localStorage.getItem("lathe.xDiameterMode") === "true"
+    const dist = sign * (isXDiameter ? step / 2 : step)
     sendRaw(`$J=G91 G21 F${feed} ${axis}${dist}`)
     setActiveStepJog({
       active: true,
