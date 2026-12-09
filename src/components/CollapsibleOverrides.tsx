@@ -18,17 +18,17 @@ export function CollapsibleOverrides({ isTablet = false }: { isTablet?: boolean 
       <button
         type="button"
         className={`panel-header text-left font-bold cursor-pointer flex justify-between items-center ${
-          isTablet ? 'text-xl py-3.5' : 'text-base py-2.5'
+          isTablet ? 'text-lg py-2.5' : 'text-base py-2'
         } ${open ? 'border-b border-border' : ''}`}
         onClick={() => setOpen(v => !v)}
       >
         <span className="uppercase tracking-wide">
           {__uiText("components.TabletAccordion.overrides.1", "Overrides")}
         </span>
-        {open ? <ChevronDown size={isTablet ? 22 : 18} /> : <ChevronRight size={isTablet ? 22 : 18} />}
+        {open ? <ChevronDown size={isTablet ? 20 : 18} /> : <ChevronRight size={isTablet ? 20 : 18} />}
       </button>
       {open && (
-        <div className="flex flex-col gap-0 p-0 max-h-[45vh] overflow-y-auto">
+        <div className="flex flex-col gap-0 p-0 [&_.panel-header]:hidden">
           <OverridesPanel className="border-none shadow-none p-0" isTablet={isTablet} />
         </div>
       )}

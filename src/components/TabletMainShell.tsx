@@ -21,7 +21,7 @@ interface TabletMainShellProps {
 }
 
 const TABLET_LEFT_COLUMN_CLASS =
-  'flex flex-col gap-2 portrait:shrink-0 landscape:flex-1 landscape:basis-1/2 landscape:min-h-0 landscape:overflow-y-auto'
+  'flex flex-col gap-2 portrait:shrink-0 landscape:flex-1 landscape:basis-1/2 landscape:min-h-0 landscape:overflow-y-auto pr-0.5'
 
 function TabletLeftColumn({
   jogPlugin,
@@ -36,7 +36,7 @@ function TabletLeftColumn({
       <div className="shrink-0 min-w-0">
         <DRO isTablet />
       </div>
-      <div className="flex-1 min-w-0 min-h-[260px]">
+      <div className="flex-1 flex flex-col min-w-0 min-h-[340px]">
         {jogPlugin ? (
           <div className="panel flex flex-col h-full min-h-0 overflow-hidden">
             <PluginFrame plugin={jogPlugin} onClose={onCloseJogPlugin} inline />
