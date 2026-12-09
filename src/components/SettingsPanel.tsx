@@ -1178,6 +1178,55 @@ function FirmwareTab() {
     ? cmpVer(latestStable.tag_name, currentVer) > 0
     : false;
 
+  const [uiReleaseTag, setUiReleaseTag] = useState<string | null>(null);
+  const [uiAssetId, setUiAssetId] = useState<number | null>(null);
+  const [uiChecking, setUiChecking] = useState(false);
+  const [uiUpdating, setUiUpdating] = useState(false);
+  const [uiMsg, setUiMsg] = useState<string | null>(null);
+
+  async function checkLatheUiRelease() {
+    setUiChecking(true);
+    setUiMsg(null);
+    try {
+      const res = await fetch("https://github.com");
+      if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
+      const data = await res.json();
+      const asset = Array.isArray(data.assets)
+        ? data.assets.find((a: { name?: string }) => a.name === "index.html.gz")
+        : null;
+      if (!asset) throw new Error("В последнем релизе не найден файл index.html.gz");
+      setUiReleaseTag(data.tag_name ?? "latest");
+      setUiAssetId(asset.id);
+      setUiMsg(`Доступен релиз: ${data.tag_name}`);
+    } catch (e) {
+      setUiMsg(e instanceof Error ? e.message : "Ошибка проверки обновлений");
+    } finally {
+      setUiChecking(false);
+    }
+  }
+
+  async function installLatheUiRelease() {
+    if (!uiAssetId || jobRunning) return;
+    setUiUpdating(true);
+    setUiMsg("Скачивание index.html.gz с GitHub...");
+    try {
+      const res = await fetch(`https://github.com{uiAssetId}`, {
+        headers: { Accept: "application/octet-stream" },
+      });
+      if (!res.ok) throw new Error(`Ошибка загрузки: ${res.status}`);
+      const textOrBuf = await res.arrayBuffer();
+      const file = new File([textOrBuf], "index.html.gz", { type: "application/gzip" });
+      setUiMsg("Загрузка в память ESP32...");
+      const { uploadFile } = await import("../lib/http");
+      await uploadFile("/", file, "local");
+      setUiMsg(`Готово! Установлена версия ${uiReleaseTag}. Обновите страницу (F5).`);
+    } catch (e) {
+      setUiMsg(e instanceof Error ? e.message : "Не удалось обновить интерфейс");
+    } finally {
+      setUiUpdating(false);
+    }
+  }
+
   return (
     <div className="flex flex-col divide-y divide-border max-w-lg">
       {jobRunning && !busy && (
@@ -1434,6 +1483,43 @@ function FirmwareTab() {
           <Upload size={14} />
           {__uiText("components.SettingsPanel.flash_firmware.1", "Flash Firmware")}
         </button>
+      </div>
+      <div className="flex flex-col gap-3 p-4 rounded-lg border border-border bg-elevated/40">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+            Lathe_FigUI Update (Lexapskov/Lathe_FigUI)
+          </span>
+          {uiReleaseTag && (
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent/15 text-accent">
+              {uiReleaseTag}
+            </span>
+          )}
+        </div>
+        {uiMsg && (
+          <div className="text-xs text-text-muted font-mono bg-surface/80 px-2.5 py-1.5 rounded border border-border">
+            {uiMsg}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={uiChecking || uiUpdating}
+            onClick={checkLatheUiRelease}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium border border-border bg-surface hover:border-accent/60 text-text-primary transition-colors disabled:opacity-40"
+          >
+            <RefreshCw size={14} className={uiChecking ? "animate-spin" : ""} />
+            Проверить релиз
+          </button>
+          <button
+            type="button"
+            disabled={!uiAssetId || uiChecking || uiUpdating || jobRunning}
+            onClick={installLatheUiRelease}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium bg-accent text-white hover:bg-accent/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Upload size={14} />
+            Обновить UI
+          </button>
+        </div>
       </div>
     </div>
   );
