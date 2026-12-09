@@ -16,6 +16,7 @@ import { startWatchdog, stopWatchdog } from './lib/jogWatchdog'
 import { Header } from './components/Header'
 import { DRO } from './components/DRO'
 import { TabletJogPad } from './components/JogPad'
+import { CollapsibleOverrides } from './components/CollapsibleOverrides'
 import { ProbeOrProgramPanel } from './components/ProgramExecutionPanel'
 
 import { GCodeViewer } from './components/GCodeViewer'
@@ -877,6 +878,7 @@ function AppContent() {
             ) : (
               <TabletJogPad />
             )}
+            <CollapsibleOverrides />
             <ProbeOrProgramPanel />
           </div>
         )}

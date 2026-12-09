@@ -1,5 +1,6 @@
 import { DRO } from './DRO'
 import { TabletJogPad } from './JogPad'
+import { CollapsibleOverrides } from './CollapsibleOverrides'
 import { TabletAccordion } from './TabletAccordion'
 import { TabletCompactLandscapeLayout } from './TabletCompactLandscapeLayout'
 import { PluginFrame } from './PluginFrame'
@@ -20,7 +21,7 @@ interface TabletMainShellProps {
 }
 
 const TABLET_LEFT_COLUMN_CLASS =
-  'grid grid-rows-2 gap-1 portrait:shrink-0 portrait:h-[884px] landscape:flex-1 landscape:basis-1/2 landscape:min-h-0 landscape:overflow-hidden'
+  'flex flex-col gap-2 portrait:shrink-0 landscape:flex-1 landscape:basis-1/2 landscape:min-h-0 landscape:overflow-y-auto'
 
 function TabletLeftColumn({
   jogPlugin,
@@ -32,10 +33,10 @@ function TabletLeftColumn({
   const contentDirection = typeof document === 'undefined' ? 'ltr' : (document.documentElement.dir || 'ltr')
   return (
     <div dir={contentDirection} className={TABLET_LEFT_COLUMN_CLASS}>
-      <div className="tablet-control-slot min-w-0 min-h-0">
+      <div className="shrink-0 min-w-0">
         <DRO isTablet />
       </div>
-      <div className="tablet-control-slot min-w-0 min-h-0">
+      <div className="flex-1 min-w-0 min-h-[260px]">
         {jogPlugin ? (
           <div className="panel flex flex-col h-full min-h-0 overflow-hidden">
             <PluginFrame plugin={jogPlugin} onClose={onCloseJogPlugin} inline />
@@ -44,6 +45,7 @@ function TabletLeftColumn({
           <TabletJogPad />
         )}
       </div>
+      <CollapsibleOverrides isTablet />
     </div>
   )
 }

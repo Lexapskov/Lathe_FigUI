@@ -9,7 +9,6 @@ import { Macros } from './Macros'
 import { ProbePanel } from './ProbePanel'
 import { ManualATCPanel } from './ManualATCPanel'
 import { Terminal } from './Terminal'
-import { OverridesPanel, SpindlePanel } from './JogPad'
 import { PluginLauncher } from './PluginLauncher'
 import type { Plugin } from '../types'
 import { useMachineStore } from '../store'
@@ -200,38 +199,6 @@ export function TabletAccordion({
             )}
           </div>
         )}
-
-        <div className={`panel flex flex-col transition-all duration-300 ${expanded === 'controls' ? 'flex-1 min-h-0 overflow-y-auto' : 'shrink-0'}`}>
-          {expanded !== 'controls' && (
-            <button
-              className="panel-header text-left font-bold cursor-pointer flex justify-between items-center text-xl py-4"
-              onClick={() => setExpanded('controls')}
-            >
-              <span className="uppercase tracking-wide">{hasSpindle ? __uiText("components.TabletAccordion.spindle_overrides.1", "Spindle & Overrides") : __uiText("components.TabletAccordion.overrides.1", "Overrides")}</span>
-              <ChevronRight size={22} />
-            </button>
-          )}
-          {expanded === 'controls' && (
-            <div className="flex flex-col flex-1 min-h-0">
-              <button
-                className="panel-header flex justify-between items-center border-b border-border cursor-pointer hover:text-text-primary shrink-0 text-xl py-3"
-                onClick={() => setExpanded('visualizer')}
-              >
-                <span className="uppercase tracking-wide">{hasSpindle ? __uiText("components.TabletAccordion.spindle_overrides.2", "Spindle & Overrides") : __uiText("components.TabletAccordion.overrides.2", "Overrides")}</span>
-                <ChevronDown size={22} />
-              </button>
-              <div className="flex-1 overflow-y-auto flex flex-col gap-0 p-0">
-                {hasSpindle && (
-                  <>
-                    <SpindlePanel className="border-none shadow-none p-0" isTablet />
-                    <div className="h-px bg-border w-full my-1" />
-                  </>
-                )}
-                <OverridesPanel className="border-none shadow-none p-0" isTablet />
-              </div>
-            </div>
-          )}
-        </div>
 
       </div>
 
