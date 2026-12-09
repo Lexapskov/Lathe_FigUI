@@ -24,7 +24,7 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
         attempts++
         if (!useMachineStore.getState().controllerResetPending) {
           clearInterval(waitReset)
-          sendRaw('$System/Reboot')
+          sendRaw("$Bye")
         } else if (attempts > 25) {
           clearInterval(waitReset)
         }
