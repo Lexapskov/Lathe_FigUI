@@ -1,6 +1,5 @@
 import { uiText as __uiText } from './i18n'
 import { sendRaw, sendRealtimeNow } from './ws'
-import { useMachineStore } from '../store'
 
 const CRITICAL_ALARMS = new Set([1, 2, 13, 16, 17])
 
@@ -18,18 +17,6 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
   if (alarmRequiresSoftReset(alarmCode)) {
     if (!confirm(__uiText("lib.alarm.notice.1", "This alarm requires a soft reset to clear. Continue?"))) return
     sendRealtimeNow(0x18)
-    if (alarmCode === 17) {
-      let attempts = 0
-      const waitReset = setInterval(() => {
-        attempts++
-        if (!useMachineStore.getState().controllerResetPending) {
-          clearInterval(waitReset)
-          sendRaw("$Bye")
-        } else if (attempts > 25) {
-          clearInterval(waitReset)
-        }
-      }, 200)
-    }
     return
   }
 
