@@ -1,6 +1,5 @@
 import { uiText as __uiText } from './i18n'
 import { sendRaw, sendRealtimeNow } from './ws'
-import { getBase } from './http'
 
 const CRITICAL_ALARMS = new Set([1, 2, 13, 16, 17])
 
@@ -20,8 +19,8 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
     sendRealtimeNow(0x18)
     if (alarmCode === 17) {
       setTimeout(() => {
-        fetch(`${getBase()}/command?commandText=%24Bye`).catch(() => {})
-      }, 500)
+        sendRaw('$X')
+      }, 2200)
     }
     return
   }
