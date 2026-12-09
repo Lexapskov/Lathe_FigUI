@@ -24,7 +24,7 @@ export function convertLatheProgramText(text: string): string {
   return text
     .split(/\r?\n/)
     .map(rawLine => {
-      const [code, comment] = splitComment(rawLine)
+      const [code] = splitComment(rawLine)
       if (!code.trim()) return rawLine
 
       let updated = code
@@ -40,7 +40,8 @@ export function convertLatheProgramText(text: string): string {
       if (diameterMode) {
         updated = scaleXAndI(updated)
       }
-      return updated + comment
+      const safeLine = updated.trim();
+      return safeLine
     })
     .join('\n')
 }
