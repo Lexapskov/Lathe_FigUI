@@ -424,7 +424,7 @@ export function analyzeRestart(text: string, requestedLine: number): RestartAnal
   for (const blocker of prefix.blockers) addUnique(blockers, blocker)
 
   if (resumeIndex > 0) {
-    for (const axis of movesZ ? ['x', 'y', 'z'] as const : ['x', 'y'] as const) {
+    for (const axis of movesZ ? ['x', 'z'] as const : ['x'] as const) {
       if (!state.positionKnown[axis]) {
         addUnique(blockers, formatUi(__uiText("lib.gcodeRestart.coverage.11", "The {v0} position before line {v1} cannot be determined from the program."), { v0: axis.toUpperCase(), v1: resumeIndex + 1 }))
       }
@@ -554,7 +554,6 @@ export function buildRestartProgram(text: string, analysis: RestartAnalysis, opt
     'M5',
     'M9',
     'G21 G90 G40 G80',
-    ...(analysis.movesZ ? [`G53 G0 Z${fmt(options.safeMachineZMm)}`] : []),
     state.wcs ?? '(NO WORK OFFSET IN THE PROGRAM - THE ACTIVE OFFSET IS USED)',
   ]
 
@@ -562,7 +561,7 @@ export function buildRestartProgram(text: string, analysis: RestartAnalysis, opt
   // A tool-length offset the program never set (e.g. one measured by a manual
   // tool change) belongs to the controller and is left in force.
   if (toolLength) output.push(toolLength)
-  output.push(`G0 X${fmt(p.x)} Y${fmt(p.y)}`)
+  output.push(`G0 X${fmt(p.x)}`)
   if (analysis.movesZ) output.push(`G0 Z${fmt(p.z + options.clearanceMm)}`)
   if (state.spindle !== 'M5') {
     output.push(`${state.spindleSpeed != null ? `S${fmt(state.spindleSpeed, 2)} ` : ''}${state.spindle}`)
