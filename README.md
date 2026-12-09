@@ -23,11 +23,11 @@
 ## Установка на контроллер FluidNC (ESP32 / ESP32-S3)
 Первичная прошивка платы ESP32-S3 https://installer.fluidnc.com/fluidnc/install
 далее через раздел Файловый менеджер залить свой  [config.yaml](https://github.com/user-attachments/files/36069509/config.yaml), 
-удалить index.html.gz и залить скачанный из этого [репозитория](https://github.com).
+удалить index.html.gz и залить скачанный из этого [репозитория]([https://github.com](https://github.com/Lexapskov/Lathe_FigUI/releases)).
 
 или обновлением через терминал на ранее прошитой плате ESP32
 
-1. Скачайте готовый сжатый файл **`index.html.gz`** из раздела [Releases](https://github.com).
+1. Скачайте готовый сжатый файл **`index.html.gz`** из раздела [Releases]([https://github.com](https://github.com/Lexapskov/Lathe_FigUI/releases).
 2. Подключитесь к веб-интерфейсу вашего контроллера FluidNC и откройте вкладку терминала.
 3. Создайте папку для альтернативного интерфейса командой:
    ```text
