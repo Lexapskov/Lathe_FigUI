@@ -18,21 +18,20 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
   if (alarmRequiresSoftReset(alarmCode)) {
     if (!confirm(__uiText("lib.alarm.notice.1", "This alarm requires a soft reset to clear. Continue?"))) return
     sendRealtimeNow(0x18)
-    let attempts = 0
-    const waitReset = setInterval(() => {
-      attempts++
-      const state = useMachineStore.getState()
-      if (!state.controllerResetPending) {
-        clearInterval(waitReset)
-        sendRaw('$X')
-        sendRealtimeNow(0x3F)
-      } else if (attempts > 25) {
-        clearInterval(waitReset)
-      }
-    }, 200)
+    if (alarmCode === 17) {
+      let attempts = 0
+      const waitReset = setInterval(() => {
+        attempts++
+        if (!useMachineStore.getState().controllerResetPending) {
+          clearInterval(waitReset)
+          sendRaw('$System/Reboot')
+        } else if (attempts > 25) {
+          clearInterval(waitReset)
+        }
+      }, 200)
+    }
     return
   }
 
   sendRaw('$X')
-  sendRealtimeNow(0x3F)
 }
