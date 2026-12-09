@@ -18,6 +18,8 @@ import { useSingleBlockStore } from '../store/singleBlock'
 import { SingleBlockNotice, SingleBlockToggle } from './SingleBlockControl'
 import { GCODE_ACCEPT_ATTRIBUTE, isGCodeFileName } from '../lib/gcodeFiles'
 import { controllerRunCommand, isRunningFile } from '../lib/controllerFiles'
+import { saveFileContent } from '../lib/http'
+import { convertLatheProgramText } from '../lib/latheGcode'
 import { buildFramingGCode, getFramingRequiredTravelZ, programMovesZ, type FramingMode } from '../lib/gcodeOutline'
 import { parseDecimalInput } from '../lib/numberInput'
 
@@ -2970,6 +2972,29 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     })
   }
 
+  async function handleG7ToG8() {
+    const store = useGCodeStore.getState()
+    const text = store.sourceText
+    const origName = store.fileName
+    if (!text || !origName) {
+      alert("Сначала откройте файл G-code")
+      return
+    }
+    if (!/\bG0*7\b/i.test(text)) {
+      alert("В открытом файле не найдена команда G7 (режим диаметров)")
+      return
+    }
+    const converted = convertLatheProgramText(text)
+    const cleanOrig = origName.replace(/^G8_/i, "")
+    const newName = `G8_${cleanOrig}`
+    try {
+      await saveFileContent("/", newName, converted, "local")
+      await store.loadFile(`/littlefs/${newName}`)
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Не удалось сохранить файл " + newName)
+    }
+  }
+
   function startSimulation() {
     if (!model || isViewerStartBlocked || machineJobActive) return
     const timing = getSimulationTiming(model)
@@ -4170,6 +4195,16 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                   <Maximize size={14} />
                   {__uiText("components.GCodeViewer.frame.1", "Frame")}
                 </button>
+                {model && (
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-accent/60 hover:text-accent active:bg-elevated"
+                    onClick={handleG7ToG8}
+                    title="Проверить наличие G7 и создать радиусную копию G8_ в INTERNAL"
+                  >
+                    G7toG8
+                  </button>
+                )}
                 <button
                   type="button"
                   className="flex items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-accent/60 hover:text-accent active:bg-elevated"

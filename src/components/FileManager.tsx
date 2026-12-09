@@ -435,7 +435,7 @@ const _fmCache = new Map<
   Filesystem,
   { result: FileListResult; path: string }
 >();
-let _fmLastFs: Filesystem = "sd";
+let _fmLastFs: Filesystem = "local";
 let _internalPrefetch: Promise<void> | null = null;
 let _fmCacheVersion = 0;
 

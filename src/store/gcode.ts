@@ -11,7 +11,6 @@ import {
 import { useMachineStore } from '../store'
 import { encodeFilePath, getBase, sendCommand } from '../lib/http'
 import { MM_PER_INCH } from '../lib/units'
-import { convertLatheProgramText } from '../lib/latheGcode'
 import { sendRaw } from '../lib/ws'
 import { controllerPathsMatch, controllerRunCommand } from '../lib/controllerFiles'
 import { canLoadControllerResources } from '../lib/controllerResources'
@@ -537,7 +536,7 @@ export const useGCodeStore = create<GCodeStore>((set, get) => ({
 
   loadFromText: async (text, name, path = null, restartSource = null) => {
     if (isLoadBlockedByMachineState()) return
-    await loadTextPreview(convertLatheProgramText(text), name, path, restartSource)
+    await loadTextPreview(text, name, path, restartSource)
   },
 
   restoreRunningFile: async path => {
