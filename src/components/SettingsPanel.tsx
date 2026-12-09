@@ -1188,16 +1188,12 @@ function FirmwareTab() {
     setUiChecking(true);
     setUiMsg(null);
     try {
-      const res = await fetch("https://github.com");
-      if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
+      const res = await fetch(`https://github.io{Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const asset = Array.isArray(data.assets)
-        ? data.assets.find((a: { name?: string }) => a.name === "index.html.gz")
-        : null;
-      if (!asset) throw new Error("В последнем релизе не найден файл index.html.gz");
-      setUiReleaseTag(data.tag_name ?? "latest");
-      setUiAssetId(asset.id);
-      setUiMsg(`Доступен релиз: ${data.tag_name}`);
+      setUiReleaseTag(data.version ?? "latest");
+      setUiAssetId(1);
+      setUiMsg(`Доступна сборка: ${data.version}`);
     } catch (e) {
       setUiMsg(e instanceof Error ? e.message : "Ошибка проверки обновлений");
     } finally {
@@ -1208,18 +1204,16 @@ function FirmwareTab() {
   async function installLatheUiRelease() {
     if (!uiAssetId || jobRunning) return;
     setUiUpdating(true);
-    setUiMsg("Скачивание index.html.gz с GitHub...");
+    setUiMsg("Скачивание index.html.gz с GitHub Pages...");
     try {
-      const res = await fetch(`https://github.com{uiAssetId}`, {
-        headers: { Accept: "application/octet-stream" },
-      });
+      const res = await fetch(`https://github.io{Date.now()}`);
       if (!res.ok) throw new Error(`Ошибка загрузки: ${res.status}`);
-      const textOrBuf = await res.arrayBuffer();
-      const file = new File([textOrBuf], "index.html.gz", { type: "application/gzip" });
+      const buf = await res.arrayBuffer();
+      const file = new File([buf], "index.html.gz", { type: "application/gzip" });
       setUiMsg("Загрузка в память ESP32...");
       const { uploadFile } = await import("../lib/http");
       await uploadFile("/", file, "local");
-      setUiMsg(`Готово! Установлена версия ${uiReleaseTag}. Обновите страницу (F5).`);
+      setUiMsg(`Готово! Установлена сборка ${uiReleaseTag}. Обновите страницу (F5).`);
     } catch (e) {
       setUiMsg(e instanceof Error ? e.message : "Не удалось обновить интерфейс");
     } finally {
