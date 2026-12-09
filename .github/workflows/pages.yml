@@ -28,7 +28,7 @@ jobs:
       - run: npx vite build --mode demo --base=/Lathe_FigUI/
       - run: cp /tmp/esp_out/index.html.gz dist/index.html.gz && printf "{\"version\":\"%s\"}" "$(git describe --tags --always)" > dist/version.json
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - id: deployment
