@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ResizeHandle } from './ResizeHandle'
 import { DRO } from './DRO'
 import { JogPad } from './JogPad'
+import { CollapsibleOverrides } from './CollapsibleOverrides'
 import { GCodeViewer } from './GCodeViewer'
 import { ProbeOrProgramPanel } from './ProgramExecutionPanel'
 import { Terminal } from './Terminal'
@@ -403,7 +404,7 @@ export function DesktopLayout({
   if (workspacePlugin) {
     return (
       <div ref={containerRef} dir="ltr" className="flex flex-1 min-h-0 p-3 overflow-hidden">
-        {leftPanelOuter(<><DRO />{jogSlot}</>)}
+        {leftPanelOuter(<><DRO />{jogSlot}<CollapsibleOverrides /></>)}
         <ResizeHandle
           collapseToward="left"
           collapsed={leftCollapsed}
