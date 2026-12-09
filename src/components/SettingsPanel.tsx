@@ -2001,9 +2001,10 @@ export function SettingsPanel({
   );
 
   const visibleSettings = useMemo(() => {
+    const baseSettings = settings.filter(s => !/^\/?axes\/y(?:\/|$)/i.test(s.P));
     if (filter.trim()) {
       const tokens = filter.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      return settings.filter((s) => {
+      return baseSettings.filter((s) => {
         const parts = s.P.split("/").filter(Boolean);
         // Split into discrete words so "x" matches axis "x" but not "axes"
         const rawWords = [
