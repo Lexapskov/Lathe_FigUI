@@ -5,3 +5,6 @@ dist/
 strip.sh
 notes.md
 fluidnc-config-spec.md
+
+!dist/
+!dist/index.html.gz
