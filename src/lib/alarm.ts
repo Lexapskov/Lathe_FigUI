@@ -19,9 +19,12 @@ export function clearMachineAlarm(alarmCode: number | undefined) {
     sendRealtimeNow(0x18)
     setTimeout(() => {
       sendRaw('$X')
-    }, 650)
+      sendRaw('$Report/Interval=200')
+      sendRealtimeNow(0x3F) // '?' — принудительный запрос свежего статуса <Idle>
+    }, 800)
     return
   }
 
   sendRaw('$X')
+  sendRealtimeNow(0x3F)
 }
