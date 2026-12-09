@@ -99,15 +99,15 @@ export function addSegmentToPath(path: Path2D, seg: Segment) {
     let from = getArcPoint(seg, arc, 0)
     for (let i = 0; i < numSubs; i++) {
       const to = getArcPoint(seg, arc, (i + 1) / numSubs)
-      path.moveTo(from.x, from.y)
-      path.lineTo(to.x, to.y)
+      path.moveTo(from.z, from.x)
+      path.lineTo(to.z, to.x)
       from = to
     }
     return
   }
 
-  path.moveTo(seg.x0, seg.y0)
-  path.lineTo(seg.x1, seg.y1)
+  path.moveTo(seg.z0, seg.x0)
+  path.lineTo(seg.z1, seg.x1)
 }
 
 /**
@@ -309,7 +309,7 @@ class Path2DBuilder {
   add(index: number) {
     const { positions, kinds, tools } = this.lines
     const o = index * 6
-    const x0 = positions[o], y0 = positions[o + 1], x1 = positions[o + 3], y1 = positions[o + 4]
+    const x0 = positions[o + 2], y0 = positions[o], x1 = positions[o + 5], y1 = positions[o + 3]
     const kind = kinds[index]
     pathForKind(this.all, kind).add(x0, y0, x1, y1)
     if (this.byTool) {

@@ -518,15 +518,15 @@ function drawSegment(
   const clampedFraction = clamp01(fraction)
   if (clampedFraction <= 0) return
 
-  if (seg.i !== undefined && (seg.arcPlane ?? 17) !== 17) {
+  if (seg.i !== undefined && (seg.arcPlane ?? 17) !== 18) {
     // A G18/G19 arc is not a circle when seen from above.
     const arc = getArcGeometry(seg)
     const numSubs = Math.max(8, Math.min(64, Math.ceil(arc.sweep * arc.r * 4)))
     ctx.beginPath()
-    ctx.moveTo(t.ox + seg.x0 * t.scale, t.oy - seg.y0 * t.scale)
+    ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
     for (let i = 1; i <= numSubs; i++) {
       const point = getArcPoint(seg, arc, clampedFraction * i / numSubs)
-      ctx.lineTo(t.ox + point.x * t.scale, t.oy - point.y * t.scale)
+      ctx.lineTo(t.ox + point.z * t.scale, t.oy - point.x * t.scale)
     }
     ctx.stroke()
     return
@@ -549,8 +549,8 @@ function drawSegment(
 
     if (arc.r * t.scale < 2) {
       ctx.beginPath()
-      ctx.moveTo(t.ox + seg.x0 * t.scale, t.oy - seg.y0 * t.scale)
-      ctx.lineTo(t.ox + seg.x1 * t.scale, t.oy - seg.y1 * t.scale)
+      ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
+      ctx.lineTo(t.ox + seg.z1 * t.scale, t.oy - seg.x1 * t.scale)
       ctx.stroke()
     }
     return
@@ -559,7 +559,7 @@ function drawSegment(
   const x = seg.x0 + (seg.x1 - seg.x0) * clampedFraction
   const y = seg.y0 + (seg.y1 - seg.y0) * clampedFraction
   ctx.beginPath()
-  ctx.moveTo(t.ox + seg.x0 * t.scale, t.oy - seg.y0 * t.scale)
+  ctx.moveTo(t.ox + seg.z0 * t.scale, t.oy - seg.x0 * t.scale)
   ctx.lineTo(t.ox + x * t.scale, t.oy - y * t.scale)
   ctx.stroke()
 }
@@ -1414,12 +1414,12 @@ function formatCeilInputValue(value: number, decimals: number) {
 function drawOrigin(ctx: CanvasRenderingContext2D, t: Transform) {
   const len = 20
   ctx.lineWidth = 1.5
-  ctx.strokeStyle = '#ef4444'
+  ctx.strokeStyle = AXIS_Z_COLOR
   ctx.beginPath()
   ctx.moveTo(t.ox, t.oy)
   ctx.lineTo(t.ox + len, t.oy)
   ctx.stroke()
-  ctx.strokeStyle = '#22c55e'
+  ctx.strokeStyle = AXIS_X_COLOR
   ctx.beginPath()
   ctx.moveTo(t.ox, t.oy)
   ctx.lineTo(t.ox, t.oy - len)
@@ -2798,10 +2798,10 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       const { w, h } = canvasLogicalSize()
       let bMinX: number, bMinY: number, bMaxX: number, bMaxY: number
       if (mdl) {
-        bMinX = mdl.bounds.minX
-        bMinY = mdl.bounds.minY
-        bMaxX = mdl.bounds.maxX
-        bMaxY = mdl.bounds.maxY
+        bMinX = mdl.bounds.minZ
+        bMinY = mdl.bounds.minX
+        bMaxX = mdl.bounds.maxZ
+        bMaxY = mdl.bounds.maxX
       } else {
         const bed = getBedEnvelope(machineStore.controllerSettings, machineStore.status)
         if (!bed) return
@@ -4377,13 +4377,13 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
             viewBox="0 0 76 76"
             aria-hidden="true"
           >
-            <line x1="20" y1="56" x2="50" y2="56" stroke={AXIS_X_COLOR} strokeWidth="2.4" strokeLinecap="round" />
-            <polygon points={getArrowHeadPoints(20, 56, 50, 56, 6)} fill={AXIS_X_COLOR} />
-            <line x1="20" y1="56" x2="20" y2="26" stroke={AXIS_Y_COLOR} strokeWidth="2.4" strokeLinecap="round" />
-            <polygon points={getArrowHeadPoints(20, 56, 20, 26, 6)} fill={AXIS_Y_COLOR} />
+            <line x1="20" y1="56" x2="50" y2="56" stroke={AXIS_Z_COLOR} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points={getArrowHeadPoints(20, 56, 50, 56, 6)} fill={AXIS_Z_COLOR} />
+            <line x1="20" y1="56" x2="20" y2="26" stroke={AXIS_X_COLOR} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points={getArrowHeadPoints(20, 56, 20, 26, 6)} fill={AXIS_X_COLOR} />
             <circle cx="20" cy="56" r="3" fill="rgba(240,160,48,0.9)" />
-            <text x="58" y="60" fontSize="10" fill={AXIS_X_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">X</text>
-            <text x="16" y="18" fontSize="10" fill={AXIS_Y_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">Y</text>
+            <text x="58" y="60" fontSize="10" fill={AXIS_Z_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">Z</text>
+            <text x="16" y="18" fontSize="10" fill={AXIS_X_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">X</text>
           </svg>
         )}
       </div>
