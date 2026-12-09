@@ -6,7 +6,7 @@ import { useGCodeStore } from '../store/gcode'
 import { useGCodeSenderStore } from '../store/gcodeSender'
 import { formatJobProgress, useJobRuntimeEstimate } from '../lib/jobRuntime'
 import { useControllerJobStarting } from '../lib/jobState'
-import { sendRealtime } from '../lib/ws'
+import { sendRealtimeNow } from '../lib/ws'
 import { alarmClearActionTitle, clearMachineAlarm } from '../lib/alarm'
 import { runMacro, MACRO_BTN_CLASS } from '../lib/macros'
 import { useState, useEffect, useMemo } from 'react'
@@ -62,7 +62,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
   }
 
   function handleSoftReset() {
-    if (confirm(__uiText("components.Header.notice.1", "Send soft reset (Ctrl+X)?"))) sendRealtime(0x18)
+    if (confirm(__uiText("components.Header.notice.1", "Send soft reset (Ctrl+X)?"))) sendRealtimeNow(0x18)
   }
 
   return (

@@ -1,5 +1,5 @@
 import { uiText as __uiText } from './i18n'
-import { sendRaw, sendRealtime } from './ws'
+import { sendRaw, sendRealtimeNow } from './ws'
 
 const CRITICAL_ALARMS = new Set([1, 2, 13, 16, 17])
 
@@ -16,7 +16,7 @@ export function alarmClearActionTitle(alarmCode: number | undefined) {
 export function clearMachineAlarm(alarmCode: number | undefined) {
   if (alarmRequiresSoftReset(alarmCode)) {
     if (!confirm(__uiText("lib.alarm.notice.1", "This alarm requires a soft reset to clear. Continue?"))) return
-    sendRealtime(0x18)
+    sendRealtimeNow(0x18)
     return
   }
 
