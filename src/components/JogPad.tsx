@@ -29,13 +29,13 @@ const JOB_HIDE_DELAY_MS = 700
 const RING_OPACITY = [0.12, 0.22, 0.35, 0.50]
 
 const AX_COLOR: Record<string, string> = {
-  X: 'var(--danger-rgb)',
-  Y: 'var(--ok-rgb)',
+  X: "var(--danger-rgb)",
+  Z: "var(--info-rgb)",
 }
 
 const AX_HOVER: Record<string, string> = {
-  X: 'var(--danger)',
-  Y: 'var(--ok)',
+  X: "var(--danger)",
+  Z: "var(--info)",
 }
 
 function sendJogCancel() {
@@ -105,9 +105,6 @@ function linearRingSteps(units: Units): readonly number[] {
   return units === 'in' ? IN_RING_STEPS : MM_RING_STEPS
 }
 
-function linearBarSteps(units: Units): readonly number[] {
-  return units === 'in' ? [1, 0.1, 0.01] : [10, 1, 0.1]
-}
 
 /** Fine jog swaps the 0.1 mm step for 0.01 mm. Inch steps already go down to 0.001 in. */
 function withFineStep(steps: readonly number[], units: Units, fine: boolean): readonly number[] {
@@ -339,15 +336,15 @@ function ContWedge({ dir, axis, sign, feed, disabled, hover, onHover, activeKeys
 
 
 const DIRS = [
-  { axis: 'Y', sign: 1 as const,  dir: 0, label: '+Y', color: 'var(--ok)' },
-  { axis: 'X', sign: 1 as const,  dir: 1, label: '+X', color: 'var(--danger)' },
-  { axis: 'Y', sign: -1 as const, dir: 2, label: '−Y', color: 'var(--ok)' },
-  { axis: 'X', sign: -1 as const, dir: 3, label: '−X', color: 'var(--danger)' },
+  { axis: "X", sign: -1 as const, dir: 0, label: "−X", color: "var(--danger)" },
+  { axis: "Z", sign: 1 as const,  dir: 1, label: "+Z", color: "var(--info)" },
+  { axis: "X", sign: 1 as const,  dir: 2, label: "+X", color: "var(--danger)" },
+  { axis: "Z", sign: -1 as const, dir: 3, label: "−Z", color: "var(--info)" },
 ]
 
 
-function JogRose({ xyFeed, continuous, disabled, isJogging, activeKeys, units, fine }: {
-  xyFeed: number; continuous: boolean; disabled: boolean; isJogging: boolean
+function JogRose({ xyFeed, zFeed, continuous, disabled, isJogging, activeKeys, units, fine }: {
+  xyFeed: number; zFeed: number; continuous: boolean; disabled: boolean; isJogging: boolean
   activeKeys?: Set<string>
   units: Units
   fine: boolean
@@ -389,7 +386,7 @@ function JogRose({ xyFeed, continuous, disabled, isJogging, activeKeys, units, f
       {continuous
         ? DIRS.map(d => (
             <ContWedge key={d.label} dir={d.dir} axis={d.axis} sign={d.sign}
-              feed={xyFeed} disabled={disabled} hover={hover} onHover={setHover}
+              feed={d.axis === "Z" ? zFeed : xyFeed} disabled={disabled} hover={hover} onHover={setHover}
               activeKeys={activeKeys} />
           ))
         : [...ringSteps].reverse().map((_, ri) => {
@@ -397,7 +394,7 @@ function JogRose({ xyFeed, continuous, disabled, isJogging, activeKeys, units, f
             return DIRS.map(d => (
               <RingWedge key={`${d.label}-${ringIdx}`}
                 ringIdx={ringIdx} dir={d.dir} axis={d.axis} sign={d.sign}
-                feed={xyFeed}
+                feed={d.axis === "Z" ? zFeed : xyFeed}
                 displayStep={ringSteps[ringIdx]}
                 commandStep={axisStepToCommand(ringSteps[ringIdx], d.axis, units)}
                 disabled={disabled} hover={hover} onHover={setHover} />
@@ -819,7 +816,7 @@ function useKeyboardJog(
       const keys = pressedKeysRef.current
       if (keys.size === 0) return
 
-      const hasXY = [...keys].some(k => k[0] === 'X' || k[0] === 'Y')
+      const hasXY = [...keys].some(k => k[0] === 'X' || k[0] === 'Z')
       const baseFeed = hasXY ? xyFeedRef.current : zFeedRef.current
 
       const numAxes = keys.size
@@ -850,10 +847,10 @@ function useKeyboardJog(
 
       let axis = '', sign: 1 | -1 = 1
       switch (e.key) {
-        case 'ArrowRight': axis = 'X'; sign =  1; break
-        case 'ArrowLeft':  axis = 'X'; sign = -1; break
-        case 'ArrowUp':    axis = 'Y'; sign =  1; break
-        case 'ArrowDown':  axis = 'Y'; sign = -1; break
+        case 'ArrowRight': axis = 'Z'; sign =  1; break
+        case 'ArrowLeft':  axis = 'Z'; sign = -1; break
+        case 'ArrowUp':    axis = 'X'; sign = -1; break
+        case 'ArrowDown':  axis = 'X'; sign =  1; break
         case '+': case '=': axis = 'Z'; sign =  1; break
         case '-':           axis = 'Z'; sign = -1; break
         default: return
@@ -875,8 +872,8 @@ function useKeyboardJog(
     function handleKeyUp(e: KeyboardEvent) {
       let axis = ''
       switch (e.key) {
-        case 'ArrowRight': case 'ArrowLeft': axis = 'X'; break
-        case 'ArrowUp':    case 'ArrowDown': axis = 'Y'; break
+        case 'ArrowRight': case 'ArrowLeft': axis = 'Z'; break
+        case 'ArrowUp':    case 'ArrowDown': axis = 'X'; break
         case '+': case '=': case '-':        axis = 'Z'; break
         default: return
       }
@@ -942,7 +939,7 @@ export function JogPad() {
   const jobRunning = useJobRunningWithLinger(jobActive)
   const jogPanelRef = useRef<HTMLDivElement>(null)
   const { keyboardJog, setKeyboardJog, activeKeys } = useKeyboardJog(continuous, canJog, xyFeed, zFeed, jogPanelRef)
-  const zSteps = withFineStep(linearBarSteps(units), units, fineJog)
+
   const xyFeedMax = getJogFeedMax(controllerSettings, 'xy')
   const zFeedMax = getJogFeedMax(controllerSettings, 'z')
   const abcFeedMax = getJogFeedMax(controllerSettings, 'abc', axes)
@@ -1080,11 +1077,10 @@ export function JogPad() {
                     <FineJogButton fine={fineJog} onToggle={() => setFineJog(!fineJog)}
                       className="absolute top-0 left-0 h-7 px-2 rounded border border-border text-base" />
                   )}
-                  <JogRose xyFeed={xyFeed} continuous={continuous} disabled={!canJog}
+                  <JogRose xyFeed={xyFeed} zFeed={zFeed} continuous={continuous} disabled={!canJog}
                     isJogging={status.state === 'Jog'}
                     activeKeys={activeKeys} units={units} fine={fineJog} />
-                  <AxisBar axis="Z" color="var(--info)" steps={zSteps} feed={zFeed}
-                    continuous={continuous} disabled={!canJog} activeKeys={activeKeys} units={units} />
+                  
                 </div>
 
                 {axes > 3 && (
@@ -1099,7 +1095,7 @@ export function JogPad() {
                 )}
 
                 <div className="flex gap-2 items-center">
-                  <FeedButton label="XY" value={xyFeed} presets={xyFeedPresetValues} onChange={setXyFeed}
+                  <FeedButton label="X" value={xyFeed} presets={xyFeedPresetValues} onChange={setXyFeed}
                     formatValue={linearFeedFormatter} toDisplayValue={value => mmToDisplay(value, units)}
                     fromDisplayValue={value => displayToMm(value, units)} max={xyFeedMax} />
                   <FeedButton label="Z" value={zFeed} presets={zFeedPresetValues} onChange={setZFeed}
@@ -1501,8 +1497,6 @@ export function TabletJogPad({
     setFineJog(!fineJog)
   }
 
-  const { start: startYp, stop: stopYp } = useHoldJog('Y', 1, xyFeed, commandStepSize, continuous, jogDisabled)
-  const { start: startYm, stop: stopYm } = useHoldJog('Y', -1, xyFeed, commandStepSize, continuous, jogDisabled)
   const { start: startXp, stop: stopXp } = useHoldJog('X', 1, xyFeed, commandStepSize, continuous, jogDisabled)
   const { start: startXm, stop: stopXm } = useHoldJog('X', -1, xyFeed, commandStepSize, continuous, jogDisabled)
   const { start: startZp, stop: stopZp } = useHoldJog('Z', 1, zFeed, commandStepSize, continuous, jogDisabled)
@@ -1607,23 +1601,20 @@ export function TabletJogPad({
               </svg>
             </button>
           )}
-          <div className={jogClusterClass}>
-            {!continuous && units === 'mm'
+          <div className={jogClusterClass} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+            {!continuous && units === "mm"
               ? <FineJogButton fine={fineJog} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine" />
               : <div aria-hidden="true" />}
-            <button {...tabletJogPointerHandlers(startYp, stopYp, continuous)} className="jog-cluster-btn text-ok">Y+</button>
-            <div aria-hidden="true" />
-            <button {...tabletJogPointerHandlers(startZp, stopZp, continuous)} className="jog-cluster-btn text-info">Z+</button>
             <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
+            <div aria-hidden="true" />
+            <button {...tabletJogPointerHandlers(startZm, stopZm, continuous)} className="jog-cluster-btn text-info">Z-</button>
             <button onClick={() => { stopContinuousJogs(); sendRealtime(0x85) }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}>
               <Square className="jog-cluster-stop-icon" />
             </button>
+            <button {...tabletJogPointerHandlers(startZp, stopZp, continuous)} className="jog-cluster-btn text-info">Z+</button>
+            <div aria-hidden="true" />
             <button {...tabletJogPointerHandlers(startXp, stopXp, continuous)} className="jog-cluster-btn text-danger">X+</button>
             <div aria-hidden="true" />
-            <div aria-hidden="true" />
-            <button {...tabletJogPointerHandlers(startYm, stopYm, continuous)} className="jog-cluster-btn text-ok">Y-</button>
-            <div aria-hidden="true" />
-            <button {...tabletJogPointerHandlers(startZm, stopZm, continuous)} className="jog-cluster-btn text-info">Z-</button>
           </div>
         </div>
         {rotaryAxes.length > 0 && (
@@ -1644,7 +1635,7 @@ export function TabletJogPad({
             <button key={group} onClick={() => openFeedModal(group)}
               className={`flex flex-wrap items-center justify-between gap-x-2 px-3 py-2 hover:bg-accent/5 transition-colors ${topBand ? 'text-sm' : 'text-base'}`}
               aria-label={formatUi(__uiText("components.JogPad.dynamic.3", "Set {v0} feedrate"), { v0: group.toUpperCase() })}>
-              <span className="font-bold text-text-muted">{group.toUpperCase()}</span>
+              <span className="font-bold text-text-muted">{group === "xy" ? "X" : group.toUpperCase()}</span>
               <span className="font-mono text-text-primary">{formatDisplayNumber(group === 'abc' ? feed : mmToDisplay(feed, units), 0)}</span>
               <span className="jog-feed-unit text-right text-xs text-text-dim">{group === 'abc' ? 'mm/min' : feedUnitLabel(units)}</span>
             </button>
@@ -1665,7 +1656,7 @@ export function TabletJogPad({
         >
           <div className="flex items-center justify-between mb-6">
             <span className="text-3xl font-bold">
-              {feedModal.toUpperCase()} {__uiText("components.JogPad.feedrate.1", "Feedrate")}
+              {feedModal === "xy" ? "X" : feedModal.toUpperCase()} {__uiText("components.JogPad.feedrate.1", "Feedrate")}
             </span>
             <span className="text-2xl text-text-muted font-mono">{feedModal === 'abc' ? 'mm/min' : feedUnitLabel(units)}</span>
           </div>

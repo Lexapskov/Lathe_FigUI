@@ -162,7 +162,7 @@ export function DRO({
     A: pos.a ?? 0, B: pos.b ?? 0, C: pos.c ?? 0,
   }
 
-  const visibleAxes = AXES.slice(0, axes)
+  const visibleAxes = AXES.slice(0, axes).filter(ax => ax !== 'Y')
   const isJobActive = useMotionControlLock(
     status.state === 'Run' || status.state === 'Hold' || controllerJobStarting || controllerResetPending,
   )
