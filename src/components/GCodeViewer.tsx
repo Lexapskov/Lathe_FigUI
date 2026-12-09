@@ -2802,6 +2802,10 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
         bMinY = -mdl.bounds.maxX
         bMaxX = mdl.bounds.maxZ
         bMaxY = -mdl.bounds.minX
+        if (bMinX < 0 && bMaxX >= 0) {
+          const spanZ = Math.max(bMaxX - bMinX, 1)
+          bMinX -= spanZ * 0.25
+        }
       } else {
         const bed = getBedEnvelope(machineStore.controllerSettings, machineStore.status)
         if (!bed) return
