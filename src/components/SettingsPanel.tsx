@@ -2031,7 +2031,7 @@ export function SettingsPanel({
       });
     }
     if (!category) return [];
-    let list = settings.filter((s) => catOf(s) === category);
+    let list = baseSettings.filter((s) => catOf(s) === category);
     if (category === "machine" && subKey) {
       if (subKey === "General") {
         list = list.filter((s) => s.P.split("/").length < 3);
