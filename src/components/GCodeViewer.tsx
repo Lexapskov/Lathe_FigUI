@@ -2799,9 +2799,9 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       let bMinX: number, bMinY: number, bMaxX: number, bMaxY: number
       if (mdl) {
         bMinX = mdl.bounds.minZ
-        bMinY = mdl.bounds.minX
+        bMinY = -mdl.bounds.maxX
         bMaxX = mdl.bounds.maxZ
-        bMaxY = mdl.bounds.maxX
+        bMaxY = -mdl.bounds.minX
       } else {
         const bed = getBedEnvelope(machineStore.controllerSettings, machineStore.status)
         if (!bed) return
