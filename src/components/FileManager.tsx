@@ -221,7 +221,7 @@ function FileRow({
         {renaming ? (
           <input
             ref={renameRef}
-            className={`flex-1 input-field py-0.5 text-lg`}
+            className={`flex-1 input-field py-0.5 text-sm`}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => {
@@ -233,7 +233,7 @@ function FileRow({
           />
         ) : isTablet ? (
           <button
-            className={`flex-1 min-w-0 text-left text-2xl truncate ${
+            className={`flex-1 min-w-0 text-left text-lg truncate ${
               entry.isDir
                 ? "text-text-primary"
                 : isGcode(entry.name)
@@ -248,14 +248,14 @@ function FileRow({
           </button>
         ) : entry.isDir ? (
           <button
-            className={`flex-1 text-left text-xl text-text-primary hover:text-accent truncate`}
+            className={`flex-1 text-left text-[15px] text-text-primary hover:text-accent truncate`}
             onClick={() => onNavigate(`${fullPath}${entry.name}`)}
           >
             {entry.name}
           </button>
         ) : isGcode(entry.name) ? (
           <button
-            className={`flex-1 text-left text-xl truncate ${canLoadGcode ? "text-text-primary hover:text-accent" : "text-text-dim cursor-not-allowed"}`}
+            className={`flex-1 text-left text-[15px] truncate ${canLoadGcode ? "text-text-primary hover:text-accent" : "text-text-dim cursor-not-allowed"}`}
             onClick={() => {
               if (!canLoadGcode) return;
               window.dispatchEvent(
@@ -271,13 +271,13 @@ function FileRow({
             {entry.name}
           </button>
         ) : (
-          <span className={`flex-1 text-xl text-text-primary truncate`}>
+          <span className={`flex-1 text-[15px] text-text-primary truncate`}>
             {entry.name}
           </span>
         )}
 
         {!renaming && isTablet && !entry.isDir && (
-          <span className="shrink-0 text-base text-text-dim font-mono text-right whitespace-nowrap">
+          <span className="shrink-0 text-xs text-text-dim font-mono text-right whitespace-nowrap">
             {fmtSize(entry.size)}
           </span>
         )}
@@ -285,7 +285,7 @@ function FileRow({
         {!renaming && !isTablet && (
           <div className="w-28 shrink-0 flex items-center justify-end">
             {!entry.isDir && (
-              <span className="text-base text-text-dim font-mono text-right group-hover:hidden">
+              <span className="text-xs text-text-dim font-mono text-right group-hover:hidden">
                 {fmtSize(entry.size)}
               </span>
             )}
@@ -381,7 +381,7 @@ function FileRow({
                   <ChevronRight size={22} />
                   <span>{__uiText("components.FileManager.load_in_viewer.1", "Load in Viewer")}</span>
                   {!canLoadGcode && (
-                    <span className="text-base text-text-dim ml-auto">
+                    <span className="text-xs text-text-dim ml-auto">
                       {__uiText("components.FileManager.job_running.1", "Job running")}
                     </span>
                   )}
