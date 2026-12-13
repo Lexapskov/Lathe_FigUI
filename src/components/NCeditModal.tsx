@@ -1,0 +1,556 @@
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { parseSketchGcode, CamSegment } from "../lib/sketchCamParser";
+
+interface NCeditModalProps {
+  initialFilename: string;
+  initialContent: string;
+  onSaveToController: (targetFilename: string, content: string) => Promise<void>;
+  onClose: () => void;
+}
+
+const DEFAULT_TEMPLATE = `G7 G90 ; diameter, abs coords
+G0 X9.9 Z2 ; rapid approach
+G1 Z-5 F60 ; linear
+G1 X12 F60 ; linear
+G0 X30 Z10 ; rapid`;
+
+export function NCeditModal({
+  initialFilename,
+  initialContent,
+  onSaveToController,
+  onClose,
+}: NCeditModalProps) {
+  const cvRef = useRef<HTMLCanvasElement | null>(null);
+  const edRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const cleanBase = initialFilename
+    .replace(/\.(nc|gcode|txt)$/i, "")
+    .replace(/^(G7_|G8_)/i, "") || "part";
+
+  const [baseName, setBaseName] = useState(cleanBase);
+  const [code, setCode] = useState(() =>
+    initialContent.trim() ? initialContent.replace(/\r\n/g, "\n") : DEFAULT_TEMPLATE
+  );
+  const [isDiamMode, setIsDiamMode] = useState(() => !/\bG8\b/i.test(initialContent));
+  const [mode, setMode] = useState<"zero" | "pan">("zero");
+  const [pxMm, setPxMm] = useState(25);
+  const [opacity, setOpacity] = useState(0.65);
+  const [sysKbd, setSysKbd] = useState(false);
+  const [lineLen, setLineLen] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const viewRef = useRef({ x: 0, y: 0, z: 1 });
+  const zeroRef = useRef({ x: 350, y: 200 });
+  const dragRef = useRef(false);
+  const dStartRef = useRef({ x: 0, y: 0 });
+  const pinchRef = useRef({ dist: 0, mid: { x: 0, y: 0 } });
+
+  const getCurLineIdx = useCallback(() => {
+    const ed = edRef.current;
+    if (!ed) return 0;
+    return ed.value.substring(0, ed.selectionStart).split("\n").length - 1;
+  }, []);
+
+  const drawSegPath = (ctx: CanvasRenderingContext2D, s: CamSegment) => {
+    const z = zeroRef.current;
+    const x1 = z.x + s.z1 * pxMm;
+    const y1 = z.y + s.x1 * pxMm;
+    const x2 = z.x + s.z2 * pxMm;
+    const y2 = z.y + s.x2 * pxMm;
+    ctx.beginPath();
+    if (s.arc) {
+      const acx = z.x + s.arc.cz * pxMm;
+      const acy = z.y + s.arc.cx * pxMm;
+      const arad = s.arc.rad * pxMm;
+      ctx.arc(acx, acy, arad, s.arc.a1, s.arc.a2, s.arc.ccw);
+    } else {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+  };
+
+  const draw = useCallback(() => {
+    const cv = cvRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+
+    const v = viewRef.current;
+    const z = zeroRef.current;
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    ctx.scale(v.z, v.z);
+
+    if (imgRef.current) {
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(imgRef.current, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+
+    const L = 4000;
+    ctx.lineWidth = 1.5 / v.z;
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.setLineDash([8 / v.z, 4 / v.z]);
+    ctx.beginPath();
+    ctx.moveTo(z.x - L, z.y);
+    ctx.lineTo(z.x + L, z.y);
+    ctx.moveTo(z.x, z.y - L);
+    ctx.lineTo(z.x, z.y + L);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#98c379";
+    ctx.font = `bold ${14 / v.z}px sans-serif`;
+    ctx.fillText("Z0 X0", z.x + 6 / v.z, z.y - 6 / v.z);
+    ctx.fillText("+X", z.x + 6 / v.z, z.y + 60 / v.z);
+    ctx.fillText("-Z", z.x - 60 / v.z, z.y - 6 / v.z);
+
+    const curLine = getCurLineIdx();
+    const segs = parseSketchGcode(code, isDiamMode);
+    let activeSeg: CamSegment | null = null;
+
+    ctx.lineWidth = 2.5 / v.z;
+    for (const s of segs) {
+      if (s.line === curLine) activeSeg = s;
+      const x2 = z.x + s.z2 * pxMm;
+      const y2 = z.y + s.x2 * pxMm;
+      if (s.rap) {
+        ctx.strokeStyle = "#ff4d4d";
+        ctx.setLineDash([7 / v.z, 5 / v.z]);
+      } else {
+        ctx.strokeStyle = "#3399ff";
+        ctx.setLineDash([]);
+      }
+      drawSegPath(ctx, s);
+      ctx.fillStyle = s.rap ? "#ff4d4d" : "#66b3ff";
+      ctx.beginPath();
+      ctx.arc(x2, y2, 3 / v.z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (activeSeg) {
+      const x2 = z.x + activeSeg.z2 * pxMm;
+      const y2 = z.y + activeSeg.x2 * pxMm;
+      ctx.lineWidth = 5 / v.z;
+      ctx.strokeStyle = "#ffd700";
+      ctx.setLineDash(activeSeg.rap ? [8 / v.z, 5 / v.z] : []);
+      drawSegPath(ctx, activeSeg);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.beginPath();
+      ctx.arc(x2, y2, 5 / v.z, 0, Math.PI * 2);
+      ctx.fill();
+
+      const dispX = +(activeSeg.diam ? activeSeg.x2 * 2 : activeSeg.x2).toFixed(3);
+      const dispZ = +activeSeg.z2.toFixed(3);
+      const prefixX = activeSeg.diam ? "Ø" : "R";
+      const label = `${prefixX}${dispX}  Z${dispZ}`;
+
+      const fontSize = 11 / v.z;
+      const padX = 5 / v.z;
+      const padY = 3 / v.z;
+      const offX = 8 / v.z;
+      const offY = -8 / v.z;
+
+      ctx.font = `${fontSize}px Consolas, monospace`;
+      const tw = ctx.measureText(label).width;
+      const boxW = tw + padX * 2;
+      const boxH = fontSize + padY * 2;
+
+      ctx.fillStyle = "rgba(20, 22, 26, 0.85)";
+      ctx.fillRect(x2 + offX, y2 + offY - boxH + padY, boxW, boxH);
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.5)";
+      ctx.lineWidth = 1 / v.z;
+      ctx.strokeRect(x2 + offX, y2 + offY - boxH + padY, boxW, boxH);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.fillText(label, x2 + offX + padX, y2 + offY);
+    }
+
+    ctx.restore();
+  }, [code, isDiamMode, opacity, pxMm, getCurLineIdx]);
+
+  const fitImage = useCallback(() => {
+    const cv = cvRef.current;
+    const im = imgRef.current;
+    if (!cv || !im) return;
+    const s = Math.min(cv.width / im.width, cv.height / im.height) * 0.92;
+    viewRef.current = {
+      z: s,
+      x: (cv.width - im.width * s) / 2,
+      y: (cv.height - im.height * s) / 2,
+    };
+  }, []);
+
+  useEffect(() => {
+    const resize = () => {
+      const cv = cvRef.current;
+      if (!cv || !cv.parentElement) return;
+      const r = cv.parentElement.getBoundingClientRect();
+      cv.width = r.width;
+      cv.height = r.height;
+      if (imgRef.current) fitImage();
+      else zeroRef.current = { x: r.width * 0.7, y: r.height * 0.5 };
+      draw();
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [fitImage, draw]);
+
+  useEffect(() => {
+    draw();
+  }, [draw]);
+
+  const handleImgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = (ev) => {
+      const im = new Image();
+      im.onload = () => {
+        imgRef.current = im;
+        fitImage();
+        zeroRef.current = { x: im.width * 0.75, y: im.height * 0.5 };
+        setMode("zero");
+        draw();
+      };
+      im.src = String(ev.target?.result || "");
+    };
+    rd.readAsDataURL(f);
+    e.target.value = "";
+  };
+
+  const getLnInfo = () => {
+    const ed = edRef.current;
+    const t = ed ? ed.value : code;
+    const p = ed ? ed.selectionStart : t.length;
+    const s = t.lastIndexOf("\n", p - 1) + 1;
+    let e = t.indexOf("\n", p);
+    if (e === -1) e = t.length;
+    const ln = t.substring(s, e);
+    const idx = ln.indexOf(";");
+    let cPart = idx === -1 ? ln : ln.substring(0, idx);
+    if (idx !== -1 && cPart.endsWith(" ")) cPart = cPart.slice(0, -1);
+    return { t, s, e, code: cPart, cmt: idx === -1 ? "" : ln.substring(idx + 1) };
+  };
+
+  const setLnInfo = (newCode: string, newCmt: string) => {
+    const i = getLnInfo();
+    const res = newCmt.trim().length > 0 ? `${newCode} ; ${newCmt.trim()}` : newCode;
+    const nextText = i.t.substring(0, i.s) + res + i.t.substring(i.e);
+    setCode(nextText);
+    setDirty(true);
+    const cur = i.s + newCode.length;
+    requestAnimationFrame(() => {
+      const ed = edRef.current;
+      if (ed) {
+        ed.setSelectionRange(cur, cur);
+        ed.focus();
+      }
+      setLineLen(res.length);
+      draw();
+    });
+  };
+
+  const insCmd = (c: string, d: string) => {
+    const i = getLnInfo();
+    const pre = i.code.length > 0 && !i.code.endsWith(" ") ? " " : "";
+    const cmt = d ? (i.cmt.trim() ? `${i.cmt.trim()}, ${d}` : d) : i.cmt;
+    setLnInfo(`${i.code}${pre}${c} `, cmt);
+  };
+
+  const insAx = (a: string) => {
+    const i = getLnInfo();
+    const pre = i.code.length > 0 && !i.code.endsWith(" ") ? " " : "";
+    setLnInfo(`${i.code}${pre}${a}`, i.cmt);
+  };
+
+  const insRaw = (ch: string) => {
+    const i = getLnInfo();
+    setLnInfo(i.code + ch, i.cmt);
+  };
+
+  const bsCode = () => {
+    const i = getLnInfo();
+    if (i.code.length > 0) {
+      setLnInfo(i.code.slice(0, -1), i.cmt);
+    } else if (i.cmt.trim().length > 0) {
+      setLnInfo("", "");
+    } else if (i.s > 0) {
+      const nextText = i.t.substring(0, i.s - 1) + i.t.substring(i.e);
+      setCode(nextText);
+      setDirty(true);
+      requestAnimationFrame(() => {
+        const ed = edRef.current;
+        if (ed) {
+          ed.setSelectionRange(i.s - 1, i.s - 1);
+          ed.focus();
+        }
+        draw();
+      });
+    }
+  };
+
+  const newLn = () => {
+    const i = getLnInfo();
+    const nextText = i.t.substring(0, i.e) + "\n" + i.t.substring(i.e);
+    setCode(nextText);
+    setDirty(true);
+    requestAnimationFrame(() => {
+      const ed = edRef.current;
+      if (ed) {
+        ed.setSelectionRange(i.e + 1, i.e + 1);
+        ed.focus();
+      }
+      setLineLen(0);
+      draw();
+    });
+  };
+
+  const toggleXMode = () => {
+    const nextMode = !isDiamMode;
+    setIsDiamMode(nextMode);
+    const lines = code.split("\n");
+    let first = lines[0] || "";
+    if (nextMode) {
+      if (/\bG8\b/i.test(first)) first = first.replace(/\bG8\b/i, "G7").replace(/radius/i, "diameter");
+      else first = "G7 G90 ; diameter, abs coords";
+    } else {
+      if (/\bG7\b/i.test(first)) first = first.replace(/\bG7\b/i, "G8").replace(/diameter/i, "radius");
+      else first = "G8 G90 ; radius, abs coords";
+    }
+    lines[0] = first;
+    setCode(lines.join("\n"));
+    setDirty(true);
+  };
+
+  const syncFromText = (val: string) => {
+    const clean = val.split(";")[0].toUpperCase();
+    const m7 = clean.lastIndexOf("G7");
+    const m8 = clean.lastIndexOf("G8");
+    if (m8 > m7) setIsDiamMode(false);
+    else if (m7 > m8) setIsDiamMode(true);
+    const i = getLnInfo();
+    setLineLen(val.substring(i.s, i.e).length);
+  };
+
+  const handleSaveCtrl = async () => {
+    const raw = window.prompt("Save to controller (G7_/G8_ and .nc added):", baseName);
+    if (raw === null) return;
+    const clean = raw.trim().replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
+    setBaseName(clean);
+    const targetName = `${isDiamMode ? "G7_" : "G8_"}${clean}.nc`;
+    setSaving(true);
+    try {
+      await onSaveToController(targetName, code);
+      setDirty(false);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Failed to save file");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDownloadLocal = () => {
+    const targetName = `${isDiamMode ? "G7_" : "G8_"}${baseName}.nc`;
+    const b = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = targetName;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const handleRequestClose = () => {
+    if (dirty && !window.confirm("Discard unsaved changes in NCedit?")) return;
+    onClose();
+  };
+
+  const getPt = (clientX: number, clientY: number) => {
+    const r = cvRef.current!.getBoundingClientRect();
+    return { x: clientX - r.left, y: clientY - r.top };
+  };
+
+  const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const p = getPt(e.clientX, e.clientY);
+    const v = viewRef.current;
+    if (mode === "zero") {
+      zeroRef.current = { x: (p.x - v.x) / v.z, y: (p.y - v.y) / v.z };
+      draw();
+    } else {
+      dragRef.current = true;
+      dStartRef.current = { x: p.x - v.x, y: p.y - v.y };
+    }
+  };
+
+  const onMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current || mode !== "pan") return;
+    const p = getPt(e.clientX, e.clientY);
+    viewRef.current.x = p.x - dStartRef.current.x;
+    viewRef.current.y = p.y - dStartRef.current.y;
+    draw();
+  };
+
+  const onWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    const p = getPt(e.clientX, e.clientY);
+    const f = e.deltaY < 0 ? 1.1 : 0.9;
+    const v = viewRef.current;
+    v.x = p.x - (p.x - v.x) * f;
+    v.y = p.y - (p.y - v.y) * f;
+    v.z *= f;
+    draw();
+  };
+
+  const onTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const touches = e.touches;
+    const p1 = getPt(touches[0].clientX, touches[0].clientY);
+    if (touches.length === 2) {
+      dragRef.current = false;
+      const p2 = getPt(touches[1].clientX, touches[1].clientY);
+      pinchRef.current = {
+        dist: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+        mid: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 },
+      };
+    } else if (touches.length === 1) {
+      const v = viewRef.current;
+      if (mode === "zero") {
+        zeroRef.current = { x: (p1.x - v.x) / v.z, y: (p1.y - v.y) / v.z };
+        draw();
+      } else {
+        dragRef.current = true;
+        dStartRef.current = { x: p1.x - v.x, y: p1.y - v.y };
+      }
+    }
+  };
+
+  const onTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const touches = e.touches;
+    const p1 = getPt(touches[0].clientX, touches[0].clientY);
+    const v = viewRef.current;
+    if (touches.length === 2 && pinchRef.current.dist > 0) {
+      const p2 = getPt(touches[1].clientX, touches[1].clientY);
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      const f = dist / pinchRef.current.dist;
+      v.x = mid.x - (pinchRef.current.mid.x - v.x) * f;
+      v.y = mid.y - (pinchRef.current.mid.y - v.y) * f;
+      v.z *= f;
+      pinchRef.current = { dist, mid };
+      draw();
+    } else if (touches.length === 1 && dragRef.current && mode === "pan") {
+      v.x = p1.x - dStartRef.current.x;
+      v.y = p1.y - dStartRef.current.y;
+      draw();
+    }
+  };
+
+  const onTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    if (e.touches.length < 2) pinchRef.current.dist = 0;
+    if (e.touches.length === 0) dragRef.current = false;
+  };
+
+  const cmdKeys = [
+    { label: "G0", sub: "rapid", act: () => insCmd("G0", "rapid"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G1", sub: "feed", act: () => insCmd("G1", "linear"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G2", sub: "arc CW", act: () => insCmd("G2", "arc CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G3", sub: "arc CCW", act: () => insCmd("G3", "arc CCW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "X", sub: isDiamMode ? "diam" : "rad", act: () => insAx("X"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "Z", sub: "length", act: () => insAx("Z"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "R", sub: "radius", act: () => insAx("R"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "F", sub: "feed", act: () => insAx("F"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "I", sub: "arc X", act: () => insAx("I"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "K", sub: "arc Z", act: () => insAx("K"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "G90", sub: "abs", act: () => insCmd("G90", "abs"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G91", sub: "inc", act: () => insCmd("G91", "inc"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "M3", sub: "sp. on", act: () => insCmd("M3", "spindle CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "M5", sub: "sp. off", act: () => insCmd("M5", "spindle stop"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "M0", sub: "pause", act: () => insCmd("M0", "pause"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "M30", sub: "end", act: () => insCmd("M30", "end prog"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#181a1f] text-[#abb2bf] h-[100dvh] max-h-[100dvh] overflow-hidden select-none">
+      <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5 bg-[#21252b] border-b border-[#333842] text-xs shrink-0">
+        <label className="px-2 py-1 rounded bg-[#2c313a] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
+          [+] Photo
+          <input type="file" accept="image/*" className="hidden" onChange={handleImgUpload} />
+        </label>
+        <button
+          onClick={() => setMode("zero")}
+          className={`px-2 py-1 rounded border border-[#333842] ${mode === "zero" ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
+        >
+          Set Z0 X0
+        </button>
+        <button
+          onClick={() => setMode("pan")}
+          className={`px-2 py-1 rounded border border-[#333842] ${mode === "pan" ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
+        >
+          Pan
+        </button>
+        <div className="flex items-center gap-1 bg-[#181a1f] px-1.5 py-0.5 rounded border border-[#333842]">
+          <span>Scale:</span>
+          <input type="range" min="1" max="200" step="0.5" value={pxMm} onChange={(e) => setPxMm(parseFloat(e.target.value))} className="w-28 sm:w-44 accent-[#61afef]" />
+          <span className="w-8 text-right font-mono">{pxMm.toFixed(1)}</span>
+        </div>
+        <div className="flex items-center gap-1 bg-[#181a1f] px-1.5 py-0.5 rounded border border-[#333842]">
+          <span>Photo:</span>
+          <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} className="w-16 sm:w-24 accent-[#61afef]" />
+        </div>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">DL .NC</button>
+          <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-[#2b4c3f] text-[#98c379] font-semibold border border-[#3d5c46]">
+            {saving ? "Saving..." : "Save .NC"}
+          </button>
+          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]">Close</button>
+        </div>
+      </div>
+
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        <div className="flex-1 min-h-0 relative bg-[#121417] border-b md:border-b-0 md:border-r border-[#333842] overflow-hidden touch-none">
+          <canvas ref={cvRef} className="w-full h-full block cursor-crosshair" onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={() => (dragRef.current = false)} onMouseLeave={() => (dragRef.current = false)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} />
+        </div>
+
+        <div className="flex-1 min-h-0 flex flex-col bg-[#21252b] p-1.5 gap-1.5 overflow-hidden">
+          <div className="flex justify-between items-center text-xs text-[#888] shrink-0">
+            <div className="flex items-center gap-1.5">
+              <button onClick={toggleXMode} className={`px-2 py-0.5 rounded border border-[#333842] font-bold text-xs ${isDiamMode ? "bg-[#61afef] text-black" : "bg-[#2c313a] text-white"}`}>
+                {isDiamMode ? "X Ø" : "X R"}
+              </button>
+              <span>Mode: <b className="text-[#abb2bf]">{isDiamMode ? "G7 (Diameter)" : "G8 (Radius)"}</b></span>
+              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-[#333842] text-[11px] ${sysKbd ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-[#abb2bf]"}`}>KBD</button>
+            </div>
+            <span className={lineLen > 70 ? "text-[#e06c75] font-bold" : ""}>Line: {lineLen} / 70</span>
+          </div>
+
+          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_30%] min-h-[75px] bg-[#14161a] text-[#e5c07b] border border-[#333842] rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+
+          <div className="grid grid-cols-[1.45fr_1fr] gap-1.5 flex-1 min-h-0">
+            <div className="grid grid-cols-4 grid-rows-4 gap-1 h-full">
+              {cmdKeys.map((k) => (
+                <button key={k.label} onClick={k.act} className={`rounded border flex flex-col items-center justify-center p-0.5 font-semibold text-sm active:scale-95 ${k.cls}`}>
+                  <span>{k.label}</span>
+                  <span className="text-[9px] font-normal text-[#9da5b4] leading-none mt-0.5">{k.sub}</span>
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 grid-rows-5 gap-1 h-full">
+              {["7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "."].map((ch) => (
+                <button key={ch} onClick={() => insRaw(ch)} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-sm flex items-center justify-center active:scale-95">{ch}</button>
+              ))}
+              <button onClick={() => insRaw(" ")} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-xs flex items-center justify-center active:scale-95">Space</button>
+              <button onClick={bsCode} className="rounded border border-[#633b3b] bg-[#472b2b] text-[#e06c75] font-semibold text-xs flex items-center justify-center active:scale-95">DEL</button>
+              <button onClick={newLn} className="rounded border border-[#3d5c46] bg-[#2d4233] text-[#98c379] font-semibold text-xs flex items-center justify-center active:scale-95">ENT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

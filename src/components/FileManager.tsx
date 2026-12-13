@@ -33,6 +33,7 @@ import {
   replaceFileContent,
 } from "../lib/http";
 import { CodeEditor, isEditable } from "./CodeEditor";
+import { NCeditModal } from "./NCeditModal";
 import { useMachineStore } from "../store";
 import { useGCodeStore } from "../store/gcode";
 import type { FileEntry, FileListResult } from "../types";
@@ -73,6 +74,7 @@ interface FileRowProps {
   onNavigate: (path: string) => void;
   onRefresh: () => void;
   onEdit: (fullPath: string, filename: string) => void;
+  onNCedit: (path: string, filename: string) => void;
   isTablet?: boolean;
 }
 
@@ -89,6 +91,7 @@ function FileRow({
   onNavigate,
   onRefresh,
   onEdit,
+  onNCedit,
   isTablet,
 }: FileRowProps) {
   const [deleting, setDeleting] = useState(false);
@@ -299,6 +302,15 @@ function FileRow({
                   <FileCode size={12} />
                 </button>
               )}
+              {!entry.isDir && isGcode(entry.name) && (
+                <button
+                  className="px-1.5 py-0.5 rounded text-[11px] font-bold text-accent hover:bg-accent/10 transition-colors"
+                  onClick={() => onNCedit(fullPath, entry.name)}
+                  title="Open in NCedit Sketch CAM"
+                >
+                  NCedit
+                </button>
+              )}
               {!entry.isDir && (
                 <button
                   className="p-1.5 rounded text-info hover:bg-info/10 transition-colors disabled:opacity-50"
@@ -394,6 +406,18 @@ function FileRow({
                 >
                   <FileCode size={22} />
                   <span>{__uiText("components.FileManager.edit.1", "Edit")}</span>
+                </button>
+              )}
+              {!entry.isDir && isGcode(entry.name) && (
+                <button
+                  className="flex items-center gap-4 px-4 py-4 rounded-lg text-xl w-full text-left text-accent hover:bg-accent/10 transition-colors"
+                  onClick={() => {
+                    setShowMenu(false);
+                    onNCedit(fullPath, entry.name);
+                  }}
+                >
+                  <FileCode size={22} />
+                  <span>NCedit</span>
                 </button>
               )}
               {!entry.isDir && (
@@ -495,6 +519,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
   const [newFileName, setNewFileName] = useState("");
   const [showNewFile, setShowNewFile] = useState(false);
   const [editing, setEditing] = useState<EditingFile | null>(null);
+  const [ncEditing, setNcEditing] = useState<{ fs: Filesystem; path: string; filename: string; content: string } | null>(null);
   const editorHistoryRef = useRef<EditingFile | null>(null);
   const [editLoading, setEditLoading] = useState<string | null>(null);
   const [configChoices, setConfigChoices] = useState<FileEntry[] | null>(null);
@@ -927,6 +952,25 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
     }
   }
 
+  async function openNCeditor(filePath: string, filename: string) {
+    setEditLoading(filename);
+    try {
+      const content = await fetchFileContent(`${filePath}${filename}`, fs);
+      setNcEditing({ fs, path: filePath, filename, content });
+    } catch (e) {
+      alert(`Failed to load file: ${e instanceof Error ? e.message : "Unknown error"}`);
+    } finally {
+      setEditLoading(null);
+    }
+  }
+
+  async function handleSaveNCedit(targetFilename: string, content: string) {
+    if (!ncEditing) return;
+    await saveFileContent(ncEditing.path, targetFilename, content, ncEditing.fs);
+    setNcEditing((cur) => (cur ? { ...cur, filename: targetFilename, content } : null));
+    load(path, fs);
+  }
+
   async function handleSaveFile(content: string) {
     if (!editing) return;
     if (
@@ -1113,6 +1157,20 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
         <div
           className={`flex items-center ${isTablet ? "gap-2" : "gap-1"} shrink-0`}
         >
+          <button
+            className={`rounded font-bold text-accent hover:bg-accent/10 transition-colors ${isTablet ? "px-2.5 py-2 text-base" : "px-1.5 py-0.5 text-xs"}`}
+            onClick={() =>
+              setNcEditing({
+                fs,
+                path: path.endsWith("/") ? path : `${path}/`,
+                filename: "G7_part.nc",
+                content: "",
+              })
+            }
+            title="New program in NCedit"
+          >
+            +NCedit
+          </button>
           <button
             className={`rounded hover:bg-elevated text-text-muted hover:text-text-primary transition-colors ${isTablet ? "p-3" : "p-1"}`}
             onClick={() => {
@@ -1428,6 +1486,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
               onNavigate={navigate}
               onRefresh={() => load(path, fs)}
               onEdit={openEditor}
+              onNCedit={openNCeditor}
             />
           </div>
         ))}
@@ -1534,6 +1593,15 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
             </div>
           </div>
         </div>
+      )}
+
+      {ncEditing && (
+        <NCeditModal
+          initialFilename={ncEditing.filename}
+          initialContent={ncEditing.content}
+          onSaveToController={handleSaveNCedit}
+          onClose={() => setNcEditing(null)}
+        />
       )}
 
       {editing && (
