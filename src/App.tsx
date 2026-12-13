@@ -5,7 +5,8 @@ import { useGCodeStore } from './store/gcode'
 import { useGCodeSenderStore } from './store/gcodeSender'
 import { useTerminalStore } from './store/terminal'
 import { connect, disconnect, isSocketOpen, onLine, onSoftReset, sendStartupQueries } from './lib/ws'
-import { setBase, getBase, getDeviceInfo, getDeviceInfoFast, loadMacroCfg, WebUIBlockedError } from './lib/http'
+import { setBase, getBase, getDeviceInfo, getDeviceInfoFast, loadMacroCfg, WebUIBlockedError, saveFileContent } from './lib/http'
+import { NCeditModal } from './components/NCeditModal'
 import { isWasmBridgeActive, WASM_BRIDGE_BASE } from './wasmBridge/shimTransport'
 import { parseESP800 } from './lib/parser'
 import { isJobActiveState, isRunningFile, jobContinues, runningFilePath } from './lib/controllerFiles'
@@ -374,6 +375,16 @@ function AppContent() {
   const restartSawDisconnect = useRef(false)
   const [startupErrors, setStartupErrors] = useState<string[]>([])
   const [startupErrorsOpen, setStartupErrorsOpen] = useState(false)
+  const [ncEditing, setNcEditing] = useState<{ fs: "sd" | "local"; path: string; filename: string; content: string } | null>(null)
+
+  useEffect(() => {
+    const onOpenNC = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setNcEditing(detail);
+    };
+    window.addEventListener("ncedit:open", onOpenNC);
+    return () => window.removeEventListener("ncedit:open", onOpenNC);
+  }, [])
 
   useEffect(() => {
     if (activeJobSource !== 'local') return
@@ -982,6 +993,19 @@ function AppContent() {
 
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
 
+
+      {ncEditing && (
+        <NCeditModal
+          initialFilename={ncEditing.filename}
+          initialContent={ncEditing.content}
+          onSaveToController={async (targetFilename, content) => {
+            await saveFileContent(ncEditing.path, targetFilename, content, ncEditing.fs);
+            setNcEditing((cur) => (cur ? { ...cur, filename: targetFilename, content } : null));
+            window.dispatchEvent(new Event("files:changed"));
+          }}
+          onClose={() => setNcEditing(null)}
+        />
+      )}
 
       {startupErrorsOpen && (
         <div

@@ -504,6 +504,29 @@ export function NCeditModal({
           <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} className="w-16 sm:w-24 accent-[#61afef]" />
         </div>
         <div className="ml-auto flex items-center gap-1.5">
+          <label className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
+            Open .NC
+            <input
+              type="file"
+              accept=".nc,.gcode,.txt"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const clean = f.name.replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
+                setBaseName(clean);
+                const rd = new FileReader();
+                rd.onload = (ev) => {
+                  const txt = String(ev.target?.result || "").replace(/\r\n/g, "\n");
+                  setCode(txt);
+                  setDirty(false);
+                  syncFromText(txt);
+                };
+                rd.readAsText(f);
+                e.target.value = "";
+              }}
+            />
+          </label>
           <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">DL .NC</button>
           <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-[#2b4c3f] text-[#98c379] font-semibold border border-[#3d5c46]">
             {saving ? "Saving..." : "Save .NC"}
