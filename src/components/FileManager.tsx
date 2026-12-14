@@ -1160,7 +1160,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
                   detail: {
                     fs,
                     path: path.endsWith("/") ? path : `${path}/`,
-                    filename: "G7_part.nc",
+                    filename: "part.nc",
                     content: "",
                   },
                 })

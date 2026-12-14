@@ -8,7 +8,7 @@ interface NCeditModalProps {
   onClose: () => void;
 }
 
-const DEFAULT_TEMPLATE = `G7 G90 ; diameter, abs coords
+const DEFAULT_TEMPLATE = `G7 G18 G90 ; diam, XZ, abs
 `;
 
 export function NCeditModal({
@@ -337,10 +337,10 @@ export function NCeditModal({
     let first = lines[0] || "";
     if (nextMode) {
       if (/\bG8\b/i.test(first)) first = first.replace(/\bG8\b/i, "G7").replace(/radius/i, "diameter");
-      else first = "G7 G90 ; diameter, abs coords";
+      else first = "G7 G18 G90 ; diam, XZ, abs";
     } else {
       if (/\bG7\b/i.test(first)) first = first.replace(/\bG7\b/i, "G8").replace(/diameter/i, "radius");
-      else first = "G8 G90 ; radius, abs coords";
+      else first = "G8 G18 G90 ; rad, XZ, abs";
     }
     lines[0] = first;
     setCode(lines.join("\n"));
@@ -358,11 +358,11 @@ export function NCeditModal({
   };
 
   const handleSaveCtrl = async () => {
-    const raw = window.prompt("Save to controller (G7_/G8_ and .nc added):", baseName);
+    const raw = window.prompt("Save to controller (.nc will be added):", baseName);
     if (raw === null) return;
     const clean = raw.trim().replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
     setBaseName(clean);
-    const targetName = `${isDiamMode ? "G7_" : "G8_"}${clean}.nc`;
+    const targetName = `${clean}.nc`;
     setSaving(true);
     try {
       await onSaveToController(targetName, code);
@@ -375,7 +375,7 @@ export function NCeditModal({
   };
 
   const handleDownloadLocal = () => {
-    const targetName = `${isDiamMode ? "G7_" : "G8_"}${baseName}.nc`;
+    const targetName = `${baseName}.nc`;
     const b = new Blob([code], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(b);
