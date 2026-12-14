@@ -163,7 +163,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
         </button>
 
         <button
-          className={`hidden md:inline-flex btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'}`}
+          className={`inline-flex shrink-0 btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'}`}
           onClick={toggleFullscreen}
           title={isFullscreen ? __uiText("components.Header.exit_fullscreen.1", "Exit fullscreen") : __uiText("components.Header.enter_fullscreen.1", "Enter fullscreen")}
         >
@@ -172,7 +172,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
 
         {!isTablet && (
           <button
-            className="hidden md:inline-flex btn-ghost px-2 py-1.5"
+            className="inline-flex shrink-0 btn-ghost px-2 py-1.5"
             onClick={() => window.dispatchEvent(new CustomEvent('reset-layout'))}
             title={__uiText("components.Header.reset_layout_to_default.1", "Reset layout to default")}
           >

@@ -1153,7 +1153,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
           className={`flex items-center ${isTablet ? "gap-2" : "gap-1"} shrink-0`}
         >
           <button
-            className={`rounded font-bold text-accent hover:bg-accent/10 transition-colors ${isTablet ? "px-2.5 py-2 text-base" : "px-1.5 py-0.5 text-xs"}`}
+            className={`rounded font-semibold text-text-muted hover:text-text-primary hover:bg-elevated transition-colors ${isTablet ? "px-2.5 py-2 text-base" : "px-1.5 py-0.5 text-xs"}`}
             onClick={() =>
               window.dispatchEvent(
                 new CustomEvent("ncedit:open", {
@@ -1168,7 +1168,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
             }
             title="New program in NCedit"
           >
-            +NCedit
+            NC
           </button>
           <button
             className={`rounded hover:bg-elevated text-text-muted hover:text-text-primary transition-colors ${isTablet ? "p-3" : "p-1"}`}

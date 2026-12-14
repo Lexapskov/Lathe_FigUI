@@ -9,10 +9,7 @@ interface NCeditModalProps {
 }
 
 const DEFAULT_TEMPLATE = `G7 G90 ; diameter, abs coords
-G0 X9.9 Z2 ; rapid approach
-G1 Z-5 F60 ; linear
-G1 X12 F60 ; linear
-G0 X30 Z10 ; rapid`;
+`;
 
 export function NCeditModal({
   initialFilename,
@@ -32,7 +29,7 @@ export function NCeditModal({
     initialContent.trim() ? initialContent.replace(/\r\n/g, "\n") : DEFAULT_TEMPLATE
   );
   const [isDiamMode, setIsDiamMode] = useState(() => !/\bG8\b/i.test(initialContent));
-  const [mode, setMode] = useState<"zero" | "pan">("zero");
+  const [mode, setMode] = useState<"zero" | "pan">("pan");
   const [pxMm, setPxMm] = useState(25);
   const [opacity, setOpacity] = useState(0.65);
   const [sysKbd, setSysKbd] = useState(false);
@@ -547,7 +544,7 @@ export function NCeditModal({
                 {isDiamMode ? "X Ø" : "X R"}
               </button>
               <span>Mode: <b className="text-[#abb2bf]">{isDiamMode ? "G7 (Diameter)" : "G8 (Radius)"}</b></span>
-              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-[#333842] text-[11px] ${sysKbd ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-[#abb2bf]"}`}>KBD</button>
+              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-[#333842] text-[11px] ${sysKbd ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-[#abb2bf]"}`}>Keyboard</button>
             </div>
             <span className={lineLen > 70 ? "text-[#e06c75] font-bold" : ""}>Line: {lineLen} / 70</span>
           </div>
