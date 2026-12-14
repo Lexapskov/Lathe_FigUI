@@ -36,6 +36,22 @@ export function NCeditModal({
   const [lineLen, setLineLen] = useState(0);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [isFs, setIsFs] = useState(() => !!document.fullscreenElement);
+  const wasFsRef = useRef(false);
+
+  useEffect(() => {
+    const onFs = () => setIsFs(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFs = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
 
   const imgRef = useRef<HTMLImageElement | null>(null);
   const viewRef = useRef({ x: 0, y: 0, z: 1 });
@@ -217,6 +233,9 @@ export function NCeditModal({
         zeroRef.current = { x: im.width * 0.75, y: im.height * 0.5 };
         setMode("zero");
         draw();
+        if (wasFsRef.current && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        }
       };
       im.src = String(ev.target?.result || "");
     };
@@ -477,7 +496,7 @@ export function NCeditModal({
       <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5 bg-[#21252b] border-b border-[#333842] text-xs shrink-0">
         <label className="px-2 py-1 rounded bg-[#2c313a] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
           [+] Photo
-          <input type="file" accept="image/*" className="hidden" onChange={handleImgUpload} />
+          <input type="file" accept="image/*" className="hidden" onClick={() => { wasFsRef.current = !!document.fullscreenElement; }} onChange={handleImgUpload} />
         </label>
         <button
           onClick={() => setMode("zero")}
@@ -524,11 +543,18 @@ export function NCeditModal({
               }}
             />
           </label>
-          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">DL .NC</button>
+          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">Unld .NC</button>
           <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-[#2b4c3f] text-[#98c379] font-semibold border border-[#3d5c46]">
             {saving ? "Saving..." : "Save .NC"}
           </button>
-          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]">Close</button>
+          <button
+            onClick={toggleFs}
+            className={`px-2 py-1 rounded border border-[#333842] ${isFs ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
+            title="Toggle Fullscreen"
+          >
+            {isFs ? "Exit FS" : "Full"}
+          </button>
+          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]" title="Close">X</button>
         </div>
       </div>
 
