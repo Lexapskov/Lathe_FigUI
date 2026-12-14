@@ -1234,7 +1234,46 @@ function FirmwareTab() {
       {jobRunning && !busy && (
         <div className="px-5 py-3 text-sm text-warn">{FLASH_AFTER_JOB}</div>
       )}
-      {/* ── Online Update ── */}
+            {/* ── Lathe_FigUI WebUI Update ── */}
+      <div className="flex flex-col gap-3 p-5 border-b border-border">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-text-dim">
+            Lathe_FigUI Update ({typeof __LATHE_UI_VERSION__ !== "undefined" ? __LATHE_UI_VERSION__ : "dev"})
+          </h3>
+          {uiReleaseTag && (
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent/15 text-accent">
+              {uiReleaseTag}
+            </span>
+          )}
+        </div>
+        {uiMsg && (
+          <div className="text-xs text-text-muted font-mono bg-elevated/60 px-2.5 py-1.5 rounded border border-border">
+            {uiMsg}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={uiChecking || uiUpdating}
+            onClick={checkLatheUiRelease}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium border border-border bg-surface hover:border-accent/60 text-text-primary transition-colors disabled:opacity-40"
+          >
+            <RefreshCw size={14} className={uiChecking ? "animate-spin" : ""} />
+            Проверить релиз
+          </button>
+          <button
+            type="button"
+            disabled={!uiAssetId || uiChecking || uiUpdating || jobRunning}
+            onClick={installLatheUiRelease}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium bg-accent text-white hover:bg-accent/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Upload size={14} />
+            Обновить UI
+          </button>
+        </div>
+      </div>
+
+{/* ── Online Update ── */}
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-text-dim">
@@ -1485,43 +1524,6 @@ function FirmwareTab() {
           <Upload size={14} />
           {__uiText("components.SettingsPanel.flash_firmware.1", "Flash Firmware")}
         </button>
-      </div>
-      <div className="flex flex-col gap-3 p-4 rounded-lg border border-border bg-elevated/40">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            Lathe_FigUI Update ({typeof __LATHE_UI_VERSION__ !== "undefined" ? __LATHE_UI_VERSION__ : "dev"})
-          </span>
-          {uiReleaseTag && (
-            <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent/15 text-accent">
-              {uiReleaseTag}
-            </span>
-          )}
-        </div>
-        {uiMsg && (
-          <div className="text-xs text-text-muted font-mono bg-surface/80 px-2.5 py-1.5 rounded border border-border">
-            {uiMsg}
-          </div>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={uiChecking || uiUpdating}
-            onClick={checkLatheUiRelease}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium border border-border bg-surface hover:border-accent/60 text-text-primary transition-colors disabled:opacity-40"
-          >
-            <RefreshCw size={14} className={uiChecking ? "animate-spin" : ""} />
-            Проверить релиз
-          </button>
-          <button
-            type="button"
-            disabled={!uiAssetId || uiChecking || uiUpdating || jobRunning}
-            onClick={installLatheUiRelease}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium bg-accent text-white hover:bg-accent/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Upload size={14} />
-            Обновить UI
-          </button>
-        </div>
       </div>
     </div>
   );
