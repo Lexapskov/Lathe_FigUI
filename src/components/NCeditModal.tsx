@@ -473,22 +473,22 @@ export function NCeditModal({
   };
 
   const cmdKeys = [
+    { label: "M3", sub: "sp. on", act: () => insCmd("M3", "spindle CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G90", sub: "abs", act: () => insCmd("G90", "abs"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
     { label: "G0", sub: "rapid", act: () => insCmd("G0", "rapid"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
     { label: "G1", sub: "feed", act: () => insCmd("G1", "linear"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G2", sub: "arc CW", act: () => insCmd("G2", "arc CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G3", sub: "arc CCW", act: () => insCmd("G3", "arc CCW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "X", sub: isDiamMode ? "diam" : "rad", act: () => insAx("X"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "Z", sub: "length", act: () => insAx("Z"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "R", sub: "radius", act: () => insAx("R"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "F", sub: "feed", act: () => insAx("F"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "I", sub: "arc X", act: () => insAx("I"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "K", sub: "arc Z", act: () => insAx("K"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "G90", sub: "abs", act: () => insCmd("G90", "abs"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G91", sub: "inc", act: () => insCmd("G91", "inc"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "M3", sub: "sp. on", act: () => insCmd("M3", "spindle CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
     { label: "M5", sub: "sp. off", act: () => insCmd("M5", "spindle stop"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "M0", sub: "pause", act: () => insCmd("M0", "pause"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G91", sub: "inc", act: () => insCmd("G91", "inc"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "I", sub: "arc X", act: () => insAx("I"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "X", sub: isDiamMode ? "diam" : "rad", act: () => insAx("X"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
     { label: "M30", sub: "end", act: () => insCmd("M30", "end prog"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G2", sub: "arc CW", act: () => insCmd("G2", "arc CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "K", sub: "arc Z", act: () => insAx("K"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "Z", sub: "length", act: () => insAx("Z"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "M0", sub: "pause", act: () => insCmd("M0", "pause"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G3", sub: "arc CCW", act: () => insCmd("G3", "arc CCW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "F", sub: "feed", act: () => insAx("F"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "R", sub: "radius", act: () => insAx("R"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
   ];
 
   return (
