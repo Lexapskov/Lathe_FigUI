@@ -938,8 +938,8 @@ async function fetchFirmwareBin(
   onProgress: (pct: number) => void,
 ): Promise<File> {
   const res = await fetch(`${LATHUID_API}/tags/${encodeURIComponent(releaseName)}`);
-  void __uiText("components.SettingsPanel.template_coverage.2", "Release {v0} not found");
-  void __uiText("components.SettingsPanel.template_coverage.3", "No {v0} binary in {v1}");
+  void __uiText("components.SettingsPanel.template_coverage.2", "Manifest not found for {v0} (HTTP {v1})");
+  void __uiText("components.SettingsPanel.template_coverage.3", "Download failed (HTTP {v0})");
   if (!res.ok) throw new Error(`Release not found (${res.status})`);
   const rel = await res.json();
 
