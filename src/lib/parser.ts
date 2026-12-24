@@ -32,6 +32,7 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
 
   let hasSd = false
   let hasPlannerLine = false
+  let droScalePos: { x: number; z: number } | null = null
   for (let i = 1; i < parts.length; i++) {
     const p = parts[i]
     if (p.startsWith('WPos:')) {
@@ -61,6 +62,11 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
       hasPlannerLine = true
       const lineNumber = Number.parseInt(p.slice(3), 10)
       status.plannerLineNumber = Number.isFinite(lineNumber) && lineNumber > 0 ? lineNumber : undefined
+    } else if (p.startsWith('DRO:')) {
+      const [dx, dz] = p.slice(4).split(',').map(Number)
+      if (Number.isFinite(dx) && Number.isFinite(dz)) {
+        droScalePos = { x: dx * linearScale, z: dz * linearScale }
+      }
     }
   }
   if (!hasSd) {
@@ -74,6 +80,17 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
     status.state = 'Run'
   }
   if (!hasPlannerLine) status.plannerLineNumber = undefined
+  if (droScalePos && status.state === 'Idle') {
+    if (status.mpos) {
+      status.mpos = { ...status.mpos, x: droScalePos.x, z: droScalePos.z }
+    } else if (status.wpos && status.wco) {
+      status.wpos = {
+        ...status.wpos,
+        x: droScalePos.x - status.wco.x,
+        z: droScalePos.z - status.wco.z,
+      }
+    }
+  }
 
   return status
 }
