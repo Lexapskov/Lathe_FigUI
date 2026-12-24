@@ -923,9 +923,13 @@ function parseVer(s: string): [number, number, number] {
 }
 
 function cmpVer(a: string, b: string): number {
-  const av = parseVer(a),
-    bv = parseVer(b);
-  for (let i = 0; i < 3; i++) if (av[i] !== bv[i]) return av[i] - bv[i];
+  const pa = a.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = b.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
   return 0;
 }
 
