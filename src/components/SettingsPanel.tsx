@@ -960,14 +960,8 @@ async function fetchFirmwareBin(
     });
   } catch {
     const dlUrl = asset.browser_download_url || asset.url;
-    const p1 = "https://" + "api.allorigins.win/raw?url=" + encodeURIComponent(dlUrl);
-    const p2 = "https://" + "corsproxy.io/?url=" + encodeURIComponent(dlUrl);
-    try {
-      binRes = await fetch(p1);
-      if (!binRes.ok) throw new Error("p1 failed");
-    } catch {
-      binRes = await fetch(p2);
-    }
+    window.open(dlUrl, "_blank");
+    throw new Error("CORS: файл скачан в Загрузки — выберите его в MANUAL FLASH ниже");
   }
   if (!binRes.ok) throw new Error(`Download failed (${binRes.status})`);
   const blob = await binRes.blob();
