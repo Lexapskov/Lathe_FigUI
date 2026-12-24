@@ -948,12 +948,14 @@ async function fetchFirmwareBin(
       : `${chip}-${radio}-firmware.bin`;
 
   const asset = (rel.assets ?? []).find((a: { name?: string }) => a.name === targetName);
-  if (!asset || !asset.browser_download_url) {
+  if (!asset || !asset.url) {
     throw new Error(`File ${targetName} not found in release ${releaseName}`);
   }
 
   onProgress(50);
-  const binRes = await fetch(asset.browser_download_url);
+  const binRes = await fetch(asset.url, {
+    headers: { Accept: "application/octet-stream" },
+  });
   if (!binRes.ok) throw new Error(`Download failed (${binRes.status})`);
   const blob = await binRes.blob();
   onProgress(100);
