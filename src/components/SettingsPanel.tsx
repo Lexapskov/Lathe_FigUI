@@ -2354,6 +2354,7 @@ export function SettingsPanel({
             {!isSearching && category === "espnow" && <ESPNowPendantsTab />}
             {!isSearching && category === "limits" && (
               <LimitsTab settings={settings} />
+            )}
             {!isSearching && category === "webdro" && (
               <DroScalesTab settings={settings} onReload={() => load(true)} />
             )}
