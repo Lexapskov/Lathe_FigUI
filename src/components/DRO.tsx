@@ -1,4 +1,4 @@
-import { uiText as __uiText, formatUi } from '../lib/i18n'
+﻿import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
 import { useMachineStore, activePosition } from '../store'
@@ -233,8 +233,24 @@ export function DRO({
     if (!sendRaw(command)) return
     if (includesZ && hasManualATC) completeReferenceSetup()
   }
-  function zeroAxis(axis: string) { setWorkZero(`G10 L20 P0 ${axis}0`, axis === 'Z') }
-  function zeroAll() { setWorkZero(`G10 L20 P0 ${visibleAxes.map(a => `${a}0`).join(' ')}`, visibleAxes.includes('Z')) }
+  function updateDroWco(axis: 'X' | 'Z' | 'ALL', targetWorkRad = 0) {
+    const mpos = status.mpos ?? { x: 0, y: 0, z: 0 }
+    let cur = { x: 0, z: 0 }
+    try {
+      const raw = localStorage.getItem('lathe.droWco')
+      if (raw) cur = JSON.parse(raw)
+    } catch {}
+    if (axis === 'ALL') {
+      cur = { x: mpos.x, z: mpos.z }
+    } else if (axis === 'X') {
+      cur.x = mpos.x - targetWorkRad
+    } else if (axis === 'Z') {
+      cur.z = mpos.z - targetWorkRad
+    }
+    localStorage.setItem('lathe.droWco', JSON.stringify(cur))
+  }
+  function zeroAxis(axis: string) { if (axis === "X" || axis === "Z") updateDroWco(axis, 0); setWorkZero(`G10 L20 P0 ${axis}0`, axis === "Z") }
+  function zeroAll() { updateDroWco("ALL", 0); setWorkZero(`G10 L20 P0 ${visibleAxes.map(a => `${a}0`).join(" ")}`, visibleAxes.includes("Z")) }
   function goToZero(axis: string) {
     const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
     const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
@@ -271,6 +287,12 @@ export function DRO({
     if (axis === "X" && xDiameterMode) {
       const parsed = Number.parseFloat(input.replace(",", "."))
       if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
+    }
+    if (action === 'set' && (axis === 'X' || axis === 'Z')) {
+      const valRad = Number.parseFloat(effectiveInput)
+      if (Number.isFinite(valRad)) {
+        updateDroWco(axis, entryUnits === 'in' ? valRad * 25.4 : valRad)
+      }
     }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
