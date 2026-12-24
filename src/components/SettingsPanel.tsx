@@ -21,6 +21,7 @@ import {
   Square,
   Target,
   FileCode2,
+  Ruler,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -43,6 +44,7 @@ import {
   updateControllerConfigSetting,
 } from "../lib/controllerConfig";
 import { LimitsTab } from "./LimitsTab";
+import { DroScalesTab } from "./DroScalesTab";
 import { useViewportMetrics } from "../lib/viewport";
 
 type Setting = FluidNCSetting;
@@ -80,6 +82,7 @@ const CAT_DEFS: Record<
   config: { label: __uiText("components.SettingsPanel.machine_config.1", "Machine Config"), icon: Cpu, order: 4 },
   limits: { label: __uiText("components.SettingsPanel.limits.1", "Limits"), icon: Target, order: 5 },
   espnow: { label: "ESP-NOW", icon: Radio, order: 6 },
+  webdro: { label: "Web DRO", icon: Ruler, order: 7 },
   other: { label: __uiText("components.SettingsPanel.other.1", "Other"), icon: Hash, order: 99 },
   firmware: { label: __uiText("components.SettingsPanel.firmware_update.1", "Firmware Update"), icon: Upload, order: 100 },
 };
@@ -900,12 +903,13 @@ type GithubRelease = {
   draft: boolean;
   prerelease: boolean;
 };
-type Chip = "esp32" | "esp32s3";
+type Chip = "esp32s3_octal" | "esp32s3" | "esp32";
 type Radio = "wifi" | "bt" | "noradio";
 
 const CHIPS: { id: Chip; label: string }[] = [
-  { id: "esp32", label: "ESP32" },
+  { id: "esp32s3_octal", label: "ESP32-S3 (Octal N16R8)" },
   { id: "esp32s3", label: "ESP32-S3" },
+  { id: "esp32", label: "ESP32" },
 ];
 const RADIOS: { id: Radio; label: string }[] = [
   { id: "wifi", label: "WiFi" },
@@ -925,19 +929,7 @@ function cmpVer(a: string, b: string): number {
   return 0;
 }
 
-const FLUIDNC_RESOURCES =
-  "https://raw.githubusercontent.com/bdring/fluidnc-releases/main/releases";
-
-type FirmwareImage = { offset: string; path: string };
-type FirmwareChoice = {
-  "choice-name"?: string;
-  images?: string[];
-  choices?: FirmwareChoice[];
-};
-type ReleaseManifest = {
-  images: Record<string, FirmwareImage>;
-  installable: FirmwareChoice;
-};
+const LATHUID_API = ["https://https://github.com/repos/Lexapskov/LathuidNC/releases"];
 
 async function fetchFirmwareBin(
   releaseName: string,
@@ -945,44 +937,27 @@ async function fetchFirmwareBin(
   radio: Radio,
   onProgress: (pct: number) => void,
 ): Promise<File> {
-  const manifestRes = await fetch(
-    `${FLUIDNC_RESOURCES}/${releaseName}/manifest.json`,
-  );
-  if (!manifestRes.ok)
-    throw new Error(
-      formatUi(__uiText("components.SettingsPanel.template_coverage.2", "Manifest not found for {v0} (HTTP {v1})"), { v0: releaseName, v1: manifestRes.status }),
-    );
-  const manifest: ReleaseManifest = await manifestRes.json();
+  const res = await fetch(`${LATHUID_API}/tags/${encodeURIComponent(releaseName)}`);
+  if (!res.ok) throw new Error(`Release not found (${res.status})`);
+  const rel = await res.json();
 
-  const imageKey = `${chip}-${radio}-firmware`;
-  const image = manifest.images[imageKey];
-  if (!image)
-    throw new Error(`No firmware found for ${chip} / ${radio} in this release`);
+  const targetName =
+    chip === "esp32s3_octal"
+      ? `esp32s3-${radio}-octalpsram-firmware.bin`
+      : `${chip}-${radio}-firmware.bin`;
 
-  const url = `${FLUIDNC_RESOURCES}/${releaseName}/${image.path}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(formatUi(__uiText("components.SettingsPanel.template_coverage.3", "Download failed (HTTP {v0})"), { v0: res.status }));
-
-  const total = Number(res.headers.get("content-length") ?? 0);
-  const reader = res.body!.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.length;
-    if (total) onProgress(Math.round((received / total) * 100));
+  const asset = (rel.assets ?? []).find((a: { name?: string }) => a.name === targetName);
+  if (!asset || !asset.browser_download_url) {
+    throw new Error(`File ${targetName} not found in release ${releaseName}`);
   }
-  const out = new Uint8Array(received);
-  let off = 0;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.length;
-  }
-  return new File([out], image.path.split("/").pop() ?? "firmware.bin", {
-    type: "application/octet-stream",
-  });
+
+  onProgress(50);
+  const binRes = await fetch(asset.browser_download_url);
+  if (!binRes.ok) throw new Error(`Download failed (${binRes.status})`);
+  const blob = await binRes.blob();
+  onProgress(100);
+
+  return new File([blob], targetName, { type: "application/octet-stream" });
 }
 
 function ProgressBar({
