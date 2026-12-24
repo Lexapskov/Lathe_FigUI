@@ -929,7 +929,7 @@ function cmpVer(a: string, b: string): number {
   return 0;
 }
 
-const LATHUID_API = ["https://github.com/repos/Lexapskov/LathuidNC/releases"];
+const LATHUID_API = ["https://api.github.com/repos/Lexapskov/LathuidNC/releases"];
 
 async function fetchFirmwareBin(
   releaseName: string,
@@ -2356,8 +2356,6 @@ export function SettingsPanel({
               <LimitsTab settings={settings} />
             {!isSearching && category === "webdro" && (
               <DroScalesTab settings={settings} onReload={() => load(true)} />
-            )}
-
             )}
 
             {!isSearching && category === "workspace" && (
