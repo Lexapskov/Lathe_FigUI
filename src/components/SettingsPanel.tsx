@@ -1,4 +1,4 @@
-declare const __LATHE_UI_VERSION__: string;
+﻿declare const __LATHE_UI_VERSION__: string;
 import { uiText as __uiText, uiPlural as __uiPlural, formatUi } from '../lib/i18n'
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
