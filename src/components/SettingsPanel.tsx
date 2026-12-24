@@ -917,11 +917,6 @@ const RADIOS: { id: Radio; label: string }[] = [
   { id: "noradio", label: __uiText("components.SettingsPanel.no_radio.1", "No Radio") },
 ];
 
-function parseVer(s: string): [number, number, number] {
-  const m = s.match(/v?(\d+)\.(\d+)\.(\d+)(-\S+)?/);
-  return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
-}
-
 function cmpVer(a: string, b: string): number {
   const pa = a.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
