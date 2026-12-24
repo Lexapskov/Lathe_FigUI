@@ -83,11 +83,12 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
   if (droScalePos && status.state === 'Idle') {
     if (status.mpos) {
       status.mpos = { ...status.mpos, x: droScalePos.x, z: droScalePos.z }
-    } else if (status.wpos && status.wco) {
+    }
+    if (status.wpos) {
       status.wpos = {
         ...status.wpos,
-        x: droScalePos.x - status.wco.x,
-        z: droScalePos.z - status.wco.z,
+        x: droScalePos.x - (status.wco?.x ?? 0),
+        z: droScalePos.z - (status.wco?.z ?? 0),
       }
     }
   }
