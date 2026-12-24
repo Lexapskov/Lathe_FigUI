@@ -929,7 +929,7 @@ function cmpVer(a: string, b: string): number {
   return 0;
 }
 
-const LATHUID_API = ["https://https://github.com/repos/Lexapskov/LathuidNC/releases"];
+const LATHUID_API = ["https://github.com/repos/Lexapskov/LathuidNC/releases"];
 
 async function fetchFirmwareBin(
   releaseName: string,
@@ -1003,7 +1003,7 @@ function FirmwareTab() {
   const [releases, setReleases] = useState<GithubRelease[]>([]);
   const [showPrerelease, setShowPrerelease] = useState(false);
   const [selectedTag, setSelectedTag] = useState("");
-  const [chip, setChip] = useState<Chip>("esp32");
+  const [chip, setChip] = useState<Chip>("esp32s3_octal");
   const [radio, setRadio] = useState<Radio>("wifi");
   const [releasesLoading, setReleasesLoading] = useState(false);
   const [releasesError, setReleasesError] = useState("");
@@ -1032,7 +1032,7 @@ function FirmwareTab() {
     setReleasesError("");
     try {
       const response = await fetch(
-        "https://api.github.com/repos/bdring/FluidNC/releases?per_page=30",
+        `${LATHUID_API}?per_page=20`,
         {
           signal: controller.signal,
         },
@@ -1042,8 +1042,9 @@ function FirmwareTab() {
 
       const data: GithubRelease[] = await response.json();
       const filtered = data
-        .filter((r) => !r.draft && cmpVer(r.tag_name, "v4.0.3") >= 0)
+        .filter((r) => !r.draft)
         .sort((a, b) => b.id - a.id);
+
       setReleases(filtered);
       const stable = filtered.find((r) => !r.prerelease);
       setSelectedTag(stable?.tag_name ?? "");
@@ -2353,6 +2354,10 @@ export function SettingsPanel({
             {!isSearching && category === "espnow" && <ESPNowPendantsTab />}
             {!isSearching && category === "limits" && (
               <LimitsTab settings={settings} />
+            {!isSearching && category === "webdro" && (
+              <DroScalesTab settings={settings} onReload={() => load(true)} />
+            )}
+
             )}
 
             {!isSearching && category === "workspace" && (
@@ -2431,7 +2436,8 @@ export function SettingsPanel({
               (category !== "workspace" &&
                 category !== "firmware" &&
                 category !== "espnow" &&
-                category !== "limits")) &&
+                category !== "limits" &&
+                category !== "webdro")) &&
               error && (
                 <div className="m-4 p-3 rounded bg-danger/10 border border-danger/30 text-danger text-sm leading-relaxed whitespace-pre-wrap font-mono">
                   {error}
@@ -2442,7 +2448,8 @@ export function SettingsPanel({
               (category !== "workspace" &&
                 category !== "firmware" &&
                 category !== "espnow" &&
-                category !== "limits")) &&
+                category !== "limits" &&
+                category !== "webdro")) &&
               loading &&
               !error && (
                 <div className="flex items-center justify-center h-32 gap-2 text-text-muted text-sm">
@@ -2455,7 +2462,8 @@ export function SettingsPanel({
               (category !== "workspace" &&
                 category !== "firmware" &&
                 category !== "espnow" &&
-                category !== "limits")) &&
+                category !== "limits" &&
+                category !== "webdro")) &&
               !loading &&
               !error &&
               visibleSettings.length === 0 && (
@@ -2475,7 +2483,8 @@ export function SettingsPanel({
               (category !== "workspace" &&
                 category !== "firmware" &&
                 category !== "espnow" &&
-                category !== "limits")) &&
+                category !== "limits" &&
+                category !== "webdro")) &&
               groupedItems.map((item, i) =>
                 item.type === "header" ? (
                   <SectionHeader
@@ -2513,6 +2522,7 @@ function buildCategories(settings: Setting[]) {
     ...deviceCats,
     { id: "limits", ...CAT_DEFS.limits },
     { id: "espnow", ...CAT_DEFS.espnow },
+    { id: "webdro", ...CAT_DEFS.webdro },
     { id: "firmware", ...CAT_DEFS.firmware },
   ];
 }
