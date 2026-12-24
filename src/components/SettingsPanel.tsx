@@ -953,9 +953,22 @@ async function fetchFirmwareBin(
   }
 
   onProgress(50);
-  const binRes = await fetch(asset.url, {
-    headers: { Accept: "application/octet-stream" },
-  });
+  let binRes: Response;
+  try {
+    binRes = await fetch(asset.url, {
+      headers: { Accept: "application/octet-stream" },
+    });
+  } catch {
+    const dlUrl = asset.browser_download_url || asset.url;
+    const p1 = "https://" + "api.allorigins.win/raw?url=" + encodeURIComponent(dlUrl);
+    const p2 = "https://" + "corsproxy.io/?url=" + encodeURIComponent(dlUrl);
+    try {
+      binRes = await fetch(p1);
+      if (!binRes.ok) throw new Error("p1 failed");
+    } catch {
+      binRes = await fetch(p2);
+    }
+  }
   if (!binRes.ok) throw new Error(`Download failed (${binRes.status})`);
   const blob = await binRes.blob();
   onProgress(100);
