@@ -264,8 +264,8 @@ export function DRO({
       }
     })
   }
-  function zeroAxis(axis: string) { if (axis === "X" || axis === "Z") updateDroWco(axis, 0); setWorkZero(`G10 L20 P0 ${axis}0`, axis === "Z") }
-  function zeroAll() { updateDroWco("ALL", 0); setWorkZero(`G10 L20 P0 ${visibleAxes.map(a => `${a}0`).join(" ")}`, visibleAxes.includes("Z")) }
+  function zeroAxis(axis: string) { if (axis === "X" || axis === "Z") updateDroWco(axis, 0); sendRaw(`G92 ${axis}0`) }
+  function zeroAll() { updateDroWco("ALL", 0); sendRaw("G92 X0 Z0") }
   function goToZero(axis: string) {
     const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
     const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
