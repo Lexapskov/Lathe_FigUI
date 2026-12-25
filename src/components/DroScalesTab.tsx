@@ -24,6 +24,7 @@ interface DroConfig {
   z_invert: boolean;
   following_error_mm: string;
   approach_feed: string;
+  approach_feed: string;
 }
 
 const DEFAULT_DRO: DroConfig = {
@@ -36,6 +37,7 @@ const DEFAULT_DRO: DroConfig = {
   z_resolution: "0.005",
   z_invert: false,
   following_error_mm: "0.25",
+  approach_feed: "50",
   approach_feed: "50",
 };
 function parseDroSection(yaml: string): DroConfig {
@@ -63,6 +65,7 @@ function parseDroSection(yaml: string): DroConfig {
       if (key === "z_resolution") res.z_resolution = val;
       if (key === "z_invert") res.z_invert = val === "true";
       if (key === "following_error_mm") res.following_error_mm = val;
+      if (key === "approach_feed") res.approach_feed = val;
       if (key === "approach_feed") res.approach_feed = val;
     }
   }
@@ -201,6 +204,14 @@ try {
           <span className="text-sm text-text-primary">Реверс направления Z</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
+      </div>
+
+      <div className="rounded border border-border bg-elevated/30 px-4 py-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Доводчик по линейкам</div>
+        <div className="flex items-center justify-between py-2">
+          <span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span>
+          <input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
+        </div>
       </div>
 
       <div className="rounded border border-border bg-elevated/30 px-4 py-2">
