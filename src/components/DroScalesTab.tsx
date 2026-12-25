@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { RefreshCw, Save, Play, Ruler } from "lucide-react";
+import { RefreshCw, Save, Ruler } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
 import { activeConfigFile } from "./SettingsPanel";
@@ -103,7 +103,6 @@ export function DroScalesTab({
   const [cfg, setCfg] = useState<DroConfig>(DEFAULT_DRO);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [calibrating, setCalibrating] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -132,125 +131,6 @@ try {
       setErr(e instanceof Error ? e.message : "Ошибка сохранения");
     } finally {
       setSaving(false);
-    }
-  }
-
-  const [blX, setBlX] = useState<string>(() => {
-    try {
-      const raw = localStorage.getItem("lathe.backlash");
-      if (raw) return Number(JSON.parse(raw).x ?? 0).toFixed(3);
-    } catch {}
-    return "0.000";
-  });
-  const [blZ, setBlZ] = useState<string>(() => {
-    try {
-      const raw = localStorage.getItem("lathe.backlash");
-      if (raw) return Number(JSON.parse(raw).z ?? 0).toFixed(3);
-    } catch {}
-    return "0.000";
-  });
-
-  async function saveBacklashManual() {
-    setMsg("");
-    setErr("");
-    const xVal = Math.max(0, Math.min(5, Number.parseFloat(blX) || 0));
-    const zVal = Math.max(0, Math.min(5, Number.parseFloat(blZ) || 0));
-    setBlX(xVal.toFixed(3));
-    setBlZ(zVal.toFixed(3));
-    localStorage.setItem("lathe.backlash", JSON.stringify({ x: xVal, z: zVal }));
-    try {
-      await sendCommand("$" + `DRO/SetBacklash=${xVal.toFixed(3)},${zVal.toFixed(3)}`);
-      setMsg(`Люфты сохранены в ESP32 -> X: ${xVal.toFixed(3)} мм, Z: ${zVal.toFixed(3)} мм`);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Ошибка сохранения люфтов");
-    }
-  }
-  async function runBacklashTest() {
-    if (!confirm("Запустить пошаговый 3-кратный автотест люфта (±2 мм по Z и X с выборкой +1 мм)? Убедитесь, что резец в безопасной зоне.")) return;
-    setCalibrating(true);
-    setMsg("Подготовка к тесту...");
-    setErr("");
-    await sendCommand("" + "$DRO/Calibrating=1").catch(() => {});
-
-    
-    await sendCommand("$DRO/Calibrating=1").catch(() => {});
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-    const getDroPos = async (): Promise<{ state: string; x: number; z: number }> => {
-      const st = useMachineStore.getState().status;
-      return {
-        state: st.state || "Unknown",
-        x: st.mpos?.x ?? 0,
-        z: st.mpos?.z ?? 0,
-      };
-    };
-
-    const moveAndWait = async (axis: "X" | "Z", distMm: number) => {
-      await sendCommand(`G91 G1 ${axis}${distMm.toFixed(3)} F180`);
-      await sleep(200);
-      const t0 = Date.now();
-      while (Date.now() - t0 < 10000) {
-        const st = await getDroPos();
-        if (st.state === "Idle") break;
-        await sleep(150);
-      }
-      await sleep(300);
-      return await getDroPos();
-    };
-
-    try {
-      const initSt = await getDroPos();
-      if (initSt.state !== "Idle") {
-        throw new Error(`Станок не в Idle (текущий статус: ${initSt.state})`);
-      }
-
-      const measureAxis = async (axis: "X" | "Z"): Promise<number> => {
-        setMsg(`Ось ${axis}: предварительная выборка зазора (+1.0 мм)...`);
-        await moveAndWait(axis, 1.0);
-
-        let sumBl = 0;
-        let samples = 0;
-        const stroke = 2.0;
-
-        for (let i = 1; i <= 3; i++) {
-          setMsg(`Ось ${axis}: цикл ${i}/3 (ход -2.0 мм)...`);
-          const p0 = await getDroPos();
-          const p1 = await moveAndWait(axis, -stroke);
-          const blNeg = stroke - Math.abs((axis === "X" ? p1.x - p0.x : p1.z - p0.z));
-          if (blNeg >= 0 && blNeg < 1.5) {
-            sumBl += blNeg;
-            samples++;
-          }
-
-          setMsg(`Ось ${axis}: цикл ${i}/3 (ход +2.0 мм)...`);
-          const p2 = await moveAndWait(axis, stroke);
-          const blPos = stroke - Math.abs((axis === "X" ? p2.x - p1.x : p2.z - p1.z));
-          if (blPos >= 0 && blPos < 1.5) {
-            sumBl += blPos;
-            samples++;
-          }
-        }
-
-        setMsg(`Ось ${axis}: возврат в исходную точку (-1.0 мм)...`);
-        await moveAndWait(axis, -1.0);
-        return samples > 0 ? sumBl / samples : 0;
-      };
-
-      const blZ = await measureAxis("Z");
-      const blX = await measureAxis("X");
-      await sendCommand("G90");
-
-      localStorage.setItem("lathe.backlash", JSON.stringify({ x: blX, z: blZ }));
-      setBlX(blX.toFixed(3));
-      setBlZ(blZ.toFixed(3));
-      await sendCommand("$" + `DRO/SetBacklash=${blX.toFixed(3)},${blZ.toFixed(3)}`);
-      setMsg(`Замер завершён (среднее за 3 цикла) -> X: ${blX.toFixed(3)} мм, Z: ${blZ.toFixed(3)} мм`);
-    } catch (e) {
-      await sendCommand("G90").catch(() => {});
-      setErr(e instanceof Error ? e.message : "Ошибка автотеста люфта");
-    } finally {
-      await sendCommand("$DRO/Calibrating=0").catch(() => {});
-      setCalibrating(false);
     }
   }
 
