@@ -3,6 +3,7 @@ import { RefreshCw, Save, Play, Ruler } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
 import { activeConfigFile } from "./SettingsPanel";
+import { useMachineStore } from "../stores/machineStore";
 
 const GPIO_OPTIONS = [
   "NO_PIN",
@@ -141,13 +142,11 @@ export function DroScalesTab({
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
     const getDroPos = async (): Promise<{ state: string; x: number; z: number }> => {
-      const raw = await sendCommand("?");
-      const stateMatch = raw.match(/^<([^|>]+)/);
-      const droMatch = raw.match(/\|DRO:([-\d.]+),([-\d.]+)/);
+      const st = useMachineStore.getState().status;
       return {
-        state: stateMatch ? stateMatch[1] : "Unknown",
-        x: droMatch ? Number.parseFloat(droMatch[1]) : 0,
-        z: droMatch ? Number.parseFloat(droMatch[2]) : 0,
+        state: st.state || "Unknown",
+        x: st.mpos?.x ?? 0,
+        z: st.mpos?.z ?? 0,
       };
     };
 
