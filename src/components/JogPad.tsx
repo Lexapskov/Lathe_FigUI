@@ -282,7 +282,11 @@ function useHoldJog(
         const curDispW = isXDiam ? curW * 2 : curW
         const prev = (tapAccumState[axis] as { target?: number; ts?: number })
         const baseW = (st.state !== 'Idle' && prev.target != null && Date.now() - (prev.ts ?? 0) < 3000) ? prev.target : curDispW
-        const targetW = Number((baseW + total).toFixed(4))
+        const s = Math.abs(step) || 1
+        const dir = total >= 0 ? 1 : -1
+        const taps = Math.max(1, Math.round(Math.abs(total) / s))
+        const firstGrid = dir > 0 ? (Math.floor((baseW + 1e-4) / s) + 1) * s : (Math.ceil((baseW - 1e-4) / s) - 1) * s
+        const targetW = Number((firstGrid + dir * (taps - 1) * s).toFixed(4))
         prev.target = targetW; prev.ts = Date.now()
         sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
       }
