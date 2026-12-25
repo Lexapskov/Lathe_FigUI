@@ -272,7 +272,6 @@ export function DRO({
       const parsed = Number.parseFloat(input.replace(",", "."))
       if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
     }
-    }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
       setPendingAxisAction({ kind: 'move', axis })
