@@ -1512,7 +1512,6 @@ export function TabletJogPad({
   // Fine only swaps the first step, so the remembered index still fits.
   const steps = withFineStep(linearRingSteps(units), units, fineJog)
   const stepSize = steps[stepIdx]
-  const commandStepSize = displayToMm(stepSize, units)
 
   function toggleFineJog() {
     // Turning fine on selects the fine step, so the next tap moves 0.01 mm.
