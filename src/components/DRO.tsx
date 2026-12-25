@@ -241,11 +241,11 @@ export function DRO({
       if (raw) cur = JSON.parse(raw)
     } catch {}
     if (axis === 'ALL') {
-      cur = { x: mpos.x, z: mpos.z }
+      cur = { x: 0, z: 0 }
     } else if (axis === 'X') {
-      cur.x = mpos.x - targetWorkRad
+      cur.x = 0
     } else if (axis === 'Z') {
-      cur.z = mpos.z - targetWorkRad
+      cur.z = 0
     }
     localStorage.setItem('lathe.droWco', JSON.stringify(cur))
     if (axis === 'ALL') {
