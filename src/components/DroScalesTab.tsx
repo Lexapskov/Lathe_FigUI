@@ -22,6 +22,7 @@ interface DroConfig {
   z_b_pin: string;
   z_resolution: string;
   z_invert: boolean;
+  following_error_mm: string;
   approach_feed: string;
 }
 
@@ -203,22 +204,7 @@ try {
         </label>
       </div>
 
-      <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Доводчик по линейкам</div>
-        <div className="flex items-center justify-between py-2">
-          <span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span>
-          <input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
-        </div>
-      </div>
-
-      <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Доводчик по линейкам</div>
-        <div className="flex items-center justify-between py-2">
-          <span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span>
-          <input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
-        </div>
-      </div>
-
+      <div className="rounded border border-border bg-elevated/30 px-4 py-1.5 flex items-center justify-between"><span className="text-sm text-text-primary">Подача докатки X/Z (мм/мин)</span><input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
       <div className="flex flex-wrap gap-2 pt-1">
         <button onClick={saveConfig} disabled={saving} className="btn btn-primary flex-1 py-2 text-sm">
           <Save size={14} /> Сохранить в config.yaml
