@@ -87,8 +87,8 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
     if (status.wpos) {
       status.wpos = {
         ...status.wpos,
-        x: droScalePos.x - (status.wco?.x ?? 0),
-        z: droScalePos.z - (status.wco?.z ?? 0),
+        x: droScalePos.x,
+        z: droScalePos.z,
       }
     }
   }
