@@ -211,7 +211,7 @@ try {
         </button>
         <button onClick={checkStatus} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
           <Ruler size={14} /> Статус
-        </button>
+        </button><button onClick={() => sendCommand("$DRO/ResetTrim").then(checkStatus)} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-muted hover:text-text-primary"><RotateCcw size={14} /> Сброс</button>
       </div>
     </div>
   );
