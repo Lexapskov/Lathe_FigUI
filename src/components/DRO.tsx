@@ -228,13 +228,8 @@ export function DRO({
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [workOriginOpen])
-  function zeroAxis(axis: string) {
-    sendRaw('G10 L20 P0 ' + axis + '0')
-  }
-  function zeroAll() {
-    sendRaw('G92.1')
-    sendRaw('G10 L20 P0 X0 Z0')
-  }
+  function zeroAxis(axis: string) { sendRaw('G10 L20 P0 ' + axis + '0') }
+  function zeroAll() { sendRaw('G92.1'); sendRaw('G10 L20 P0 X0 Z0') }
   function goToZero(axis: string) {
     const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
     const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
@@ -271,6 +266,12 @@ export function DRO({
     if (axis === "X" && xDiameterMode) {
       const parsed = Number.parseFloat(input.replace(",", "."))
       if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
+    }
+    if (action === 'set' && (axis === 'X' || axis === 'Z')) {
+      const valRad = Number.parseFloat(effectiveInput)
+      if (Number.isFinite(valRad)) {
+        
+      }
     }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
