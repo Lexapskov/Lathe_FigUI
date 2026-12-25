@@ -1649,7 +1649,7 @@ export function TabletJogPad({
             <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
             <div aria-hidden="true" />
             <button {...tabletJogPointerHandlers(startZm, stopZm, continuous)} className="jog-cluster-btn text-info">Z-</button>
-            <button onClick={() => { stopContinuousJogs(); sendJogCancel() }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}>
+            <button onClick={() => { stopContinuousJogs(); sendJogCancel(useMachineStore.getState().status.state === 'Run') }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}>
               <Square className="jog-cluster-stop-icon" />
             </button>
             <button {...tabletJogPointerHandlers(startZp, stopZp, continuous)} className="jog-cluster-btn text-info">Z+</button>
