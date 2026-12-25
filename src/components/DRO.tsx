@@ -170,7 +170,7 @@ export function DRO({
 
   const visibleAxes = AXES.slice(0, axes).filter(ax => ax !== 'Y')
   const isJobActive = useMotionControlLock(
-    status.state === 'Run' || status.state === 'Hold' || controllerJobStarting || controllerResetPending,
+    ((status.state === 'Run' && (trackedJob || senderBusy || !!status.sdFilename)) || status.state === 'Hold' || controllerJobStarting || controllerResetPending),
   )
   const isHomeAllPending = pendingAxisAction?.kind === 'home' && pendingAxisAction.axis === HOME_ALL_ACTION_AXIS
   const shouldHideMotionControls = isJobActive && pendingAxisAction === null
