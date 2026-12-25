@@ -273,7 +273,7 @@ function useHoldJog(
       if (Math.abs(total) > 0.0001) {
         const curW = axis === "X" ? useMachineStore.getState().status.wpos.x : useMachineStore.getState().status.wpos.z; const absTarget = Number((curW + total).toFixed(4)); sendRaw(`G90 G21 G1 ${axis}${absTarget} F${feed}`)
       }
-    }, 180)
+    }, 80)
   }, [axis, sign, feed, step, continuous])
 
   useEffect(() => {
@@ -1520,10 +1520,12 @@ export function TabletJogPad({
     setFineJog(!fineJog)
   }
 
-  const { start: startXp, stop: stopXp } = useHoldJog('X', 1, xyFeed, commandStepSize, continuous, jogDisabled)
-  const { start: startXm, stop: stopXm } = useHoldJog('X', -1, xyFeed, commandStepSize, continuous, jogDisabled)
-  const { start: startZp, stop: stopZp } = useHoldJog('Z', 1, zFeed, commandStepSize, continuous, jogDisabled)
-  const { start: startZm, stop: stopZm } = useHoldJog('Z', -1, zFeed, commandStepSize, continuous, jogDisabled)
+  const xCmdStep = axisStepToCommand(stepSize, 'X', units)
+  const zCmdStep = axisStepToCommand(stepSize, 'Z', units)
+  const { start: startXp, stop: stopXp } = useHoldJog('X', 1, xyFeed, xCmdStep, continuous, jogDisabled)
+  const { start: startXm, stop: stopXm } = useHoldJog('X', -1, xyFeed, xCmdStep, continuous, jogDisabled)
+  const { start: startZp, stop: stopZp } = useHoldJog('Z', 1, zFeed, zCmdStep, continuous, jogDisabled)
+  const { start: startZm, stop: stopZm } = useHoldJog('Z', -1, zFeed, zCmdStep, continuous, jogDisabled)
 
   const stepBtnClass = topBand
     ? 'flex-1 min-w-0 px-1 py-2 font-bold text-sm break-words [overflow-wrap:anywhere] transition-colors'
