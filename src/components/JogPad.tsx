@@ -38,13 +38,13 @@ const AX_HOVER: Record<string, string> = {
   Z: "var(--info)",
 }
 
-function sendJogCancel() {
+function sendJogCancel(hardAbort = false) {
   Object.values(tapAccumState).forEach(acc => {
     if (acc.timer) { window.clearTimeout(acc.timer); acc.timer = null }
     acc.dist = 0
   })
   sendRealtime(0x85)
-  sendRealtime(0x18)
+  if (hardAbort) sendRealtime(0x18)
 }
 
 function useJobRunningWithLinger(jobActive: boolean) {
