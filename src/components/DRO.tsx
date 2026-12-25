@@ -234,7 +234,6 @@ export function DRO({
     if (includesZ && hasManualATC) completeReferenceSetup()
   }
   function updateDroWco(axis: 'X' | 'Z' | 'ALL', targetWorkRad = 0) {
-    const mpos = (status as any).dro ?? status.mpos ?? { x: 0, y: 0, z: 0 }
     let cur = { x: 0, z: 0 }
     try {
       const raw = localStorage.getItem('lathe.droWco')
