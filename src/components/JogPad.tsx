@@ -286,6 +286,294 @@ function useHoldJog(
         prev.target = targetW; prev.ts = Date.now()
         sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
       }
+    }, 150)uiText as __uiText, formatUi } from '../lib/i18n'
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { RotateCcw, Play, Square, ArrowLeft } from 'lucide-react'
+import { useMachineStore } from '../store'
+import { buildLimitedFeedPresets, getJogFeedMax, loadPersistedJogFeed } from '../lib/jog'
+import { sendRaw, sendRealtime } from '../lib/ws'
+import { sendControlLine } from '../lib/macros'
+import { parseDecimalInput } from '../lib/numberInput'
+import { setLocalJogActive } from '../lib/jogWatchdog'
+import { startContinuousJog, stopContinuousJogs } from '../lib/continuousJog'
+import { useControllerJobStarting } from '../lib/jobState'
+import type { Units } from '../types'
+import {
+  axisStepToCommand,
+  displayToMm,
+  feedUnitLabel,
+  formatDisplayNumber,
+  linearUnitLabel,
+  mmToDisplay,
+} from '../lib/units'
+
+const MM_RING_STEPS = [0.1, 1, 10, 100] as const
+const IN_RING_STEPS = [0.001, 0.01, 0.1, 1] as const
+const RADII = [22, 40, 56, 74, 94] as const
+const MM_FEED_PRESETS = [50, 100, 200, 500, 1000, 2000, 3000] as const
+const IN_FEED_PRESETS = [5, 10, 20, 50, 100, 200, 300] as const
+const JOB_HIDE_DELAY_MS = 700
+
+const RING_OPACITY = [0.12, 0.22, 0.35, 0.50]
+
+const AX_COLOR: Record<string, string> = {
+  X: "var(--danger-rgb)",
+  Z: "var(--info-rgb)",
+}
+
+const AX_HOVER: Record<string, string> = {
+  X: "var(--danger)",
+  Z: "var(--info)",
+}
+
+function sendJogCancel() {
+  Object.values(tapAccumState).forEach(acc => {
+    if (acc.timer) { window.clearTimeout(acc.timer); acc.timer = null }
+    acc.dist = 0
+  })
+  sendRealtime(0x85)
+  sendRealtime(0x18)
+}
+
+function useJobRunningWithLinger(jobActive: boolean) {
+  const [running, setRunning] = useState(jobActive)
+
+  useEffect(() => {
+    if (jobActive) {
+      setRunning(true)
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => setRunning(false), JOB_HIDE_DELAY_MS)
+    return () => window.clearTimeout(timeoutId)
+  }, [jobActive])
+
+  return running
+}
+
+/** Always capture pointer to prevent drift issues on mobile */
+function alwaysCapturePointer(e: React.PointerEvent) {
+  e.currentTarget.setPointerCapture(e.pointerId)
+}
+
+function tabletJogPointerHandlers(start: () => void, stop: () => void, _continuous: boolean) {
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      alwaysCapturePointer(e)
+      start()
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onLostPointerCapture: stop,
+  }
+}
+
+/**
+ * Touch screens raise `contextmenu` on a long press, so holding a continuous
+ * jog control pops the browser menu on release. Spread this onto a jog
+ * container to swallow it - contextmenu bubbles, so children are covered too.
+ * CSS alone is not enough: `-webkit-touch-callout` only suppresses the iOS
+ * callout, and Chromium still fires the event.
+ */
+const noContextMenu = {
+  onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+}
+
+function arcPath(innerR: number, outerR: number, dir: number): string {
+  const s = (dir - 0.5) * (Math.PI / 2)
+  const e = (dir + 0.5) * (Math.PI / 2)
+  const ix1 = innerR * Math.sin(s), iy1 = -innerR * Math.cos(s)
+  const ix2 = innerR * Math.sin(e), iy2 = -innerR * Math.cos(e)
+  const ox1 = outerR * Math.sin(s), oy1 = -outerR * Math.cos(s)
+  const ox2 = outerR * Math.sin(e), oy2 = -outerR * Math.cos(e)
+  if (innerR === 0)
+    return `M0,0 L${ox1},${oy1} A${outerR},${outerR} 0 0,1 ${ox2},${oy2} Z`
+  return `M${ix1},${iy1} L${ox1},${oy1} A${outerR},${outerR} 0 0,1 ${ox2},${oy2} L${ix2},${iy2} A${innerR},${innerR} 0 0,0 ${ix1},${iy1} Z`
+}
+
+function linearRingSteps(units: Units): readonly number[] {
+  return units === 'in' ? IN_RING_STEPS : MM_RING_STEPS
+}
+
+
+/** Fine jog swaps the 0.1 mm step for 0.01 mm. Inch steps already go down to 0.001 in. */
+function withFineStep(steps: readonly number[], units: Units, fine: boolean): readonly number[] {
+  if (!fine || units === 'in') return steps
+  return steps.map(step => step === 0.1 ? 0.01 : step)
+}
+
+function FineJogButton({ fine, onToggle, className }: { fine: boolean; onToggle: () => void; className: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={fine}
+      title={fine ? __uiText("components.JogPad.fine_jog_on_the_0_1_mm_step_moves_0.1", "Fine jog ON: the 0.1 mm step moves 0.01 mm") : __uiText("components.JogPad.fine_jog_make_the_0_1_mm_step_0_01_.1", "Fine jog: make the 0.1 mm step 0.01 mm")}
+      onClick={onToggle}
+      className={`${className} font-bold transition-all ${
+        fine
+          ? '!bg-accent/15 !border-accent/50 !text-accent'
+          : 'text-text-muted hover:text-text-primary'
+      }`}
+    >
+      {__uiText("components.JogPad.fine.1", "Fine")}
+    </button>
+  )
+}
+
+function linearFeedPresets(units: Units): readonly number[] {
+  if (units === 'in') return IN_FEED_PRESETS.map(preset => displayToMm(preset, 'in'))
+  return MM_FEED_PRESETS
+}
+
+function snapToNearestPreset(value: number, presets: readonly number[]) {
+  return presets.reduce((nearest, preset) =>
+    Math.abs(preset - value) < Math.abs(nearest - value) ? preset : nearest
+  , presets[0])
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max)
+}
+
+function buildSpindlePresets(min: number, max?: number): number[] {
+  if (max == null || !Number.isFinite(max) || max <= 0) return [6000, 12000, 18000, 24000]
+
+  const safeMin = Math.max(0, Math.round(min))
+  const safeMax = Math.max(safeMin, Math.round(max))
+  if (safeMax === 0) return [0]
+  if (safeMax === safeMin) return [safeMax]
+
+  const spread = safeMax - safeMin
+  const raw = safeMin > 0
+    ? [safeMin, safeMin + spread / 3, safeMin + (spread * 2) / 3, safeMax]
+    : [safeMax / 4, safeMax / 2, (safeMax * 3) / 4, safeMax]
+
+  return [...new Set(raw.map(value => Math.max(safeMin, Math.round(value))))]
+}
+
+interface SpindleRpmInputProps {
+  value: number
+  onChange: (value: number) => void
+  className: string
+}
+
+function SpindleRpmInput({ value, onChange, className }: SpindleRpmInputProps) {
+  const [draft, setDraft] = useState(String(value))
+  const [editing, setEditing] = useState(false)
+  const cancelBlurRef = useRef(false)
+
+  useEffect(() => {
+    if (!editing) setDraft(String(value))
+  }, [value, editing])
+
+  function commit() {
+    if (cancelBlurRef.current) {
+      cancelBlurRef.current = false
+      setDraft(String(value))
+      setEditing(false)
+      return
+    }
+
+    const parsed = draft.trim() === '' ? Number.NaN : Number(draft)
+    const next = Number.isFinite(parsed) ? parsed : value
+    onChange(next)
+    setDraft(String(next))
+    setEditing(false)
+  }
+
+  return (
+    <input
+      type="number"
+      value={draft}
+      onFocus={e => {
+        setEditing(true)
+        e.currentTarget.select()
+      }}
+      onChange={e => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={e => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        if (e.key === 'Escape') {
+          cancelBlurRef.current = true
+          setDraft(String(value))
+          e.currentTarget.blur()
+        }
+      }}
+      step={100}
+      className={className}
+      placeholder="0"
+    />
+  )
+}
+
+
+const tapAccumState: Record<string, { dist: number; timer: number | null }> = {}
+
+function useHoldJog(
+  axis: string, sign: 1 | -1, feed: number,
+  step: number, continuous: boolean, disabled: boolean,
+) {
+  const stopSegmentsRef = useRef<(() => void) | null>(null)
+  const holdTimerRef = useRef<number | null>(null)
+  const heldLongRef = useRef(false)
+  const pressingRef = useRef(false)
+
+  const start = useCallback(() => {
+    if (disabled) return
+    pressingRef.current = true
+    heldLongRef.current = false
+    setLocalJogActive(true)
+    if (continuous) {
+      stopSegmentsRef.current?.()
+      stopSegmentsRef.current = startContinuousJog([`${axis}${sign > 0 ? '+' : '-'}`], feed)
+      return
+    }
+    if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current)
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null
+      if (!pressingRef.current) return
+      heldLongRef.current = true
+      const acc = tapAccumState[axis]
+      if (acc?.timer) { window.clearTimeout(acc.timer); acc.timer = null; acc.dist = 0 }
+      stopSegmentsRef.current?.()
+      stopSegmentsRef.current = startContinuousJog([`${axis}${sign > 0 ? '+' : '-'}`], feed)
+    }, 1000)
+  }, [axis, sign, feed, continuous, disabled])
+
+  const stop = useCallback(() => {
+    const wasPressing = pressingRef.current
+    pressingRef.current = false
+    if (holdTimerRef.current) { window.clearTimeout(holdTimerRef.current); holdTimerRef.current = null }
+
+    const stopSegments = stopSegmentsRef.current
+    if (stopSegments) {
+      stopSegmentsRef.current = null
+      stopSegments()
+      sendJogCancel()
+      heldLongRef.current = false
+      return
+    }
+
+    if (!wasPressing || continuous || heldLongRef.current) return
+    const delta = sign * step
+    const acc = (tapAccumState[axis] ??= { dist: 0, timer: null })
+    acc.dist += delta
+    if (acc.timer) window.clearTimeout(acc.timer)
+    acc.timer = window.setTimeout(() => {
+      const total = Number(acc.dist.toFixed(4))
+      acc.dist = 0
+      acc.timer = null
+      if (Math.abs(total) > 0.0001) {
+        const st = useMachineStore.getState().status
+        const curW = axis === 'X' ? st.wpos.x : axis === 'Z' ? st.wpos.z : axis === 'Y' ? st.wpos.y : 0
+        const isXDiam = axis === 'X' && localStorage.getItem('lathe.xDiameterMode') === 'true'
+        const radialDelta = isXDiam ? total / 2 : total
+        const prev = (tapAccumState[axis] as { target?: number; ts?: number })
+        const baseW = (st.state !== 'Idle' && prev.target != null && Date.now() - (prev.ts ?? 0) < 3000) ? prev.target : curW
+        const targetW = Number((baseW + radialDelta).toFixed(4))
+        prev.target = targetW; prev.ts = Date.now()
+        sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
+      }
     }, 150)
   }, [axis, sign, feed, step, continuous])
 
