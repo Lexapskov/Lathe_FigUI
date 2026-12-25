@@ -121,7 +121,9 @@ export function DroScalesTab({
     setSaving(true);
     setMsg("");
     setErr("");
-    try {
+    
+    await sendCommand("$DRO/Calibrating=1").catch(() => {});
+try {
       const text = await fetchFileContent(`${file.dir}${file.name}`, file.fs);
       await replaceFileContent(file.dir, file.name, upsertDroSection(text, cfg), file.fs);
       setMsg("Сохранено в " + file.name + ". Перезагрузите контроллер для применения пинов.");
@@ -139,7 +141,9 @@ export function DroScalesTab({
     setMsg("Подготовка к тесту...");
     setErr("");
 
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    
+    await sendCommand("$DRO/Calibrating=1").catch(() => {});
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
     const getDroPos = async (): Promise<{ state: string; x: number; z: number }> => {
       const st = useMachineStore.getState().status;
@@ -206,11 +210,13 @@ export function DroScalesTab({
       await sendCommand("G90");
 
       localStorage.setItem("lathe.backlash", JSON.stringify({ x: blX, z: blZ }));
+      await sendCommand(``\(DRO/SetBacklash=${blX.toFixed(3)},\){blZ.toFixed(3)}``);
       setMsg(`Замер завершён (среднее за 3 цикла) -> X: ${blX.toFixed(3)} мм, Z: ${blZ.toFixed(3)} мм`);
     } catch (e) {
       await sendCommand("G90").catch(() => {});
       setErr(e instanceof Error ? e.message : "Ошибка автотеста люфта");
     } finally {
+      await sendCommand("$DRO/Calibrating=0").catch(() => {});
       setCalibrating(false);
     }
   }
@@ -218,7 +224,9 @@ export function DroScalesTab({
   async function checkStatus() {
     setMsg("");
     setErr("");
-    try {
+    
+    await sendCommand("$DRO/Calibrating=1").catch(() => {});
+try {
       const reply = await sendCommand("$DRO/Status");
       setMsg(reply.trim());
     } catch (e) {

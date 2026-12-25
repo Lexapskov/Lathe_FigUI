@@ -1,4 +1,4 @@
-import { uiText as __uiText, formatUi } from './i18n'
+﻿import { uiText as __uiText, formatUi } from './i18n'
 import type { ControllerSettings, FluidNCSetting, GCodeModes, MachineStatus, MachineState, Position } from '../types'
 import { MM_PER_INCH } from './units'
 import { parseDoorPhase } from './door'
