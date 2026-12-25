@@ -19,247 +19,12 @@ const ALARM_MESSAGES: Record<number, string> = {
   1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
   2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
   3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
-  4: __uiText("components.DRO.alarm_message.4", "Probe fail РІР‚вЂќ initial state"),
-  5: __uiText("components.DRO.alarm_message.5", "Probe fail РІР‚вЂќ no contact"),
-  6: __uiText("components.DRO.alarm_message.6", "Homing fail РІР‚вЂќ reset"),
-  7: __uiText("components.DRO.alarm_message.7", "Homing fail РІР‚вЂќ door open"),
-  8: __uiText("components.DRO.alarm_message.8", "Homing fail РІР‚вЂќ pull-off"),
-  9: __uiText("components.DRO.alarm_message.9", "Homing fail РІР‚вЂќ approach"),
-  10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
-  11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
-  12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
-  13: __uiText("components.DRO.alarm_message.13", "Hard stop"),
-  14: __uiText("components.DRO.alarm_message.14", "Machine is unhomed"),
-  15: __uiText("components.DRO.alarm_message.15", "Initialization failure"),
-  16: __uiText("components.DRO.alarm_message.16", "Expander reset"),
-  17: __uiText("components.DRO.alarm_message.17", "G-code command error"),
-  18: __uiText("components.DRO.alarm_message.18", "Probe hard limit"),
-}
-
-const AXES = ['X', 'Y', 'Z', 'A', 'B', 'C'] as const
-
-const AXIS_COLOR: Record<string, string> = {
-  X: 'var(--danger)',
-  Y: 'var(--ok)',
-  Z: 'var(--info)',
-  A: 'var(--accent)',
-  B: 'var(--purple)',
-  C: 'var(--teal)',
-}
-
-type PendingAxisAction = {
-  kind: 'move' | 'home'
-  axis: string
-}
-
-const MOTION_STATES = new Set(['Jog', 'Hold', 'Home'])
-const E_STOP_HIDE_DELAY_MS = 50
-const HOME_ALL_ACTION_AXIS = 'all'
-const WORK_ORIGINS = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'] as const
-
-function useMotionControlLock(jobActive: boolean) {
-  const [locked, setLocked] = useState(jobActive)
-
-  useEffect(() => {
-    if (jobActive) {
-      setLocked(true)
-      return
-    }
-
-    const timeoutId = window.setTimeout(() => setLocked(false), E_STOP_HIDE_DELAY_MS)
-    return () => window.clearTimeout(timeoutId)
-  }, [jobActive])
-
-  return locked
-}
-
-export function DRO({
-  isTablet = false,
-  layout = 'default',
-}: {
-  isTablet?: boolean
-  /** Fit beside Jog in short-height landscape without internal scroll. */
-  layout?: 'default' | 'topBand'
-}) {
-  const status = useMachineStore(s => s.status)
-  const connected = useMachineStore(s => s.connected)
-  const statusReceived = useMachineStore(s => s.statusReceived)
-  const controllerResetPending = useMachineStore(s => s.controllerResetPending)
-  const controllerJobStarting = useControllerJobStarting()
-  const positionMode = useMachineStore(s => s.positionMode)
-  const setPositionMode = useMachineStore(s => s.setPositionMode)
-  const isLightTheme = useMachineStore(s => s.theme === 'light')
-  const axes = useMachineStore(s => s.axes)
-  const units = useMachineStore(s => s.units)
-  const atcBusy = useManualAtcStore(s => s.phase !== 'idle')
-  const trackedJob = useGCodeStore(s => s.trackedJob !== null)
-  const senderBusy = useGCodeSenderStore(s => ['streaming', 'paused', 'draining'].includes(s.phase))
-  const [axisEditor, setAxisEditor] = useState<{ axis: string; mode: AxisPositionMode; value: number; units: Units } | null>(null)
-  const [pendingAxisAction, setPendingAxisAction] = useState<PendingAxisAction | null>(null)
-  const [pendingAxisActionStarted, setPendingAxisActionStarted] = useState(false)
-  const [workOriginOpen, setWorkOriginOpen] = useState(false)
-  const [xDiameterMode, setXDiameterMode] = useState(() => localStorage.getItem("lathe.xDiameterMode") === "true")
-  function toggleXDiameterMode() {
-    setXDiameterMode(prev => {
-      const next = !prev
-      localStorage.setItem("lathe.xDiameterMode", String(next))
-      return next
-    })
-  }
-  const displayCoord = (ax: string, val: number) => (ax === "X" && xDiameterMode ? val * 2 : val)
-  const workOriginRef = useRef<HTMLDivElement>(null)
-  const pos = activePosition(status, positionMode)
-  const isPortrait = useIsPortrait()
-  const topBandLayout = layout === 'topBand'
-  const tightLayout = topBandLayout
-  const tabletBtnSize = isTablet && isPortrait
-    ? 'w-20 h-20'
-    : topBandLayout
-      ? 'w-12 h-12'
-      : isTablet
-        ? 'w-14 h-14'
-        : 'w-8 h-8'
-  const tabletIconSize = isTablet && isPortrait ? 22 : topBandLayout ? 14 : isTablet ? 16 : 11
-  const tabletHomeIconSize = isTablet && isPortrait ? 30 : topBandLayout ? 18 : isTablet ? 22 : 13
-  const tabletCoordBothSize = topBandLayout
-    ? 'text-[1.45rem]'
-    : isTablet
-      ? 'text-[1.75rem]'
-      : 'text-[0.95rem]'
-  const tabletCoordSingleSize = topBandLayout
-    ? 'text-[1.75rem]'
-    : isTablet
-      ? 'text-[3rem]'
-      : 'text-[1.75rem]'
-  const tabletAxisLabelSize = topBandLayout ? 'text-xl' : isTablet ? 'text-2xl' : 'text-base'
-  const tabletActionBtnClass = isTablet && isPortrait
-    ? 'min-h-20 text-xl'
-    : topBandLayout
-      ? 'min-h-11 text-base'
-      : isTablet
-        ? 'min-h-14 text-lg'
-        : 'min-h-7 text-base'
-  const tabletStopBtnClass = isTablet && isPortrait
-    ? 'min-h-20 text-xl'
-    : topBandLayout
-      ? 'min-h-11 text-sm'
-      : isTablet
-        ? 'min-h-14 text-lg'
-        : 'min-h-7 text-sm'
-  const tabletFooterTextSize = topBandLayout
-    ? 'text-sm'
-    : isTablet
-      ? 'text-xl'
-      : 'text-base'
-  const activeWorkOrigin = WORK_ORIGINS.includes(status.gcodeModes?.wcs as (typeof WORK_ORIGINS)[number])
-    ? status.gcodeModes?.wcs as (typeof WORK_ORIGINS)[number]
-    : null
-
-  const wCoords: Record<string, number> = {
-    X: status.wpos.x, Y: status.wpos.y, Z: status.wpos.z,
-    A: status.wpos.a ?? 0, B: status.wpos.b ?? 0, C: status.wpos.c ?? 0,
-  }
-  const mCoords: Record<string, number> = {
-    X: status.mpos.x, Y: status.mpos.y, Z: status.mpos.z,
-    A: status.mpos.a ?? 0, B: status.mpos.b ?? 0, C: status.mpos.c ?? 0,
-  }
-  const droRaw = (status as any).dro
-  const dCoords: Record<string, number> = {
-    X: droRaw?.x ?? status.wpos.x, Y: status.wpos.y, Z: droRaw?.z ?? status.wpos.z,
-    A: status.wpos.a ?? 0, B: status.wpos.b ?? 0, C: status.wpos.c ?? 0,
-  }
-  const coordValues: Record<string, number> = {
-    X: pos.x, Y: pos.y, Z: pos.z,
-    A: pos.a ?? 0, B: pos.b ?? 0, C: pos.c ?? 0,
-  }
-
-  const visibleAxes = AXES.slice(0, axes).filter(ax => ax !== 'Y')
-  const isJobActive = useMotionControlLock(
-    ((status.state === 'Run' && (trackedJob || senderBusy || !!status.sdFilename)) || status.state === 'Hold' || controllerJobStarting || controllerResetPending),
-  )
-  const isHomeAllPending = pendingAxisAction?.kind === 'home' && pendingAxisAction.axis === HOME_ALL_ACTION_AXIS
-  const shouldHideMotionControls = isJobActive && pendingAxisAction === null
-  const areAxisButtonsDisabled = pendingAxisAction !== null
-  const axisEntryDisabled = !connected || !statusReceived || status.state !== 'Idle' || isJobActive
-    || controllerResetPending || !!status.sdFilename || areAxisButtonsDisabled || trackedJob || senderBusy || atcBusy
-
-  // Auto-query alarm details when entering alarm state without a name
-  useEffect(() => {
-    if (status.state === 'Alarm' && !status.alarmName) {
-      sendSilentAlarmQuery()
-    }
-  }, [status.state, status.alarmName])
-
-  useEffect(() => {
-    if (!pendingAxisAction) return
-
-    if (!pendingAxisActionStarted) {
-      if (MOTION_STATES.has(status.state)) {
-        setPendingAxisActionStarted(true)
-      }
-      return
-    }
-
-    if (!MOTION_STATES.has(status.state)) {
-      setPendingAxisAction(null)
-      setPendingAxisActionStarted(false)
-    }
-  }, [pendingAxisAction, pendingAxisActionStarted, status.state])
-
-  useEffect(() => {
-    if (!pendingAxisAction || pendingAxisActionStarted) return
-
-    const timeoutId = window.setTimeout(() => {
-      setPendingAxisAction(current => current === pendingAxisAction ? null : current)
-    }, 1500)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [pendingAxisAction, pendingAxisActionStarted])
-
-  useEffect(() => {
-    if (!workOriginOpen) return
-
-    function handleOutsideClick(event: MouseEvent) {
-      if (workOriginRef.current && !workOriginRef.current.contains(event.target as Node)) {
-        setWorkOriginOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleOutsideClick)
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
-  }, [workOriginOpen])
-  function zeroAxis(axis: string) {
-    if (axis === 'X' || axis === 'Z') sendRaw($DRO/Zero==0)
-    sendRaw(G10 L20 P0 0)
-  }
-  function zeroAll() {
-    sendRaw('import { uiText as __uiText, formatUi } from '../lib/i18n'
-import { useEffect, useRef, useState } from 'react'
-import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
-import { useMachineStore, activePosition } from '../store'
-import { sendRaw, sendRealtime, sendSilentAlarmQuery } from '../lib/ws'
-import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
-import { clearMachineAlarm } from '../lib/alarm'
-import { droFeedUnitLabel, formatAxisCoord, formatFeedRate } from '../lib/units'
-import { useControllerJobStarting } from '../lib/jobState'
-import { useManualAtcStore } from '../store/manualAtc'
-import { useGCodeStore } from '../store/gcode'
-import { useGCodeSenderStore } from '../store/gcodeSender'
-import { sendAxisPosition, type AxisPositionAction, type AxisPositionMode } from '../lib/axisPosition'
-import { AxisPositionDialog } from './AxisPositionDialog'
-import type { Units } from '../types'
-import { useIsPortrait } from '../lib/viewport'
-
-const ALARM_MESSAGES: Record<number, string> = {
-  1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
-  2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
-  3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
-  4: __uiText("components.DRO.alarm_message.4", "Probe fail РІР‚вЂќ initial state"),
-  5: __uiText("components.DRO.alarm_message.5", "Probe fail РІР‚вЂќ no contact"),
-  6: __uiText("components.DRO.alarm_message.6", "Homing fail РІР‚вЂќ reset"),
-  7: __uiText("components.DRO.alarm_message.7", "Homing fail РІР‚вЂќ door open"),
-  8: __uiText("components.DRO.alarm_message.8", "Homing fail РІР‚вЂќ pull-off"),
-  9: __uiText("components.DRO.alarm_message.9", "Homing fail РІР‚вЂќ approach"),
+  4: __uiText("components.DRO.alarm_message.4", "Probe fail вЂ” initial state"),
+  5: __uiText("components.DRO.alarm_message.5", "Probe fail вЂ” no contact"),
+  6: __uiText("components.DRO.alarm_message.6", "Homing fail вЂ” reset"),
+  7: __uiText("components.DRO.alarm_message.7", "Homing fail вЂ” door open"),
+  8: __uiText("components.DRO.alarm_message.8", "Homing fail вЂ” pull-off"),
+  9: __uiText("components.DRO.alarm_message.9", "Homing fail вЂ” approach"),
   10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
   11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
   12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
@@ -511,7 +276,285 @@ export function DRO({
     if (action === 'set' && (axis === 'X' || axis === 'Z')) {
       const valRad = Number.parseFloat(effectiveInput)
       if (Number.isFinite(valRad)) {
-        sendRaw($DRO/Zero==)
+        sendRaw('import { uiText as __uiText, formatUi } from '../lib/i18n'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
+import { useMachineStore, activePosition } from '../store'
+import { sendRaw, sendRealtime, sendSilentAlarmQuery } from '../lib/ws'
+import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
+import { clearMachineAlarm } from '../lib/alarm'
+import { droFeedUnitLabel, formatAxisCoord, formatFeedRate } from '../lib/units'
+import { useControllerJobStarting } from '../lib/jobState'
+import { useManualAtcStore } from '../store/manualAtc'
+import { useGCodeStore } from '../store/gcode'
+import { useGCodeSenderStore } from '../store/gcodeSender'
+import { sendAxisPosition, type AxisPositionAction, type AxisPositionMode } from '../lib/axisPosition'
+import { AxisPositionDialog } from './AxisPositionDialog'
+import type { Units } from '../types'
+import { useIsPortrait } from '../lib/viewport'
+
+const ALARM_MESSAGES: Record<number, string> = {
+  1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
+  2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
+  3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
+  4: __uiText("components.DRO.alarm_message.4", "Probe fail вЂ” initial state"),
+  5: __uiText("components.DRO.alarm_message.5", "Probe fail вЂ” no contact"),
+  6: __uiText("components.DRO.alarm_message.6", "Homing fail вЂ” reset"),
+  7: __uiText("components.DRO.alarm_message.7", "Homing fail вЂ” door open"),
+  8: __uiText("components.DRO.alarm_message.8", "Homing fail вЂ” pull-off"),
+  9: __uiText("components.DRO.alarm_message.9", "Homing fail вЂ” approach"),
+  10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
+  11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
+  12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
+  13: __uiText("components.DRO.alarm_message.13", "Hard stop"),
+  14: __uiText("components.DRO.alarm_message.14", "Machine is unhomed"),
+  15: __uiText("components.DRO.alarm_message.15", "Initialization failure"),
+  16: __uiText("components.DRO.alarm_message.16", "Expander reset"),
+  17: __uiText("components.DRO.alarm_message.17", "G-code command error"),
+  18: __uiText("components.DRO.alarm_message.18", "Probe hard limit"),
+}
+
+const AXES = ['X', 'Y', 'Z', 'A', 'B', 'C'] as const
+
+const AXIS_COLOR: Record<string, string> = {
+  X: 'var(--danger)',
+  Y: 'var(--ok)',
+  Z: 'var(--info)',
+  A: 'var(--accent)',
+  B: 'var(--purple)',
+  C: 'var(--teal)',
+}
+
+type PendingAxisAction = {
+  kind: 'move' | 'home'
+  axis: string
+}
+
+const MOTION_STATES = new Set(['Jog', 'Hold', 'Home'])
+const E_STOP_HIDE_DELAY_MS = 50
+const HOME_ALL_ACTION_AXIS = 'all'
+const WORK_ORIGINS = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'] as const
+
+function useMotionControlLock(jobActive: boolean) {
+  const [locked, setLocked] = useState(jobActive)
+
+  useEffect(() => {
+    if (jobActive) {
+      setLocked(true)
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => setLocked(false), E_STOP_HIDE_DELAY_MS)
+    return () => window.clearTimeout(timeoutId)
+  }, [jobActive])
+
+  return locked
+}
+
+export function DRO({
+  isTablet = false,
+  layout = 'default',
+}: {
+  isTablet?: boolean
+  /** Fit beside Jog in short-height landscape without internal scroll. */
+  layout?: 'default' | 'topBand'
+}) {
+  const status = useMachineStore(s => s.status)
+  const connected = useMachineStore(s => s.connected)
+  const statusReceived = useMachineStore(s => s.statusReceived)
+  const controllerResetPending = useMachineStore(s => s.controllerResetPending)
+  const controllerJobStarting = useControllerJobStarting()
+  const positionMode = useMachineStore(s => s.positionMode)
+  const setPositionMode = useMachineStore(s => s.setPositionMode)
+  const isLightTheme = useMachineStore(s => s.theme === 'light')
+  const axes = useMachineStore(s => s.axes)
+  const units = useMachineStore(s => s.units)
+  const atcBusy = useManualAtcStore(s => s.phase !== 'idle')
+  const trackedJob = useGCodeStore(s => s.trackedJob !== null)
+  const senderBusy = useGCodeSenderStore(s => ['streaming', 'paused', 'draining'].includes(s.phase))
+  const [axisEditor, setAxisEditor] = useState<{ axis: string; mode: AxisPositionMode; value: number; units: Units } | null>(null)
+  const [pendingAxisAction, setPendingAxisAction] = useState<PendingAxisAction | null>(null)
+  const [pendingAxisActionStarted, setPendingAxisActionStarted] = useState(false)
+  const [workOriginOpen, setWorkOriginOpen] = useState(false)
+  const [xDiameterMode, setXDiameterMode] = useState(() => localStorage.getItem("lathe.xDiameterMode") === "true")
+  function toggleXDiameterMode() {
+    setXDiameterMode(prev => {
+      const next = !prev
+      localStorage.setItem("lathe.xDiameterMode", String(next))
+      return next
+    })
+  }
+  const displayCoord = (ax: string, val: number) => (ax === "X" && xDiameterMode ? val * 2 : val)
+  const workOriginRef = useRef<HTMLDivElement>(null)
+  const pos = activePosition(status, positionMode)
+  const isPortrait = useIsPortrait()
+  const topBandLayout = layout === 'topBand'
+  const tightLayout = topBandLayout
+  const tabletBtnSize = isTablet && isPortrait
+    ? 'w-20 h-20'
+    : topBandLayout
+      ? 'w-12 h-12'
+      : isTablet
+        ? 'w-14 h-14'
+        : 'w-8 h-8'
+  const tabletIconSize = isTablet && isPortrait ? 22 : topBandLayout ? 14 : isTablet ? 16 : 11
+  const tabletHomeIconSize = isTablet && isPortrait ? 30 : topBandLayout ? 18 : isTablet ? 22 : 13
+  const tabletCoordBothSize = topBandLayout
+    ? 'text-[1.45rem]'
+    : isTablet
+      ? 'text-[1.75rem]'
+      : 'text-[0.95rem]'
+  const tabletCoordSingleSize = topBandLayout
+    ? 'text-[1.75rem]'
+    : isTablet
+      ? 'text-[3rem]'
+      : 'text-[1.75rem]'
+  const tabletAxisLabelSize = topBandLayout ? 'text-xl' : isTablet ? 'text-2xl' : 'text-base'
+  const tabletActionBtnClass = isTablet && isPortrait
+    ? 'min-h-20 text-xl'
+    : topBandLayout
+      ? 'min-h-11 text-base'
+      : isTablet
+        ? 'min-h-14 text-lg'
+        : 'min-h-7 text-base'
+  const tabletStopBtnClass = isTablet && isPortrait
+    ? 'min-h-20 text-xl'
+    : topBandLayout
+      ? 'min-h-11 text-sm'
+      : isTablet
+        ? 'min-h-14 text-lg'
+        : 'min-h-7 text-sm'
+  const tabletFooterTextSize = topBandLayout
+    ? 'text-sm'
+    : isTablet
+      ? 'text-xl'
+      : 'text-base'
+  const activeWorkOrigin = WORK_ORIGINS.includes(status.gcodeModes?.wcs as (typeof WORK_ORIGINS)[number])
+    ? status.gcodeModes?.wcs as (typeof WORK_ORIGINS)[number]
+    : null
+
+  const wCoords: Record<string, number> = {
+    X: status.wpos.x, Y: status.wpos.y, Z: status.wpos.z,
+    A: status.wpos.a ?? 0, B: status.wpos.b ?? 0, C: status.wpos.c ?? 0,
+  }
+  const mCoords: Record<string, number> = {
+    X: status.mpos.x, Y: status.mpos.y, Z: status.mpos.z,
+    A: status.mpos.a ?? 0, B: status.mpos.b ?? 0, C: status.mpos.c ?? 0,
+  }
+  const droRaw = (status as any).dro
+  const dCoords: Record<string, number> = {
+    X: droRaw?.x ?? status.wpos.x, Y: status.wpos.y, Z: droRaw?.z ?? status.wpos.z,
+    A: status.wpos.a ?? 0, B: status.wpos.b ?? 0, C: status.wpos.c ?? 0,
+  }
+  const coordValues: Record<string, number> = {
+    X: pos.x, Y: pos.y, Z: pos.z,
+    A: pos.a ?? 0, B: pos.b ?? 0, C: pos.c ?? 0,
+  }
+
+  const visibleAxes = AXES.slice(0, axes).filter(ax => ax !== 'Y')
+  const isJobActive = useMotionControlLock(
+    ((status.state === 'Run' && (trackedJob || senderBusy || !!status.sdFilename)) || status.state === 'Hold' || controllerJobStarting || controllerResetPending),
+  )
+  const isHomeAllPending = pendingAxisAction?.kind === 'home' && pendingAxisAction.axis === HOME_ALL_ACTION_AXIS
+  const shouldHideMotionControls = isJobActive && pendingAxisAction === null
+  const areAxisButtonsDisabled = pendingAxisAction !== null
+  const axisEntryDisabled = !connected || !statusReceived || status.state !== 'Idle' || isJobActive
+    || controllerResetPending || !!status.sdFilename || areAxisButtonsDisabled || trackedJob || senderBusy || atcBusy
+
+  // Auto-query alarm details when entering alarm state without a name
+  useEffect(() => {
+    if (status.state === 'Alarm' && !status.alarmName) {
+      sendSilentAlarmQuery()
+    }
+  }, [status.state, status.alarmName])
+
+  useEffect(() => {
+    if (!pendingAxisAction) return
+
+    if (!pendingAxisActionStarted) {
+      if (MOTION_STATES.has(status.state)) {
+        setPendingAxisActionStarted(true)
+      }
+      return
+    }
+
+    if (!MOTION_STATES.has(status.state)) {
+      setPendingAxisAction(null)
+      setPendingAxisActionStarted(false)
+    }
+  }, [pendingAxisAction, pendingAxisActionStarted, status.state])
+
+  useEffect(() => {
+    if (!pendingAxisAction || pendingAxisActionStarted) return
+
+    const timeoutId = window.setTimeout(() => {
+      setPendingAxisAction(current => current === pendingAxisAction ? null : current)
+    }, 1500)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [pendingAxisAction, pendingAxisActionStarted])
+
+  useEffect(() => {
+    if (!workOriginOpen) return
+
+    function handleOutsideClick(event: MouseEvent) {
+      if (workOriginRef.current && !workOriginRef.current.contains(event.target as Node)) {
+        setWorkOriginOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [workOriginOpen])
+  function zeroAxis(axis: string) {
+    if (axis === 'X' || axis === 'Z') sendRaw('$DRO/Zero=' + axis + '=0')
+    sendRaw('G10 L20 P0 ' + axis + '0')
+  }
+  function zeroAll() {
+    sendRaw('$DRO/Zero=ALL')
+    sendRaw('G10 L20 P0 X0 Z0')
+  }
+  function goToZero(axis: string) {
+    const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
+    const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
+    setPendingAxisAction({ kind: 'move', axis })
+    setPendingAxisActionStarted(false)
+    sendRaw(`G90 G21 G1 ${axis}0 F${feed}`)
+  }
+  function homeAxis(axis: string) {
+    setPendingAxisAction({ kind: 'home', axis })
+    setPendingAxisActionStarted(false)
+    sendRaw(`$H${axis}`)
+  }
+  function homeAll() {
+    setPendingAxisAction({ kind: 'home', axis: HOME_ALL_ACTION_AXIS })
+    setPendingAxisActionStarted(false)
+    sendRaw('$H')
+  }
+  function cancelPendingAxisAction() {
+    if (pendingAxisAction?.kind === 'move') {
+      sendRealtime(0x85)
+      return
+    }
+    sendRealtime(0x18)
+  }
+
+  function openAxisEditor(axis: string, mode: AxisPositionMode, value: number) {
+    if (!axisEntryDisabled) setAxisEditor({ axis, mode, value: displayCoord(axis, value), units })
+  }
+
+  function applyAxisPosition(action: AxisPositionAction, input: string) {
+    if (!axisEditor || axisEntryDisabled) return false
+    const { axis, mode, units: entryUnits } = axisEditor
+    let effectiveInput = input
+    if (axis === "X" && xDiameterMode) {
+      const parsed = Number.parseFloat(input.replace(",", "."))
+      if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
+    }
+    if (action === 'set' && (axis === 'X' || axis === 'Z')) {
+      const valRad = Number.parseFloat(effectiveInput)
+      if (Number.isFinite(valRad)) {
+        updateDroWco(axis, entryUnits === 'in' ? valRad * 25.4 : valRad)
       }
     }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
@@ -598,7 +641,7 @@ export function DRO({
         </div>
       </div>
 
-      {/* Axis rows РІР‚вЂњ compact */}
+      {/* Axis rows вЂ“ compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
@@ -624,7 +667,7 @@ export function DRO({
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax === "X" && xDiameterMode ? "XР“В" : ax}</span>
+              {ax === "X" && xDiameterMode ? "XГ" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <span
@@ -751,7 +794,7 @@ export function DRO({
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "РІР‰в„ў Zero All")}
+            {__uiText("components.DRO.zero_all.1", "вЉ™ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -779,7 +822,7 @@ export function DRO({
           <button
             className="btn min-w-0 flex-1 min-h-10 whitespace-normal py-1 text-2xl leading-tight font-bold flex items-center justify-center gap-1.5 bg-danger hover:bg-danger/85 text-white border-transparent"
             onClick={() => sendRealtime(0x18)}
-            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop РІР‚вЂќ soft reset the controller")}
+            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop вЂ” soft reset the controller")}
           >
             <Power className='w-6 h-6 shrink-0' />
             {__uiText("components.DRO.e_stop.1", "E-Stop")}
@@ -836,14 +879,14 @@ export function DRO({
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Р В Р ВµР В¶Р С‘Р С Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚Р В° (X Р“вЂ” 2). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓ" : "Р В Р ВµР В¶Р С‘Р С РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓР В° (X Р“вЂ” 1). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚"}
+          title={xDiameterMode ? "Р РµР¶РёРј РґРёР°РјРµС‚СЂР° (X Г— 2). РќР°Р¶РјРёС‚Рµ РґР»СЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РЅР° СЂР°РґРёСѓСЃ" : "Р РµР¶РёРј СЂР°РґРёСѓСЃР° (X Г— 1). РќР°Р¶РјРёС‚Рµ РґР»СЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РЅР° РґРёР°РјРµС‚СЂ"}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"
               : "bg-elevated border-border text-text-muted hover:text-text-primary"
           }`}
         >
-          {xDiameterMode ? "X: Р“В" : "X: R"}
+          {xDiameterMode ? "X: Г" : "X: R"}
         </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
@@ -915,50 +958,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
     </div>
   )
 }
-/Zero=ALL')
-    sendRaw('G10 L20 P0 X0 Z0')
-  }
-  function goToZero(axis: string) {
-    const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
-    const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
-    setPendingAxisAction({ kind: 'move', axis })
-    setPendingAxisActionStarted(false)
-    sendRaw(`G90 G21 G1 ${axis}0 F${feed}`)
-  }
-  function homeAxis(axis: string) {
-    setPendingAxisAction({ kind: 'home', axis })
-    setPendingAxisActionStarted(false)
-    sendRaw(`$H${axis}`)
-  }
-  function homeAll() {
-    setPendingAxisAction({ kind: 'home', axis: HOME_ALL_ACTION_AXIS })
-    setPendingAxisActionStarted(false)
-    sendRaw('$H')
-  }
-  function cancelPendingAxisAction() {
-    if (pendingAxisAction?.kind === 'move') {
-      sendRealtime(0x85)
-      return
-    }
-    sendRealtime(0x18)
-  }
-
-  function openAxisEditor(axis: string, mode: AxisPositionMode, value: number) {
-    if (!axisEntryDisabled) setAxisEditor({ axis, mode, value: displayCoord(axis, value), units })
-  }
-
-  function applyAxisPosition(action: AxisPositionAction, input: string) {
-    if (!axisEditor || axisEntryDisabled) return false
-    const { axis, mode, units: entryUnits } = axisEditor
-    let effectiveInput = input
-    if (axis === "X" && xDiameterMode) {
-      const parsed = Number.parseFloat(input.replace(",", "."))
-      if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
-    }
-    if (action === 'set' && (axis === 'X' || axis === 'Z')) {
-      const valRad = Number.parseFloat(effectiveInput)
-      if (Number.isFinite(valRad)) {
-        sendRaw($DRO/Zero==)
+/Zero=' + axis + '=' + (entryUnits === 'in' ? valRad * 25.4 : valRad).toFixed(4))
       }
     }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
@@ -1045,7 +1045,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         </div>
       </div>
 
-      {/* Axis rows РІР‚вЂњ compact */}
+      {/* Axis rows вЂ“ compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
@@ -1071,7 +1071,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax === "X" && xDiameterMode ? "XР“В" : ax}</span>
+              {ax === "X" && xDiameterMode ? "XГ" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <span
@@ -1198,7 +1198,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "РІР‰в„ў Zero All")}
+            {__uiText("components.DRO.zero_all.1", "вЉ™ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -1226,7 +1226,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
           <button
             className="btn min-w-0 flex-1 min-h-10 whitespace-normal py-1 text-2xl leading-tight font-bold flex items-center justify-center gap-1.5 bg-danger hover:bg-danger/85 text-white border-transparent"
             onClick={() => sendRealtime(0x18)}
-            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop РІР‚вЂќ soft reset the controller")}
+            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop вЂ” soft reset the controller")}
           >
             <Power className='w-6 h-6 shrink-0' />
             {__uiText("components.DRO.e_stop.1", "E-Stop")}
@@ -1283,14 +1283,14 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Р В Р ВµР В¶Р С‘Р С Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚Р В° (X Р“вЂ” 2). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓ" : "Р В Р ВµР В¶Р С‘Р С РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓР В° (X Р“вЂ” 1). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚"}
+          title={xDiameterMode ? "Р РµР¶РёРј РґРёР°РјРµС‚СЂР° (X Г— 2). РќР°Р¶РјРёС‚Рµ РґР»СЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РЅР° СЂР°РґРёСѓСЃ" : "Р РµР¶РёРј СЂР°РґРёСѓСЃР° (X Г— 1). РќР°Р¶РјРёС‚Рµ РґР»СЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РЅР° РґРёР°РјРµС‚СЂ"}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"
               : "bg-elevated border-border text-text-muted hover:text-text-primary"
           }`}
         >
-          {xDiameterMode ? "X: Р“В" : "X: R"}
+          {xDiameterMode ? "X: Г" : "X: R"}
         </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
