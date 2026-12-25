@@ -3,7 +3,7 @@ import { RefreshCw, Save, Play, Ruler } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
 import { activeConfigFile } from "./SettingsPanel";
-import { useMachineStore } from "../stores/machineStore";
+import { useMachineStore } from "../store/machineStore";
 
 const GPIO_OPTIONS = [
   "NO_PIN",
