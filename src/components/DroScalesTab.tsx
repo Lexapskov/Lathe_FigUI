@@ -24,7 +24,6 @@ interface DroConfig {
   z_invert: boolean;
   following_error_mm: string;
   approach_feed: string;
-  approach_feed: string;
 }
 
 const DEFAULT_DRO: DroConfig = {
@@ -37,7 +36,6 @@ const DEFAULT_DRO: DroConfig = {
   z_resolution: "0.005",
   z_invert: false,
   following_error_mm: "0.25",
-  approach_feed: "50",
   approach_feed: "50",
 };
 function parseDroSection(yaml: string): DroConfig {
