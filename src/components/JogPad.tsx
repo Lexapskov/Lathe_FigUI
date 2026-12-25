@@ -278,7 +278,9 @@ function useHoldJog(
       if (Math.abs(total) > 0.0001) {
         const wpos = useMachineStore.getState().status.wpos
         const curW = axis === 'X' ? wpos.x : axis === 'Z' ? wpos.z : axis === 'Y' ? wpos.y : 0
-        const targetW = Number((curW + total).toFixed(4))
+        const isXDiam = axis === 'X' && localStorage.getItem('lathe.xDiameterMode') === 'true'
+        const radialDelta = isXDiam ? total / 2 : total
+        const targetW = Number((curW + radialDelta).toFixed(4))
         sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
       }
     }, 80)
