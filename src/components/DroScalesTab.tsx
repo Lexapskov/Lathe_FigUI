@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { RefreshCw, Save, Play, Ruler } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
@@ -133,15 +133,84 @@ export function DroScalesTab({
   }
 
   async function runBacklashTest() {
-    if (!confirm("Запустить автотест люфта (±1.5 мм по Z и X)? Убедитесь, что резец в безопасной зоне.")) return;
+    if (!confirm("Запустить пошаговый 3-кратный автотест люфта (±2 мм по Z и X с выборкой +1 мм)? Убедитесь, что резец в безопасной зоне.")) return;
     setCalibrating(true);
-    setMsg("");
+    setMsg("Подготовка к тесту...");
     setErr("");
+
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    const getDroPos = async (): Promise<{ state: string; x: number; z: number }> => {
+      const raw = await sendCommand("?");
+      const stateMatch = raw.match(/^<([^|>]+)/);
+      const droMatch = raw.match(/\|DRO:([-\d.]+),([-\d.]+)/);
+      return {
+        state: stateMatch ? stateMatch[1] : "Unknown",
+        x: droMatch ? Number.parseFloat(droMatch[1]) : 0,
+        z: droMatch ? Number.parseFloat(droMatch[2]) : 0,
+      };
+    };
+
+    const moveAndWait = async (axis: "X" | "Z", distMm: number) => {
+      await sendCommand(`G91 G1 ${axis}${distMm.toFixed(3)} F180`);
+      await sleep(200);
+      const t0 = Date.now();
+      while (Date.now() - t0 < 10000) {
+        const st = await getDroPos();
+        if (st.state === "Idle") break;
+        await sleep(150);
+      }
+      await sleep(300);
+      return await getDroPos();
+    };
+
     try {
-      const reply = await sendCommand("$DRO/CalibrateBacklash");
-      setMsg(reply.trim() || "Автотест люфта завершён и сохранён в NVS.");
+      const initSt = await getDroPos();
+      if (initSt.state !== "Idle") {
+        throw new Error(`Станок не в Idle (текущий статус: ${initSt.state})`);
+      }
+
+      const measureAxis = async (axis: "X" | "Z"): Promise<number> => {
+        setMsg(`Ось ${axis}: предварительная выборка зазора (+1.0 мм)...`);
+        await moveAndWait(axis, 1.0);
+
+        let sumBl = 0;
+        let samples = 0;
+        const stroke = 2.0;
+
+        for (let i = 1; i <= 3; i++) {
+          setMsg(`Ось ${axis}: цикл ${i}/3 (ход -2.0 мм)...`);
+          const p0 = await getDroPos();
+          const p1 = await moveAndWait(axis, -stroke);
+          const blNeg = stroke - Math.abs((axis === "X" ? p1.x - p0.x : p1.z - p0.z));
+          if (blNeg >= 0 && blNeg < 1.5) {
+            sumBl += blNeg;
+            samples++;
+          }
+
+          setMsg(`Ось ${axis}: цикл ${i}/3 (ход +2.0 мм)...`);
+          const p2 = await moveAndWait(axis, stroke);
+          const blPos = stroke - Math.abs((axis === "X" ? p2.x - p1.x : p2.z - p1.z));
+          if (blPos >= 0 && blPos < 1.5) {
+            sumBl += blPos;
+            samples++;
+          }
+        }
+
+        setMsg(`Ось ${axis}: возврат в исходную точку (-1.0 мм)...`);
+        await moveAndWait(axis, -1.0);
+        return samples > 0 ? sumBl / samples : 0;
+      };
+
+      const blZ = await measureAxis("Z");
+      const blX = await measureAxis("X");
+      await sendCommand("G90");
+
+      localStorage.setItem("lathe.backlash", JSON.stringify({ x: blX, z: blZ }));
+      setMsg(`Замер завершён (среднее за 3 цикла) -> X: ${blX.toFixed(3)} мм, Z: ${blZ.toFixed(3)} мм`);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Ошибка автотеста");
+      await sendCommand("G90").catch(() => {});
+      setErr(e instanceof Error ? e.message : "Ошибка автотеста люфта");
     } finally {
       setCalibrating(false);
     }
