@@ -248,6 +248,11 @@ export function DRO({
       cur.z = mpos.z - targetWorkRad
     }
     localStorage.setItem('lathe.droWco', JSON.stringify(cur))
+    if (axis === 'ALL') {
+      sendRaw('$DRO/Zero=ALL')
+    } else {
+      sendRaw(`$DRO/Zero=${axis}=${targetWorkRad.toFixed(4)}`)
+    }
     useMachineStore.setState(s => {
       const dro = (s.status as any).dro ?? s.status.mpos
       if (!dro) return s
