@@ -124,8 +124,8 @@ export function DRO({
   const tabletCoordBothSize = topBandLayout
     ? 'text-[1.45rem]'
     : isTablet
-      ? 'text-[2.25rem]'
-      : 'text-[1.05rem]'
+      ? 'text-[1.75rem]'
+      : 'text-[0.95rem]'
   const tabletCoordSingleSize = topBandLayout
     ? 'text-[1.75rem]'
     : isTablet
@@ -162,6 +162,11 @@ export function DRO({
   const mCoords: Record<string, number> = {
     X: status.mpos.x, Y: status.mpos.y, Z: status.mpos.z,
     A: status.mpos.a ?? 0, B: status.mpos.b ?? 0, C: status.mpos.c ?? 0,
+  }
+  const droRaw = (status as any).dro
+  const dCoords: Record<string, number> = {
+    X: droRaw?.x ?? status.wpos.x, Y: status.wpos.y, Z: droRaw?.z ?? status.wpos.z,
+    A: status.wpos.a ?? 0, B: status.wpos.b ?? 0, C: status.wpos.c ?? 0,
   }
   const coordValues: Record<string, number> = {
     X: pos.x, Y: pos.y, Z: pos.z,
@@ -388,7 +393,8 @@ export function DRO({
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
             <span className="w-4 shrink-0" />
-            <div className="flex-1 grid grid-cols-2 gap-2 text-sm font-mono text-text-muted uppercase tracking-widest">
+            <div className="flex-1 grid grid-cols-3 gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest">
+              <span className="text-right text-accent">D</span>
               <span className="text-right">W</span>
               <span className="text-right">M</span>
             </div>
@@ -410,7 +416,14 @@ export function DRO({
             >
               {ax === "X" && xDiameterMode ? "XØ" : ax}</span>
             {positionMode === 'Both' ? (
-              <div className="flex-1 grid grid-cols-2 gap-2 min-w-0">
+              <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
+                <span
+                  title="DRO Scale position (DPos)"
+                  className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden select-none ${tabletCoordBothSize}`}
+                  style={{ fontWeight: 400, lineHeight: 1.2, color: 'var(--accent)' }}
+                >
+                  {formatAxisCoord(displayCoord(ax, dCoords[ax]), ax, units)}
+                </span>
                 <button
                   disabled={axisEntryDisabled}
                   onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])}
