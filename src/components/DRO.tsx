@@ -248,6 +248,17 @@ export function DRO({
       cur.z = mpos.z - targetWorkRad
     }
     localStorage.setItem('lathe.droWco', JSON.stringify(cur))
+    useMachineStore.setState(s => {
+      const dro = (s.status as any).dro ?? s.status.mpos
+      if (!dro) return s
+      return {
+        status: {
+          ...s.status,
+          wco: { ...(s.status.wco ?? { x: 0, y: 0, z: 0 }), x: cur.x, z: cur.z },
+          wpos: { ...(s.status.wpos ?? { x: 0, y: 0, z: 0 }), x: dro.x - cur.x, z: dro.z - cur.z },
+        },
+      }
+    })
   }
   function zeroAxis(axis: string) { if (axis === "X" || axis === "Z") updateDroWco(axis, 0); setWorkZero(`G10 L20 P0 ${axis}0`, axis === "Z") }
   function zeroAll() { updateDroWco("ALL", 0); setWorkZero(`G10 L20 P0 ${visibleAxes.map(a => `${a}0`).join(" ")}`, visibleAxes.includes("Z")) }
