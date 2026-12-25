@@ -135,11 +135,42 @@ try {
     }
   }
 
+  const [blX, setBlX] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem("lathe.backlash");
+      if (raw) return Number(JSON.parse(raw).x ?? 0).toFixed(3);
+    } catch {}
+    return "0.000";
+  });
+  const [blZ, setBlZ] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem("lathe.backlash");
+      if (raw) return Number(JSON.parse(raw).z ?? 0).toFixed(3);
+    } catch {}
+    return "0.000";
+  });
+
+  async function saveBacklashManual() {
+    setMsg("");
+    setErr("");
+    const xVal = Math.max(0, Math.min(5, Number.parseFloat(blX) || 0));
+    const zVal = Math.max(0, Math.min(5, Number.parseFloat(blZ) || 0));
+    setBlX(xVal.toFixed(3));
+    setBlZ(zVal.toFixed(3));
+    localStorage.setItem("lathe.backlash", JSON.stringify({ x: xVal, z: zVal }));
+    try {
+      await sendCommand("$" + `DRO/SetBacklash=${xVal.toFixed(3)},${zVal.toFixed(3)}`);
+      setMsg(`Люфты сохранены в ESP32 -> X: ${xVal.toFixed(3)} мм, Z: ${zVal.toFixed(3)} мм`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Ошибка сохранения люфтов");
+    }
+  }
   async function runBacklashTest() {
     if (!confirm("Запустить пошаговый 3-кратный автотест люфта (±2 мм по Z и X с выборкой +1 мм)? Убедитесь, что резец в безопасной зоне.")) return;
     setCalibrating(true);
     setMsg("Подготовка к тесту...");
     setErr("");
+    await sendCommand("" + "$DRO/Calibrating=1").catch(() => {});
 
     
     await sendCommand("$DRO/Calibrating=1").catch(() => {});
@@ -210,7 +241,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
       await sendCommand("G90");
 
       localStorage.setItem("lathe.backlash", JSON.stringify({ x: blX, z: blZ }));
-      await sendCommand(``\(DRO/SetBacklash=${blX.toFixed(3)},\){blZ.toFixed(3)}``);
+      setBlX(blX.toFixed(3));
+      setBlZ(blZ.toFixed(3));
+      await sendCommand("$" + `DRO/SetBacklash=${blX.toFixed(3)},${blZ.toFixed(3)}`);
       setMsg(`Замер завершён (среднее за 3 цикла) -> X: ${blX.toFixed(3)} мм, Z: ${blZ.toFixed(3)} мм`);
     } catch (e) {
       await sendCommand("G90").catch(() => {});
@@ -224,9 +257,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   async function checkStatus() {
     setMsg("");
     setErr("");
-    
-    await sendCommand("$DRO/Calibrating=1").catch(() => {});
-try {
+    try {
       const reply = await sendCommand("$DRO/Status");
       setMsg(reply.trim());
     } catch (e) {
@@ -286,6 +317,39 @@ try {
           <span className="text-sm text-text-primary">Реверс направления Z</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
+      </div>
+
+      <div className="rounded border border-border bg-elevated/30 px-4 py-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Компенсация люфта (Backlash)</div>
+        <div className="flex items-center justify-between py-2 border-b border-border">
+          <span className="text-sm text-text-primary">Люфт оси X (мм)</span>
+          <input
+            type="number"
+            step="0.001"
+            min="0"
+            max="5"
+            value={blX}
+            onChange={(e) => setBlX(e.target.value)}
+            className="input-field py-1 text-sm w-32 font-mono"
+          />
+        </div>
+        <div className="flex items-center justify-between py-2 border-b border-border">
+          <span className="text-sm text-text-primary">Люфт оси Z (мм)</span>
+          <input
+            type="number"
+            step="0.001"
+            min="0"
+            max="5"
+            value={blZ}
+            onChange={(e) => setBlZ(e.target.value)}
+            className="input-field py-1 text-sm w-32 font-mono"
+          />
+        </div>
+        <div className="py-2 flex justify-end">
+          <button onClick={saveBacklashManual} className="px-3 py-1.5 rounded text-xs font-medium border border-border bg-surface hover:bg-elevated text-text-primary">
+            Применить люфты в ESP32
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 pt-1">
