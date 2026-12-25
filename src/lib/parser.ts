@@ -1,4 +1,4 @@
-﻿import { uiText as __uiText, formatUi } from './i18n'
+import { uiText as __uiText, formatUi } from './i18n'
 import type { ControllerSettings, FluidNCSetting, GCodeModes, MachineStatus, MachineState, Position } from '../types'
 import { MM_PER_INCH } from './units'
 import { parseDoorPhase } from './door'
@@ -81,10 +81,7 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
   }
   if (!hasPlannerLine) status.plannerLineNumber = undefined
   if (droScalePos) {
-    if (status.mpos) {
-      status.mpos = { ...status.mpos, x: droScalePos.x, z: droScalePos.z }
-    }
-    status.wpos = { ...(status.wpos ?? status.mpos ?? { x: 0, y: 0, z: 0 }), x: droScalePos.x, z: droScalePos.z }
+    ;(status as any).dro = droScalePos
   }
 
   return status
