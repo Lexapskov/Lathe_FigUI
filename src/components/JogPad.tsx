@@ -276,14 +276,17 @@ function useHoldJog(
       acc.dist = 0
       acc.timer = null
       if (Math.abs(total) > 0.0001) {
-        const wpos = useMachineStore.getState().status.wpos
-        const curW = axis === 'X' ? wpos.x : axis === 'Z' ? wpos.z : axis === 'Y' ? wpos.y : 0
+        const st = useMachineStore.getState().status
+        const curW = axis === 'X' ? st.wpos.x : axis === 'Z' ? st.wpos.z : axis === 'Y' ? st.wpos.y : 0
         const isXDiam = axis === 'X' && localStorage.getItem('lathe.xDiameterMode') === 'true'
         const radialDelta = isXDiam ? total / 2 : total
-        const targetW = Number((curW + radialDelta).toFixed(4))
+        const prev = (tapAccumState[axis] as { target?: number; ts?: number })
+        const baseW = (st.state !== 'Idle' && prev.target != null && Date.now() - (prev.ts ?? 0) < 3000) ? prev.target : curW
+        const targetW = Number((baseW + radialDelta).toFixed(4))
+        prev.target = targetW; prev.ts = Date.now()
         sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
       }
-    }, 80)
+    }, 150)
   }, [axis, sign, feed, step, continuous])
 
   useEffect(() => {
