@@ -83,8 +83,8 @@ function upsertDroSection(yaml: string, cfg: DroConfig): string {
     `  z_b_pin: ${cfg.z_b_pin}`,
     `  z_resolution: ${cfg.z_resolution}`,
     `  z_invert: ${cfg.z_invert}`,
-      following_error_mm: ${cfg.following_error_mm},
-      approach_feed: ${cfg.approach_feed || "50"},
+    `  following_error_mm: ${cfg.following_error_mm}`,
+    `  approach_feed: ${cfg.approach_feed || "50"}`,
   ];
   const lines = yaml.split("\n");
   const start = lines.findIndex((l) => l.trim().startsWith("dro_scales:"));
