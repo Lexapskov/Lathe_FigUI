@@ -39,7 +39,12 @@ const AX_HOVER: Record<string, string> = {
 }
 
 function sendJogCancel() {
+  Object.values(tapAccumState).forEach(acc => {
+    if (acc.timer) { window.clearTimeout(acc.timer); acc.timer = null }
+    acc.dist = 0
+  })
   sendRealtime(0x85)
+  sendRealtime(0x18)
 }
 
 function useJobRunningWithLinger(jobActive: boolean) {
@@ -473,7 +478,7 @@ function JogRose({ xyFeed, zFeed, continuous, disabled, isJogging, activeKeys, u
         className={isJogging ? 'cursor-pointer' : ''}
         onPointerEnter={isJogging ? () => setCenterHover(true) : undefined}
         onPointerLeave={isJogging ? () => setCenterHover(false) : undefined}
-        onPointerDown={isJogging ? () => { stopContinuousJogs(); sendRealtime(0x85) } : undefined}
+        onPointerDown={isJogging ? () => { stopContinuousJogs(); sendJogCancel() } : undefined}
       />
       <circle cx="0" cy="0" r={centerR - 3}
         fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="0.5"
@@ -1101,7 +1106,7 @@ export function JogPad() {
                       className="absolute top-0 left-0 h-7 px-2 rounded border border-border text-base" />
                   )}
                   <JogRose xyFeed={xyFeed} zFeed={zFeed} continuous={continuous} disabled={!canJog}
-                    isJogging={status.state === 'Jog'}
+                    isJogging={status.state === 'Jog' || status.state === 'Run'}
                     activeKeys={activeKeys} units={units} fine={fineJog} />
                   
                 </div>
@@ -1632,7 +1637,7 @@ export function TabletJogPad({
             <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
             <div aria-hidden="true" />
             <button {...tabletJogPointerHandlers(startZm, stopZm, continuous)} className="jog-cluster-btn text-info">Z-</button>
-            <button onClick={() => { stopContinuousJogs(); sendRealtime(0x85) }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}>
+            <button onClick={() => { stopContinuousJogs(); sendJogCancel() }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}>
               <Square className="jog-cluster-stop-icon" />
             </button>
             <button {...tabletJogPointerHandlers(startZp, stopZp, continuous)} className="jog-cluster-btn text-info">Z+</button>
