@@ -1,6 +1,8 @@
-﻿name: Build ESP32 UI
+name: Build ESP32 UI
 
 on:
+  push:
+    tags: ['v*']
   release:
     types: [published]
 
