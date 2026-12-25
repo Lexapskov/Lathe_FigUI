@@ -2552,7 +2552,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   // controller job visibly active during that interval so Start cannot be
   // pressed twice and the abort control remains immediately available.
   const controllerJobStarting = trackedJobSource === 'controller' && status.state === 'Idle'
-  const machineJobActive = status.state === 'Run' || status.state === 'Hold' || senderActive || controllerJobStarting
+  const machineJobActive = (status.state === 'Run' && (senderActive || !!status.sdFilename)) || status.state === 'Hold' || senderActive || controllerJobStarting
   const isRunning = machineJobActive || simulationActive
   // The controller is running a file whose path does not match this preview.
   // FluidNC refuses to serve files while the machine moves.
@@ -2565,7 +2565,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     scheduleRender()
   }, [otherProgram])
   const isJobRunning = senderPhase === 'streaming' || senderPhase === 'draining'
-    || (status.state === 'Run' && senderPhase !== 'paused') || controllerJobStarting
+    || (status.state === 'Run' && (senderActive || !!status.sdFilename) && senderPhase !== 'paused') || controllerJobStarting
   const isJobHeld = senderPhase === 'paused' || status.state === 'Hold' || status.state === 'Door'
   const doorBlocked = isDoorBlocked(status)
 

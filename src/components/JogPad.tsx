@@ -262,8 +262,7 @@ function useHoldJog(
     }
 
     if (!wasPressing || continuous || heldLongRef.current) return
-    const isXDiameter = axis === "X" && localStorage.getItem("lathe.xDiameterMode") === "true"
-    const delta = sign * (isXDiameter ? step / 2 : step)
+    const delta = sign * step
     const acc = (tapAccumState[axis] ??= { dist: 0, timer: null })
     acc.dist += delta
     if (acc.timer) window.clearTimeout(acc.timer)
@@ -958,8 +957,8 @@ export function JogPad() {
   const [compact, setCompact] = useState(() => localStorage.getItem('jog.desktopStyle') === 'compact')
   const prevUnitsRef = useRef(units)
 
-  const jobActive = status.state === 'Run' || status.state === 'Hold' || controllerJobStarting || controllerResetPending
-  const canJog = connected && (status.state === 'Idle' || status.state === 'Jog') && !controllerJobStarting && !controllerResetPending
+  const jobActive = status.state === 'Hold' || controllerJobStarting || controllerResetPending || !!status.sdFilename
+  const canJog = connected && (status.state === 'Idle' || status.state === 'Jog' || (status.state === 'Run' && !status.sdFilename)) && !controllerJobStarting && !controllerResetPending
   const jobRunning = useJobRunningWithLinger(jobActive)
   const jogPanelRef = useRef<HTMLDivElement>(null)
   const { keyboardJog, setKeyboardJog, activeKeys } = useKeyboardJog(continuous, canJog, xyFeed, zFeed, jogPanelRef)
@@ -1504,8 +1503,8 @@ export function TabletJogPad({
     setAbcFeed(prev => Math.min(prev, abcFeedMax))
   }, [abcFeedMax])
 
-  const jobActive = status.state === 'Run' || status.state === 'Hold' || controllerJobStarting || controllerResetPending
-  const canJog = connected && (status.state === 'Idle' || status.state === 'Jog') && !controllerJobStarting && !controllerResetPending
+  const jobActive = status.state === 'Hold' || controllerJobStarting || controllerResetPending || !!status.sdFilename
+  const canJog = connected && (status.state === 'Idle' || status.state === 'Jog' || (status.state === 'Run' && !status.sdFilename)) && !controllerJobStarting && !controllerResetPending
   const jobRunning = useJobRunningWithLinger(jobActive)
   const jogDisabled = !canJog || jobRunning
   const jogControlsRef = useRef<HTMLDivElement>(null)
