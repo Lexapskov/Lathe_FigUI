@@ -276,7 +276,10 @@ function useHoldJog(
       acc.dist = 0
       acc.timer = null
       if (Math.abs(total) > 0.0001) {
-        sendRaw(`G91 G21 G1 ${axis}${total} F${feed}\nG90`)
+        const wpos = useMachineStore.getState().status.wpos
+        const curW = axis === 'X' ? wpos.x : axis === 'Z' ? wpos.z : axis === 'Y' ? wpos.y : 0
+        const targetW = Number((curW + total).toFixed(4))
+        sendRaw(`G90 G21 G1 ${axis}${targetW} F${feed}`)
       }
     }, 80)
   }, [axis, sign, feed, step, continuous])
@@ -364,10 +367,10 @@ function ContWedge({ dir, axis, sign, feed, disabled, hover, onHover, activeKeys
 
 
 const DIRS = [
-  { axis: "X", sign: -1 as const, dir: 0, label: "−X", color: "var(--danger)" },
+  { axis: "X", sign: -1 as const, dir: 0, label: "в€’X", color: "var(--danger)" },
   { axis: "Z", sign: 1 as const,  dir: 1, label: "+Z", color: "var(--info)" },
   { axis: "X", sign: 1 as const, dir: 2, label: "+X", color: "var(--danger)" },
-  { axis: "Z", sign: -1 as const, dir: 3, label: "−Z", color: "var(--info)" },
+  { axis: "Z", sign: -1 as const, dir: 3, label: "в€’Z", color: "var(--info)" },
 ]
 
 
@@ -621,7 +624,7 @@ function AxisBar({ axis, color, steps, feed, continuous, disabled, activeKeys, u
 
         <rect x="2" y="200" width={barWidth} height="20" rx="3" fill={color} opacity="0.15" />
         <text x={labelX} y="214" textAnchor="middle" fill={color} fontSize="12" fontWeight="700" pointerEvents="none"
-          transform={horizontal ? `rotate(-90 ${labelX} 210)` : undefined}>−{axis}</text>
+          transform={horizontal ? `rotate(-90 ${labelX} 210)` : undefined}>в€’{axis}</text>
       </g>
     </svg>
   )
@@ -641,7 +644,7 @@ function OverrideRow({ label, value, maxValue = 200, onMinus, onReset, onPlus, i
         <RotateCcw className={isTablet ? 'w-5 h-5' : 'w-3 h-3'} />
       </button>
       <button className={`${isTablet ? 'w-12 h-12 rounded-lg text-2xl' : 'w-6 h-6 rounded text-base'} border border-border text-text-muted hover:text-text-primary
-                         hover:bg-elevated flex items-center justify-center leading-none`} onClick={onMinus}>−</button>
+                         hover:bg-elevated flex items-center justify-center leading-none`} onClick={onMinus}>в€’</button>
       <div className={`flex-1 flex items-center min-w-0 ${isTablet ? 'gap-3' : 'gap-1.5'}`}>
         <div className={`flex-1 bg-elevated rounded-full overflow-hidden ${isTablet ? 'h-6' : 'h-3'}`}>
           <div className="h-full rounded-full transition-all" style={{ width: `${(pct / maxValue) * 100}%`, background: color }} />
@@ -776,7 +779,7 @@ function FeedButton({
                 className="w-full px-3 py-1.5 text-left text-base text-text-muted hover:text-text-primary hover:bg-elevated border-t border-border transition-colors"
                 onClick={openCustom}
               >
-                {__uiText("components.JogPad.custom.1", "Custom…")}
+                {__uiText("components.JogPad.custom.1", "CustomвЂ¦")}
               </button>
             )
           )}
@@ -1082,7 +1085,7 @@ export function JogPad() {
                 <div dir="ltr" className="relative flex items-center justify-center gap-3 shrink-0">
                   {continuous && (
                     <button
-                      title={keyboardJog ? __uiText("components.JogPad.keyboard_jog_on_arrows_x_y_z.1", "Keyboard jog ON — Arrows: X/Y · −/+: Z") : __uiText("components.JogPad.enable_keyboard_jogging.1", "Enable keyboard jogging")}
+                      title={keyboardJog ? __uiText("components.JogPad.keyboard_jog_on_arrows_x_y_z.1", "Keyboard jog ON вЂ” Arrows: X/Y В· в€’/+: Z") : __uiText("components.JogPad.enable_keyboard_jogging.1", "Enable keyboard jogging")}
                       onClick={() => setKeyboardJog(k => !k)}
                       className={`absolute top-0 left-0 flex items-center justify-center w-7 h-7 rounded border transition-all ${
                         keyboardJog
@@ -1145,8 +1148,8 @@ export function JogPad() {
                 <div className="text-center text-base text-text-dim leading-tight">
                   {continuous
                     ? keyboardJog
-                      ? __uiText("components.JogPad.arrows_x_y_z_hold_to_jog.1", "Arrows: X/Y · −/+: Z · Hold to jog")
-                      : <>{__uiText("components.JogPad.hold_to_jog.1", "Hold to jog ·")} <button className="underline hover:text-text-primary transition-colors" onClick={() => setKeyboardJog(true)}>{__uiText("components.JogPad.enable_keyboard.1", "enable keyboard")}</button></>
+                      ? __uiText("components.JogPad.arrows_x_y_z_hold_to_jog.1", "Arrows: X/Y В· в€’/+: Z В· Hold to jog")
+                      : <>{__uiText("components.JogPad.hold_to_jog.1", "Hold to jog В·")} <button className="underline hover:text-text-primary transition-colors" onClick={() => setKeyboardJog(true)}>{__uiText("components.JogPad.enable_keyboard.1", "enable keyboard")}</button></>
                     : ''
                   }
                 </div>
@@ -1610,7 +1613,7 @@ export function TabletJogPad({
         >
           {onSwitchStyle && continuous && (
             <button
-              title={keyboardJog ? __uiText("components.JogPad.keyboard_jog_on_arrows_x_y_z.2", "Keyboard jog ON — Arrows: X/Y · −/+: Z") : __uiText("components.JogPad.enable_keyboard_jogging.2", "Enable keyboard jogging")}
+              title={keyboardJog ? __uiText("components.JogPad.keyboard_jog_on_arrows_x_y_z.2", "Keyboard jog ON вЂ” Arrows: X/Y В· в€’/+: Z") : __uiText("components.JogPad.enable_keyboard_jogging.2", "Enable keyboard jogging")}
               onClick={() => setKeyboardJog(k => !k)}
               className={`absolute left-2 top-2 z-10 flex items-center justify-center w-8 h-8 rounded border transition-all ${
                 keyboardJog
