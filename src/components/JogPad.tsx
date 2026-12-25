@@ -274,7 +274,7 @@ function useHoldJog(
       if (Math.abs(total) > 0.0001) {
         const curW = axis === "X" ? useMachineStore.getState().status.wpos.x : useMachineStore.getState().status.wpos.z; const absTarget = Number((curW + total).toFixed(4)); sendRaw(`G90 G21 G1 ${axis}${absTarget} F${feed}`)
       }
-    }, 300)
+    }, 180)
   }, [axis, sign, feed, step, continuous])
 
   useEffect(() => {

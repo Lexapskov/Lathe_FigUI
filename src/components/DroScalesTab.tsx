@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { RefreshCw, Save, Play, Ruler } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
@@ -319,45 +319,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
         </label>
       </div>
 
-      <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Компенсация люфта (Backlash)</div>
-        <div className="flex items-center justify-between py-2 border-b border-border">
-          <span className="text-sm text-text-primary">Люфт оси X (мм)</span>
-          <input
-            type="number"
-            step="0.001"
-            min="0"
-            max="5"
-            value={blX}
-            onChange={(e) => setBlX(e.target.value)}
-            className="input-field py-1 text-sm w-32 font-mono"
-          />
-        </div>
-        <div className="flex items-center justify-between py-2 border-b border-border">
-          <span className="text-sm text-text-primary">Люфт оси Z (мм)</span>
-          <input
-            type="number"
-            step="0.001"
-            min="0"
-            max="5"
-            value={blZ}
-            onChange={(e) => setBlZ(e.target.value)}
-            className="input-field py-1 text-sm w-32 font-mono"
-          />
-        </div>
-        <div className="py-2 flex justify-end">
-          <button onClick={saveBacklashManual} className="px-3 py-1.5 rounded text-xs font-medium border border-border bg-surface hover:bg-elevated text-text-primary">
-            Применить люфты в ESP32
-          </button>
-        </div>
-      </div>
-
       <div className="flex flex-wrap gap-2 pt-1">
         <button onClick={saveConfig} disabled={saving} className="btn btn-primary flex-1 py-2 text-sm">
           <Save size={14} /> Сохранить в config.yaml
-        </button>
-        <button onClick={runBacklashTest} disabled={calibrating} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium border border-accent/50 bg-accent/10 text-accent hover:bg-accent/20">
-          <Play size={14} /> Автотест люфта
         </button>
         <button onClick={checkStatus} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
           <Ruler size={14} /> Статус DRO
