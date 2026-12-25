@@ -80,7 +80,7 @@ export function parseStatusReport(raw: string, options: ParseStatusOptions = {})
     status.state = 'Run'
   }
   if (!hasPlannerLine) status.plannerLineNumber = undefined
-  if (droScalePos && status.state === 'Idle') {
+  if (droScalePos) {
     if (status.mpos) {
       status.mpos = { ...status.mpos, x: droScalePos.x, z: droScalePos.z }
     }
