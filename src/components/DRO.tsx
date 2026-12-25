@@ -229,11 +229,10 @@ export function DRO({
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [workOriginOpen])
   function zeroAxis(axis: string) {
-    if (axis === 'X' || axis === 'Z') sendRaw('$DRO/Zero=' + axis + '=0')
     sendRaw('G10 L20 P0 ' + axis + '0')
   }
   function zeroAll() {
-    sendRaw('$DRO/Zero=ALL')
+    sendRaw('G92.1')
     sendRaw('G10 L20 P0 X0 Z0')
   }
   function goToZero(axis: string) {
@@ -273,11 +272,6 @@ export function DRO({
       const parsed = Number.parseFloat(input.replace(",", "."))
       if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
     }
-    if (action === 'set' && (axis === 'X' || axis === 'Z')) {
-      const valRad = Number.parseFloat(effectiveInput)
-      if (Number.isFinite(valRad)) {
-        sendRaw('$DRO/Zero=' + axis + '=' + (entryUnits === 'in' ? valRad * 25.4 : valRad).toFixed(4))
-      }
     }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
