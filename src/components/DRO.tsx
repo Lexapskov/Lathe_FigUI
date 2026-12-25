@@ -226,13 +226,6 @@ export function DRO({
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [workOriginOpen])
-
-
-  function setWorkZero(command: string, includesZ: boolean) {
-    if (includesZ && hasManualATC && !resetToolReference()) return
-    if (!sendRaw(command)) return
-    if (includesZ && hasManualATC) completeReferenceSetup()
-  }
   function updateDroWco(axis: 'X' | 'Z' | 'ALL', targetWorkRad = 0) {
     let cur = { x: 0, z: 0 }
     try {
