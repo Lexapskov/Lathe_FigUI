@@ -19,12 +19,12 @@ const ALARM_MESSAGES: Record<number, string> = {
   1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
   2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
   3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
-  4: __uiText("components.DRO.alarm_message.4", "Probe fail РІР‚вЂќ initial state"),
-  5: __uiText("components.DRO.alarm_message.5", "Probe fail РІР‚вЂќ no contact"),
-  6: __uiText("components.DRO.alarm_message.6", "Homing fail РІР‚вЂќ reset"),
-  7: __uiText("components.DRO.alarm_message.7", "Homing fail РІР‚вЂќ door open"),
-  8: __uiText("components.DRO.alarm_message.8", "Homing fail РІР‚вЂќ pull-off"),
-  9: __uiText("components.DRO.alarm_message.9", "Homing fail РІР‚вЂќ approach"),
+  4: __uiText("components.DRO.alarm_message.4", "Probe fail Р Р†Р вЂљРІР‚Сњ initial state"),
+  5: __uiText("components.DRO.alarm_message.5", "Probe fail Р Р†Р вЂљРІР‚Сњ no contact"),
+  6: __uiText("components.DRO.alarm_message.6", "Homing fail Р Р†Р вЂљРІР‚Сњ reset"),
+  7: __uiText("components.DRO.alarm_message.7", "Homing fail Р Р†Р вЂљРІР‚Сњ door open"),
+  8: __uiText("components.DRO.alarm_message.8", "Homing fail Р Р†Р вЂљРІР‚Сњ pull-off"),
+  9: __uiText("components.DRO.alarm_message.9", "Homing fail Р Р†Р вЂљРІР‚Сњ approach"),
   10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
   11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
   12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
@@ -254,12 +254,12 @@ const ALARM_MESSAGES: Record<number, string> = {
   1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
   2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
   3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
-  4: __uiText("components.DRO.alarm_message.4", "Probe fail РІР‚вЂќ initial state"),
-  5: __uiText("components.DRO.alarm_message.5", "Probe fail РІР‚вЂќ no contact"),
-  6: __uiText("components.DRO.alarm_message.6", "Homing fail РІР‚вЂќ reset"),
-  7: __uiText("components.DRO.alarm_message.7", "Homing fail РІР‚вЂќ door open"),
-  8: __uiText("components.DRO.alarm_message.8", "Homing fail РІР‚вЂќ pull-off"),
-  9: __uiText("components.DRO.alarm_message.9", "Homing fail РІР‚вЂќ approach"),
+  4: __uiText("components.DRO.alarm_message.4", "Probe fail Р Р†Р вЂљРІР‚Сњ initial state"),
+  5: __uiText("components.DRO.alarm_message.5", "Probe fail Р Р†Р вЂљРІР‚Сњ no contact"),
+  6: __uiText("components.DRO.alarm_message.6", "Homing fail Р Р†Р вЂљРІР‚Сњ reset"),
+  7: __uiText("components.DRO.alarm_message.7", "Homing fail Р Р†Р вЂљРІР‚Сњ door open"),
+  8: __uiText("components.DRO.alarm_message.8", "Homing fail Р Р†Р вЂљРІР‚Сњ pull-off"),
+  9: __uiText("components.DRO.alarm_message.9", "Homing fail Р Р†Р вЂљРІР‚Сњ approach"),
   10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
   11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
   12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
@@ -489,12 +489,12 @@ const ALARM_MESSAGES: Record<number, string> = {
   1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
   2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
   3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
-  4: __uiText("components.DRO.alarm_message.4", "Probe fail РІР‚вЂќ initial state"),
-  5: __uiText("components.DRO.alarm_message.5", "Probe fail РІР‚вЂќ no contact"),
-  6: __uiText("components.DRO.alarm_message.6", "Homing fail РІР‚вЂќ reset"),
-  7: __uiText("components.DRO.alarm_message.7", "Homing fail РІР‚вЂќ door open"),
-  8: __uiText("components.DRO.alarm_message.8", "Homing fail РІР‚вЂќ pull-off"),
-  9: __uiText("components.DRO.alarm_message.9", "Homing fail РІР‚вЂќ approach"),
+  4: __uiText("components.DRO.alarm_message.4", "Probe fail Р Р†Р вЂљРІР‚Сњ initial state"),
+  5: __uiText("components.DRO.alarm_message.5", "Probe fail Р Р†Р вЂљРІР‚Сњ no contact"),
+  6: __uiText("components.DRO.alarm_message.6", "Homing fail Р Р†Р вЂљРІР‚Сњ reset"),
+  7: __uiText("components.DRO.alarm_message.7", "Homing fail Р Р†Р вЂљРІР‚Сњ door open"),
+  8: __uiText("components.DRO.alarm_message.8", "Homing fail Р Р†Р вЂљРІР‚Сњ pull-off"),
+  9: __uiText("components.DRO.alarm_message.9", "Homing fail Р Р†Р вЂљРІР‚Сњ approach"),
   10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
   11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
   12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
@@ -724,12 +724,12 @@ const ALARM_MESSAGES: Record<number, string> = {
   1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
   2: __uiText("components.DRO.alarm_message.2", "Soft limit exceeded"),
   3: __uiText("components.DRO.alarm_message.3", "Abort Cycle"),
-  4: __uiText("components.DRO.alarm_message.4", "Probe fail РІР‚вЂќ initial state"),
-  5: __uiText("components.DRO.alarm_message.5", "Probe fail РІР‚вЂќ no contact"),
-  6: __uiText("components.DRO.alarm_message.6", "Homing fail РІР‚вЂќ reset"),
-  7: __uiText("components.DRO.alarm_message.7", "Homing fail РІР‚вЂќ door open"),
-  8: __uiText("components.DRO.alarm_message.8", "Homing fail РІР‚вЂќ pull-off"),
-  9: __uiText("components.DRO.alarm_message.9", "Homing fail РІР‚вЂќ approach"),
+  4: __uiText("components.DRO.alarm_message.4", "Probe fail Р Р†Р вЂљРІР‚Сњ initial state"),
+  5: __uiText("components.DRO.alarm_message.5", "Probe fail Р Р†Р вЂљРІР‚Сњ no contact"),
+  6: __uiText("components.DRO.alarm_message.6", "Homing fail Р Р†Р вЂљРІР‚Сњ reset"),
+  7: __uiText("components.DRO.alarm_message.7", "Homing fail Р Р†Р вЂљРІР‚Сњ door open"),
+  8: __uiText("components.DRO.alarm_message.8", "Homing fail Р Р†Р вЂљРІР‚Сњ pull-off"),
+  9: __uiText("components.DRO.alarm_message.9", "Homing fail Р Р†Р вЂљРІР‚Сњ approach"),
   10: __uiText("components.DRO.alarm_message.10", "Spindle control fault"),
   11: __uiText("components.DRO.alarm_message.11", "Input Pin Initially On"),
   12: __uiText("components.DRO.alarm_message.12", "Ambiguous Switch"),
@@ -933,39 +933,14 @@ export function DRO({
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [workOriginOpen])
-  function updateDroWco(axis: 'X' | 'Z' | 'ALL', targetWorkRad = 0) {
-    let cur = { x: 0, z: 0 }
-    try {
-      const raw = localStorage.getItem('lathe.droWco')
-      if (raw) cur = JSON.parse(raw)
-    } catch {}
-    if (axis === 'ALL') {
-      cur = { x: 0, z: 0 }
-    } else if (axis === 'X') {
-      cur.x = 0
-    } else if (axis === 'Z') {
-      cur.z = 0
-    }
-    localStorage.setItem('lathe.droWco', JSON.stringify(cur))
-    if (axis === 'ALL') {
-      sendRaw('$DRO/Zero=ALL')
-    } else {
-      sendRaw(`$DRO/Zero=${axis}=${targetWorkRad.toFixed(4)}`)
-    }
-    useMachineStore.setState(s => {
-      const dro = (s.status as any).dro ?? s.status.mpos
-      if (!dro) return s
-      return {
-        status: {
-          ...s.status,
-          wco: { ...(s.status.wco ?? { x: 0, y: 0, z: 0 }), x: cur.x, z: cur.z },
-          wpos: { ...(s.status.wpos ?? { x: 0, y: 0, z: 0 }), x: dro.x - cur.x, z: dro.z - cur.z },
-        },
-      }
-    })
+  function zeroAxis(axis: string) {
+    if (axis === 'X' || axis === 'Z') sendRaw(`$DRO/Zero=${axis}=0`)
+    sendRaw(`G10 L20 P0 ${axis}0`)
   }
-  function zeroAxis(axis: string) { if (axis === "X" || axis === "Z") updateDroWco(axis, 0); sendRaw(`G92 ${axis}0`) }
-  function zeroAll() { updateDroWco("ALL", 0); sendRaw("G92 X0 Z0") }
+  function zeroAll() {
+    sendRaw('$DRO/Zero=ALL')
+    sendRaw('G10 L20 P0 X0 Z0')
+  }
   function goToZero(axis: string) {
     const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
     const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
@@ -1093,7 +1068,7 @@ export function DRO({
         </div>
       </div>
 
-      {/* Axis rows РІР‚вЂњ compact */}
+      {/* Axis rows Р Р†Р вЂљРІР‚Сљ compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
@@ -1119,7 +1094,7 @@ export function DRO({
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax === "X" && xDiameterMode ? "XР“В" : ax}</span>
+              {ax === "X" && xDiameterMode ? "XР вЂњР’В" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <span
@@ -1246,7 +1221,7 @@ export function DRO({
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "РІР‰в„ў Zero All")}
+            {__uiText("components.DRO.zero_all.1", "Р Р†Р вЂ°РІвЂћСћ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -1274,7 +1249,7 @@ export function DRO({
           <button
             className="btn min-w-0 flex-1 min-h-10 whitespace-normal py-1 text-2xl leading-tight font-bold flex items-center justify-center gap-1.5 bg-danger hover:bg-danger/85 text-white border-transparent"
             onClick={() => sendRealtime(0x18)}
-            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop РІР‚вЂќ soft reset the controller")}
+            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop Р Р†Р вЂљРІР‚Сњ soft reset the controller")}
           >
             <Power className='w-6 h-6 shrink-0' />
             {__uiText("components.DRO.e_stop.1", "E-Stop")}
@@ -1331,14 +1306,14 @@ export function DRO({
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Р В Р ВµР В¶Р С‘Р С Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚Р В° (X Р“вЂ” 2). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓ" : "Р В Р ВµР В¶Р С‘Р С РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓР В° (X Р“вЂ” 1). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚"}
+          title={xDiameterMode ? "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљР В Р’В° (X Р вЂњРІР‚вЂќ 2). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“" : "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“Р В Р’В° (X Р вЂњРІР‚вЂќ 1). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљ"}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"
               : "bg-elevated border-border text-text-muted hover:text-text-primary"
           }`}
         >
-          {xDiameterMode ? "X: Р“В" : "X: R"}
+          {xDiameterMode ? "X: Р вЂњР’В" : "X: R"}
         </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
@@ -1540,7 +1515,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         </div>
       </div>
 
-      {/* Axis rows РІР‚вЂњ compact */}
+      {/* Axis rows Р Р†Р вЂљРІР‚Сљ compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
@@ -1566,7 +1541,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax === "X" && xDiameterMode ? "XР“В" : ax}</span>
+              {ax === "X" && xDiameterMode ? "XР вЂњР’В" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <span
@@ -1693,7 +1668,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "РІР‰в„ў Zero All")}
+            {__uiText("components.DRO.zero_all.1", "Р Р†Р вЂ°РІвЂћСћ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -1721,7 +1696,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
           <button
             className="btn min-w-0 flex-1 min-h-10 whitespace-normal py-1 text-2xl leading-tight font-bold flex items-center justify-center gap-1.5 bg-danger hover:bg-danger/85 text-white border-transparent"
             onClick={() => sendRealtime(0x18)}
-            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop РІР‚вЂќ soft reset the controller")}
+            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop Р Р†Р вЂљРІР‚Сњ soft reset the controller")}
           >
             <Power className='w-6 h-6 shrink-0' />
             {__uiText("components.DRO.e_stop.1", "E-Stop")}
@@ -1778,14 +1753,14 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Р В Р ВµР В¶Р С‘Р С Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚Р В° (X Р“вЂ” 2). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓ" : "Р В Р ВµР В¶Р С‘Р С РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓР В° (X Р“вЂ” 1). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚"}
+          title={xDiameterMode ? "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљР В Р’В° (X Р вЂњРІР‚вЂќ 2). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“" : "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“Р В Р’В° (X Р вЂњРІР‚вЂќ 1). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљ"}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"
               : "bg-elevated border-border text-text-muted hover:text-text-primary"
           }`}
         >
-          {xDiameterMode ? "X: Р“В" : "X: R"}
+          {xDiameterMode ? "X: Р вЂњР’В" : "X: R"}
         </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
@@ -1987,7 +1962,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         </div>
       </div>
 
-      {/* Axis rows РІР‚вЂњ compact */}
+      {/* Axis rows Р Р†Р вЂљРІР‚Сљ compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
@@ -2013,7 +1988,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax === "X" && xDiameterMode ? "XР“В" : ax}</span>
+              {ax === "X" && xDiameterMode ? "XР вЂњР’В" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <span
@@ -2140,7 +2115,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "РІР‰в„ў Zero All")}
+            {__uiText("components.DRO.zero_all.1", "Р Р†Р вЂ°РІвЂћСћ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -2168,7 +2143,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
           <button
             className="btn min-w-0 flex-1 min-h-10 whitespace-normal py-1 text-2xl leading-tight font-bold flex items-center justify-center gap-1.5 bg-danger hover:bg-danger/85 text-white border-transparent"
             onClick={() => sendRealtime(0x18)}
-            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop РІР‚вЂќ soft reset the controller")}
+            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop Р Р†Р вЂљРІР‚Сњ soft reset the controller")}
           >
             <Power className='w-6 h-6 shrink-0' />
             {__uiText("components.DRO.e_stop.1", "E-Stop")}
@@ -2225,14 +2200,14 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Р В Р ВµР В¶Р С‘Р С Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚Р В° (X Р“вЂ” 2). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓ" : "Р В Р ВµР В¶Р С‘Р С РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓР В° (X Р“вЂ” 1). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚"}
+          title={xDiameterMode ? "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљР В Р’В° (X Р вЂњРІР‚вЂќ 2). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“" : "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“Р В Р’В° (X Р вЂњРІР‚вЂќ 1). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљ"}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"
               : "bg-elevated border-border text-text-muted hover:text-text-primary"
           }`}
         >
-          {xDiameterMode ? "X: Р“В" : "X: R"}
+          {xDiameterMode ? "X: Р вЂњР’В" : "X: R"}
         </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
@@ -2434,7 +2409,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         </div>
       </div>
 
-      {/* Axis rows РІР‚вЂњ compact */}
+      {/* Axis rows Р Р†Р вЂљРІР‚Сљ compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
@@ -2460,7 +2435,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
             >
-              {ax === "X" && xDiameterMode ? "XР“В" : ax}</span>
+              {ax === "X" && xDiameterMode ? "XР вЂњР’В" : ax}</span>
             {positionMode === 'Both' ? (
               <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <span
@@ -2587,7 +2562,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "РІР‰в„ў Zero All")}
+            {__uiText("components.DRO.zero_all.1", "Р Р†Р вЂ°РІвЂћСћ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -2615,7 +2590,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
           <button
             className="btn min-w-0 flex-1 min-h-10 whitespace-normal py-1 text-2xl leading-tight font-bold flex items-center justify-center gap-1.5 bg-danger hover:bg-danger/85 text-white border-transparent"
             onClick={() => sendRealtime(0x18)}
-            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop РІР‚вЂќ soft reset the controller")}
+            title={__uiText("components.DRO.e_stop_soft_reset_the_controller.1", "E-Stop Р Р†Р вЂљРІР‚Сњ soft reset the controller")}
           >
             <Power className='w-6 h-6 shrink-0' />
             {__uiText("components.DRO.e_stop.1", "E-Stop")}
@@ -2672,14 +2647,14 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Р В Р ВµР В¶Р С‘Р С Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚Р В° (X Р“вЂ” 2). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓ" : "Р В Р ВµР В¶Р С‘Р С РЎР‚Р В°Р Т‘Р С‘РЎС“РЎРѓР В° (X Р“вЂ” 1). Р СњР В°Р В¶Р СР С‘РЎвЂљР Вµ Р Т‘Р В»РЎРЏ Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘РЎРЏ Р Р…Р В° Р Т‘Р С‘Р В°Р СР ВµРЎвЂљРЎР‚"}
+          title={xDiameterMode ? "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљР В Р’В° (X Р вЂњРІР‚вЂќ 2). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“" : "Р В Р’В Р В Р’ВµР В Р’В¶Р В РЎвЂР В РЎВ Р РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂР РЋРЎвЂњР РЋР С“Р В Р’В° (X Р вЂњРІР‚вЂќ 1). Р В РЎСљР В Р’В°Р В Р’В¶Р В РЎВР В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р В РўвЂР В Р’В»Р РЋР РЏ Р В РЎвЂ”Р В Р’ВµР РЋР вЂљР В Р’ВµР В РЎвЂќР В Р’В»Р РЋР вЂ№Р РЋРІР‚РЋР В Р’ВµР В Р вЂ¦Р В РЎвЂР РЋР РЏ Р В Р вЂ¦Р В Р’В° Р В РўвЂР В РЎвЂР В Р’В°Р В РЎВР В Р’ВµР РЋРІР‚С™Р РЋР вЂљ"}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"
               : "bg-elevated border-border text-text-muted hover:text-text-primary"
           }`}
         >
-          {xDiameterMode ? "X: Р“В" : "X: R"}
+          {xDiameterMode ? "X: Р вЂњР’В" : "X: R"}
         </button>
         <div className="flex items-center gap-1.5">
           <span>S</span>
