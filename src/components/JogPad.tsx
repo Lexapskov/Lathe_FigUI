@@ -272,9 +272,9 @@ function useHoldJog(
       acc.dist = 0
       acc.timer = null
       if (Math.abs(total) > 0.0001) {
-        sendRaw(`G91 G21 G1 ${axis}${total} F${feed}\nG90`)
+        sendRaw(`G91 G21 G1 ${axis}${total} F${feed}`)
       }
-    }, 220)
+    }, 300)
   }, [axis, sign, feed, step, continuous])
 
   useEffect(() => {

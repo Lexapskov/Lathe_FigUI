@@ -53,7 +53,7 @@ type PendingAxisAction = {
 }
 
 const MOTION_STATES = new Set(['Jog', 'Hold', 'Home'])
-const E_STOP_HIDE_DELAY_MS = 700
+const E_STOP_HIDE_DELAY_MS = 50
 const HOME_ALL_ACTION_AXIS = 'all'
 const WORK_ORIGINS = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'] as const
 
