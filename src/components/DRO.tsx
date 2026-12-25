@@ -1,4 +1,4 @@
-﻿import { uiText as __uiText, formatUi } from '../lib/i18n'
+import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
 import { useMachineStore, activePosition } from '../store'
@@ -261,7 +261,7 @@ export function DRO({
     const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
     setPendingAxisAction({ kind: 'move', axis })
     setPendingAxisActionStarted(false)
-    sendRaw(`$J=G90 G21 F${feed} ${axis}0`)
+    sendRaw(`G90 G21 G1 ${axis}0 F${feed}`)
   }
   function homeAxis(axis: string) {
     setPendingAxisAction({ kind: 'home', axis })

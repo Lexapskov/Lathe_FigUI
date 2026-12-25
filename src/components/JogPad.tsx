@@ -63,10 +63,7 @@ function alwaysCapturePointer(e: React.PointerEvent) {
   e.currentTarget.setPointerCapture(e.pointerId)
 }
 
-function tabletJogPointerHandlers(start: () => void, stop: () => void, continuous: boolean) {
-  // A step jog fires on click. The browser drops the click when the touch
-  // turns into a scroll or only stops a fling, so scrolling never jogs.
-  if (!continuous) return { onClick: start }
+function tabletJogPointerHandlers(start: () => void, stop: () => void, _continuous: boolean) {
   return {
     onPointerDown: (e: React.PointerEvent) => {
       alwaysCapturePointer(e)
@@ -217,42 +214,68 @@ function SpindleRpmInput({ value, onChange, className }: SpindleRpmInputProps) {
 }
 
 
+const tapAccumState: Record<string, { dist: number; timer: number | null }> = {}
+
 function useHoldJog(
   axis: string, sign: 1 | -1, feed: number,
   step: number, continuous: boolean, disabled: boolean,
 ) {
-  // Set while a continuous jog started here is running. stop() cancels on
-  // this, not on the current mode, so a mode switch mid-hold still stops it.
   const stopSegmentsRef = useRef<(() => void) | null>(null)
-  const setActiveStepJog = useMachineStore(state => state.setActiveStepJog)
+  const holdTimerRef = useRef<number | null>(null)
+  const heldLongRef = useRef(false)
+  const pressingRef = useRef(false)
 
   const start = useCallback(() => {
     if (disabled) return
+    pressingRef.current = true
+    heldLongRef.current = false
     setLocalJogActive(true)
     if (continuous) {
       stopSegmentsRef.current?.()
       stopSegmentsRef.current = startContinuousJog([`${axis}${sign > 0 ? '+' : '-'}`], feed)
       return
     }
-
-    const isXDiameter = axis === "X" && localStorage.getItem("lathe.xDiameterMode") === "true"
-    const dist = sign * (isXDiameter ? step / 2 : step)
-    sendRaw(`$J=G91 G21 F${feed} ${axis}${dist}`)
-    setActiveStepJog({
-      active: true,
-      startTime: Date.now(),
-      expectedDistance: Math.abs(dist),
-      axis: axis
-    })
-  }, [axis, sign, feed, step, continuous, disabled, setActiveStepJog])
+    if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current)
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null
+      if (!pressingRef.current) return
+      heldLongRef.current = true
+      const acc = tapAccumState[axis]
+      if (acc?.timer) { window.clearTimeout(acc.timer); acc.timer = null; acc.dist = 0 }
+      stopSegmentsRef.current?.()
+      stopSegmentsRef.current = startContinuousJog([`${axis}${sign > 0 ? '+' : '-'}`], feed)
+    }, 1000)
+  }, [axis, sign, feed, continuous, disabled])
 
   const stop = useCallback(() => {
+    const wasPressing = pressingRef.current
+    pressingRef.current = false
+    if (holdTimerRef.current) { window.clearTimeout(holdTimerRef.current); holdTimerRef.current = null }
+
     const stopSegments = stopSegmentsRef.current
-    if (!stopSegments) return
-    stopSegmentsRef.current = null
-    stopSegments()
-    sendJogCancel()
-  }, [])
+    if (stopSegments) {
+      stopSegmentsRef.current = null
+      stopSegments()
+      sendJogCancel()
+      heldLongRef.current = false
+      return
+    }
+
+    if (!wasPressing || continuous || heldLongRef.current) return
+    const isXDiameter = axis === "X" && localStorage.getItem("lathe.xDiameterMode") === "true"
+    const delta = sign * (isXDiameter ? step / 2 : step)
+    const acc = (tapAccumState[axis] ??= { dist: 0, timer: null })
+    acc.dist += delta
+    if (acc.timer) window.clearTimeout(acc.timer)
+    acc.timer = window.setTimeout(() => {
+      const total = Number(acc.dist.toFixed(4))
+      acc.dist = 0
+      acc.timer = null
+      if (Math.abs(total) > 0.0001) {
+        sendRaw(`G91 G21 G1 ${axis}${total} F${feed}\nG90`)
+      }
+    }, 220)
+  }, [axis, sign, feed, step, continuous])
 
   useEffect(() => {
     if (disabled || !continuous) stop()
