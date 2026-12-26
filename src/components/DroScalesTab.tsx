@@ -205,7 +205,7 @@ try {
           <span className="text-sm text-text-primary">Разрешение (мм/имп)</span>
           <input value={cfg.z_resolution} onChange={(e) => setCfg({ ...cfg, z_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
-        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.z_approach_feed} onChange={(e) => setCfg({ ...cfg, x_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.z_approach_feed} onChange={(e) => setCfg({ ...cfg, z_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
           <span className="text-sm text-text-primary">Реверс направления Z</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
