@@ -342,7 +342,7 @@ export function DRO({
             disabled={areAxisButtonsDisabled}
           >
             <ArrowRightToLine size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
-            0 All
+            {__uiText("components.DRO.go_zero_all.1", "0 All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
