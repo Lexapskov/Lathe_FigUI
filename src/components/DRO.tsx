@@ -86,7 +86,6 @@ export function DRO({
   const statusReceived = useMachineStore(s => s.statusReceived)
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
   const controllerJobStarting = useControllerJobStarting()
-  const positionMode = useMachineStore(s => s.positionMode)
   const setPositionMode = useMachineStore(s => s.setPositionMode)
   const isLightTheme = useMachineStore(s => s.theme === 'light')
   const axes = useMachineStore(s => s.axes)
