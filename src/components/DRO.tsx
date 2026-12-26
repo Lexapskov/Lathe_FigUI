@@ -405,7 +405,7 @@ export function DRO({
               </svg>
             </button>
             {workOriginOpen && (
-              <div className="absolute right-0 top-full mt-1 min-w-[5.5rem] overflow-hidden rounded-sm border border-border bg-surface shadow-lg z-20 py-1">
+              <div className="absolute left-0 top-full mt-1 min-w-[5.5rem] overflow-hidden rounded-sm border border-border bg-surface shadow-lg z-20 py-1">
                 {WORK_ORIGINS.map(origin => {
                   const isActive = origin === activeWorkOrigin
                   return (
