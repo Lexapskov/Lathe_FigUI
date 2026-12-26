@@ -28,8 +28,6 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
   const clear = useTerminalStore(s => s.clear)
   const startupPending = useMachineStore(s => s.startupPending)
 
-  const [input, setInput] = useState('')
-  const [histIdx, setHistIdx] = useState(-1)
   const [copied, setCopied] = useState(false)
   const logRef = useRef<HTMLDivElement>(null)
 
@@ -152,6 +150,9 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
 }
 
 export function TerminalCommandInput() {
+  const history = useTerminalStore(s => s.history)
+  const pushHistory = useTerminalStore(s => s.pushHistory)
+  const appendLine = useTerminalStore(s => s.appendLine)
   const [input, setInput] = useState('')
   const [histIdx, setHistIdx] = useState(-1)
   function submit() {
