@@ -3152,7 +3152,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
 
       ctx.clearRect(0, 0, w, h)
 
-      drawGrid(ctx, w, h, t, units, useMachineStore.getState().xDiameterMode)
+      drawGrid(ctx, w, h, t, units, localStorage.getItem('lathe.xDiameterMode') === 'true')
 
       drawOrigin(ctx, t)
 
