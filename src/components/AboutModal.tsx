@@ -471,7 +471,7 @@ export function AboutModal({ onClose }: Props) {
           </div>
 
           {/* Project support */}
-          <div className="px-5 py-4 border-b border-border">
+          <div className="hidden px-5 py-4 border-b border-border">
             <a
               href="https://github.com/sponsors/figamore"
               target="_blank"
