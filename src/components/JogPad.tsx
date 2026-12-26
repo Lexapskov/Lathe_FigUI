@@ -1481,6 +1481,7 @@ export function TabletJogPad({
   const [continuous, setContinuous] = useState(false)
   const [motorsHold, setMotorsHold] = useState(true)
   const [stepIdx, setStepIdx] = useState(() => tabletStepIdx)
+  const [motorsHold, setMotorsHold] = useState(true)
   const fineJog = useMachineStore(s => s.fineJog)
   const setFineJog = useMachineStore(s => s.setFineJog)
   const [feedModal, setFeedModal] = useState<'xy' | 'z' | 'abc' | null>(null)
@@ -1540,6 +1541,8 @@ export function TabletJogPad({
     }
   }
 
+  useEffect(() => { if (status.state === 'Jog' || status.state === 'Run' || status.state === 'Home') setMotorsHold(true) }, [status.state])
+  function toggleMotorsHold() { if (motorsHold) { if (sendRaw('$MD')) setMotorsHold(false) } else { if (sendRaw('$ME')) setMotorsHold(true) } }
   const jogControlsRef = useRef<HTMLDivElement>(null)
   const { keyboardJog, setKeyboardJog } = useKeyboardJog(continuous, canJog, xyFeed, zFeed, jogControlsRef)
   // Fine only swaps the first step, so the remembered index still fits.
