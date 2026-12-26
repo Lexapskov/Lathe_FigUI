@@ -177,8 +177,8 @@ export function DRO({
   const isHomeAllPending = pendingAxisAction?.axis === HOME_ALL_ACTION_AXIS
   const shouldHideMotionControls = isJobActive && pendingAxisAction === null
   const areAxisButtonsDisabled = pendingAxisAction !== null
-  const axisEntryDisabled = !connected || !statusReceived || status.state !== 'Idle' || isJobActive
-    || controllerResetPending || !!status.sdFilename || areAxisButtonsDisabled || trackedJob || senderBusy || atcBusy
+  const isHoldPaused = status.state === 'Hold'
+  const axisEntryDisabled = !connected || !statusReceived || (!isHoldPaused && (status.state !== 'Idle' || isJobActive || !!status.sdFilename || trackedJob || senderBusy)) || controllerResetPending || areAxisButtonsDisabled || atcBusy
 
   // Auto-query alarm details when entering alarm state without a name
   useEffect(() => {
@@ -277,6 +277,7 @@ export function DRO({
         
       }
     }
+    if (action === 'set' && isHoldPaused && (axis === 'X' || axis === 'Z')) { const v = Number.parseFloat(effectiveInput); if (!Number.isFinite(v)) return false; const mm = entryUnits === 'in' ? v * 25.4 : v; return sendRaw('$DRO/Zero=' + axis + '=' + mm.toFixed(4)) }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
       setPendingAxisAction({ kind: 'move', axis })
