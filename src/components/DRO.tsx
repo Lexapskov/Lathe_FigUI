@@ -225,8 +225,8 @@ export function DRO({
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [workOriginOpen])
-  function zeroAxis(axis: string) { if (axis === 'X' || axis === 'Z') sendRaw('$DRO/Zero=' + axis + '=0'); sendRaw('G10 L20 P0 ' + axis + '0') }
-  function zeroAll() { sendRaw('$DRO/Zero=ALL'); sendRaw('G92.1'); sendRaw('G10 L20 P0 X0 Z0') }
+  function zeroAxis(axis: string) { sendRaw('G10 L20 P0 ' + axis + '0') }
+  function zeroAll() { sendRaw('G10 L20 P0 X0 Z0') }
   function goToZeroAll() {
     const [kx, dx] = jogFeedKeyForAxis('X'); const fx = loadPersistedJogFeed(kx, dx)
     const [kz, dz] = jogFeedKeyForAxis('Z'); const fz = loadPersistedJogFeed(kz, dz)
