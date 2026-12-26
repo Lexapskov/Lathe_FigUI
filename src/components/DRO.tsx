@@ -602,15 +602,15 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
 
   if (items.length === 0) return null
 
-  const textSize = isTablet ? 'text-xl' : 'text-base'
+  const textSize = isTablet ? 'text-sm' : 'text-xs'
 
   return (
-    <div className={`border-t border-border px-3 py-2 flex flex-wrap gap-1 font-mono select-none cursor-default ${textSize}`}>
+    <div className={`border-t border-border px-2.5 py-1 flex items-center justify-between gap-0.5 overflow-x-auto font-mono select-none cursor-default ${textSize}`}>
       {items.map(word => (
         <span
           key={word}
           title={MODE_TOOLTIPS[word] ?? word}
-          className="px-1.5 py-0.5 rounded-sm bg-elevated border border-border text-text-primary"
+          className="px-1 py-0 leading-tight rounded-sm bg-elevated border border-border text-text-primary whitespace-nowrap"
         >
           {word}
         </span>
@@ -618,7 +618,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
       {modes.tool != null && (
         <span
           title={__uiText("components.DRO.active_tool.1", "Active tool")}
-          className="px-1.5 py-0.5 rounded-sm bg-elevated border border-border text-text-muted"
+          className="px-1 py-0 leading-tight rounded-sm bg-elevated border border-border text-text-muted whitespace-nowrap"
         >
           T{modes.tool}
         </span>
