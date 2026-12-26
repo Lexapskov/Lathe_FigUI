@@ -187,7 +187,7 @@ export function DRO({
   const isJobActive = useMotionControlLock(
     ((status.state === 'Run' && (trackedJob || senderBusy || !!status.sdFilename)) || status.state === 'Hold' || controllerJobStarting || controllerResetPending),
   )
-  const isHomeAllPending = pendingAxisAction?.kind === 'home' && pendingAxisAction.axis === HOME_ALL_ACTION_AXIS
+  const isHomeAllPending = pendingAxisAction?.axis === HOME_ALL_ACTION_AXIS
   const shouldHideMotionControls = isJobActive && pendingAxisAction === null
   const areAxisButtonsDisabled = pendingAxisAction !== null
   const axisEntryDisabled = !connected || !statusReceived || status.state !== 'Idle' || isJobActive
@@ -240,6 +240,13 @@ export function DRO({
   }, [workOriginOpen])
   function zeroAxis(axis: string) { if (axis === 'X' || axis === 'Z') sendRaw('$DRO/Zero=' + axis + '=0'); sendRaw('G10 L20 P0 ' + axis + '0') }
   function zeroAll() { sendRaw('$DRO/Zero=ALL'); sendRaw('G92.1'); sendRaw('G10 L20 P0 X0 Z0') }
+  function goToZeroAll() {
+    const fx = loadPersistedJogFeed(...jogFeedKeyForAxis('X'))
+    const fz = loadPersistedJogFeed(...jogFeedKeyForAxis('Z'))
+    setPendingAxisAction({ kind: 'move', axis: HOME_ALL_ACTION_AXIS })
+    setPendingAxisActionStarted(false)
+    sendRaw(`G90 G21 G1 X0 Z0 F${Math.min(fx, fz)}`)
+  }
   function goToZero(axis: string) {
     const [feedKey, fallbackFeed] = jogFeedKeyForAxis(axis)
     const feed = loadPersistedJogFeed(feedKey, fallbackFeed)
@@ -456,6 +463,17 @@ export function DRO({
           >
             <Home size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} />
             {__uiText("components.DRO.home_all.1", "Home All")}
+          </button>
+        )}
+        {!shouldHideMotionControls && !isHomeAllPending && (
+          <button
+            className={`btn btn-ghost min-w-0 flex-1 whitespace-normal py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
+            onClick={goToZeroAll}
+            title="Return all axes to work zero (X0 Z0)"
+            disabled={areAxisButtonsDisabled}
+          >
+            <ArrowRightToLine size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} />
+            0 All
           </button>
         )}
         {!shouldHideMotionControls && isHomeAllPending && (
