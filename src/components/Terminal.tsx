@@ -21,13 +21,10 @@ interface TerminalProps {
 
 export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {}) {
   const lines = useTerminalStore(s => s.lines)
-  const history = useTerminalStore(s => s.history)
   const verbose = useTerminalStore(s => s.verbose)
   const autoScroll = useTerminalStore(s => s.autoScroll)
   const setVerbose = useTerminalStore(s => s.setVerbose)
   const setAutoScroll = useTerminalStore(s => s.setAutoScroll)
-  const pushHistory = useTerminalStore(s => s.pushHistory)
-  const appendLine = useTerminalStore(s => s.appendLine)
   const clear = useTerminalStore(s => s.clear)
   const startupPending = useMachineStore(s => s.startupPending)
 
@@ -75,38 +72,6 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
   function scrollToBottom() {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
     setAutoScroll(true)
-  }
-
-  function submit() {
-    const cmd = input.trim()
-    if (!cmd) return
-    appendLine(`> ${cmd}`)
-    // Status, hold and resume are realtime bytes: they act at once, also
-    // while an SD job holds the controller's line input.
-    const realtime = cmd === '?' || cmd === '!' || cmd === '~'
-    if (!(realtime ? sendRealtime(cmd.charCodeAt(0)) : sendRaw(cmd))) {
-      // A refused command is dropped, not queued, so it stays in the input.
-      appendLine(`[MSG:WARN: Not sent: ${lineRefusalReason()}]`)
-      return
-    }
-    pushHistory(cmd)
-    setInput('')
-    setHistIdx(-1)
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') { submit(); return }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      const next = Math.min(histIdx + 1, history.length - 1)
-      setHistIdx(next)
-      if (history[next] !== undefined) setInput(history[next])
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      const next = Math.max(histIdx - 1, -1)
-      setHistIdx(next)
-      setInput(next < 0 ? '' : history[next] ?? '')
-    }
   }
 
   return (
@@ -187,9 +152,6 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
 }
 
 export function TerminalCommandInput() {
-  const history = useTerminalStore(s => s.history)
-  const pushHistory = useTerminalStore(s => s.pushHistory)
-  const appendLine = useTerminalStore(s => s.appendLine)
   const [input, setInput] = useState('')
   const [histIdx, setHistIdx] = useState(-1)
   function submit() {
