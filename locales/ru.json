@@ -846,7 +846,6 @@
     "components.GCodeViewer.coverage.1":  "Перезапустить L",
     "components.GCodeViewer.coverage.2":  "Перезапустить L",
     "components.JogPad.coverage.1":  "ДЖОГ",
-    "components.JogPad.coverage.2":  "Непрерывно",
     "components.ProbePanel.coverage.1":  "СТАРТ",
     "components.SettingsPanel.coverage.1":  "У вас последняя версия (",
     "components.SettingsPanel.coverage.2":  "Скачать и прошить",
@@ -1552,5 +1551,6 @@
     "components.Macros.internal.2":  "Внутренняя",
     "components.Macros.sd_card.2":  "SD-карта",
     "components.JogPad.step.2":  "Шаг",
-    "components.JogPad.continuous.1":  "Плавно"
+    "components.JogPad.coverage.2":  "Плавно",
+    "components.JogPad.continuous.1":  "Непрерывно"
 }
