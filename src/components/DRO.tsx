@@ -605,7 +605,7 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
   const textSize = isTablet ? 'text-sm' : 'text-xs'
 
   return (
-    <div className={`border-t border-border px-2.5 py-1 flex items-center gap-1 overflow-x-auto font-mono select-none cursor-default ${textSize}`}>
+    <div className={`border-b border-border px-2.5 py-1 flex items-center gap-1 overflow-x-auto font-mono select-none cursor-default ${textSize}`}>
       {items.map(word => (
         <span
           key={word}
