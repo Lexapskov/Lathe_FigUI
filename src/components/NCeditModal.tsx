@@ -284,36 +284,52 @@ export function NCeditModal({
     setLnInfo(`${i.code}${pre}${c} `, cmt);
   };
 
-  const insAx = (a: string) => {
-    const i = getLnInfo();
-    const pre = i.code.length > 0 && !i.code.endsWith(" ") ? " " : "";
-    setLnInfo(`${i.code}${pre}${a}`, i.cmt);
+  const insAtCursor = (str: string, padSpace = false) => {
+    const ed = edRef.current;
+    const t = ed ? ed.value : code;
+    const start = ed ? ed.selectionStart : t.length;
+    const end = ed ? ed.selectionEnd : t.length;
+    const before = t.substring(0, start);
+    const needSpace = padSpace && before.length > 0 && !before.endsWith(" ") && !before.endsWith("\n");
+    const ins = (needSpace ? " " : "") + str;
+    const nextText = before + ins + t.substring(end);
+    const nextPos = start + ins.length;
+    setCode(nextText);
+    setDirty(true);
+    requestAnimationFrame(() => {
+      const el = edRef.current;
+      if (el) {
+        el.setSelectionRange(nextPos, nextPos);
+        el.focus();
+      }
+      syncFromText(nextText);
+      draw();
+    });
   };
 
-  const insRaw = (ch: string) => {
-    const i = getLnInfo();
-    setLnInfo(i.code + ch, i.cmt);
-  };
+  const insAx = (a: string) => insAtCursor(a, true);
+
+  const insRaw = (ch: string) => insAtCursor(ch, false);
 
   const bsCode = () => {
-    const i = getLnInfo();
-    if (i.code.length > 0) {
-      setLnInfo(i.code.slice(0, -1), i.cmt);
-    } else if (i.cmt.trim().length > 0) {
-      setLnInfo("", "");
-    } else if (i.s > 0) {
-      const nextText = i.t.substring(0, i.s - 1) + i.t.substring(i.e);
-      setCode(nextText);
-      setDirty(true);
-      requestAnimationFrame(() => {
-        const ed = edRef.current;
-        if (ed) {
-          ed.setSelectionRange(i.s - 1, i.s - 1);
-          ed.focus();
-        }
-        draw();
-      });
-    }
+    const ed = edRef.current;
+    const t = ed ? ed.value : code;
+    const start = ed ? ed.selectionStart : t.length;
+    const end = ed ? ed.selectionEnd : t.length;
+    if (start === 0 && end === 0) return;
+    const delStart = start !== end ? start : start - 1;
+    const nextText = t.substring(0, delStart) + t.substring(end);
+    setCode(nextText);
+    setDirty(true);
+    requestAnimationFrame(() => {
+      const el = edRef.current;
+      if (el) {
+        el.setSelectionRange(delStart, delStart);
+        el.focus();
+      }
+      syncFromText(nextText);
+      draw();
+    });
   };
 
   const newLn = () => {
