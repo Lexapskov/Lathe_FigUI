@@ -370,12 +370,13 @@ export function DRO({
       <div dir="ltr" className={`px-3 flex gap-2 shrink-0 ${topBandLayout ? 'py-1' : 'py-2'}`}>
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
-            className={`btn ${isLightTheme ? 'btn-accent-soft' : 'btn-warn'} min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold ${tabletActionBtnClass}`}
-            onClick={zeroAll}
-            title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
+            className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
+            onClick={goToZeroAll}
+            title="Return all axes to work zero (X0 Z0)"
             disabled={areAxisButtonsDisabled}
           >
-            {__uiText("components.DRO.zero_all.1", "⊙ Zero All")}
+            <ArrowRightToLine size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
+            0 All
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -391,13 +392,12 @@ export function DRO({
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
-            className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
-            onClick={goToZeroAll}
-            title="Return all axes to work zero (X0 Z0)"
+            className={`btn ${isLightTheme ? 'btn-accent-soft' : 'btn-warn'} min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold ${tabletActionBtnClass}`}
+            onClick={zeroAll}
+            title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            <ArrowRightToLine size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
-            0 All
+            {__uiText("components.DRO.zero_all.1", "⊙ Zero All")}
           </button>
         )}
         {!shouldHideMotionControls && isHomeAllPending && (
@@ -443,20 +443,33 @@ export function DRO({
               {visibleCols.includes('MPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'MPos', mCoords[ax])} aria-label={formatUi(__uiText("components.DRO.dynamic.3", "Edit {v0} machine position"), { v0: ax })} title={formatUi(__uiText("components.DRO.dynamic.10", "Go to {v0} machine position"), { v0: ax })} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: singleCol ? 'var(--text-primary)' : 'var(--text-muted)' }}>{formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}</button>}
             </div>
             {!shouldHideMotionControls && (
-              <button
-                className={`shrink-0 flex items-center justify-center rounded-sm
-                           border border-border text-text-muted font-bold
-                           hover:text-accent hover:border-accent/50 hover:bg-accent/5
-                           disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border disabled:hover:bg-transparent
-                           transition-all duration-100 ${tabletBtnSize} ${isTablet ? 'text-xl' : 'text-base'}`}
-                onClick={() => zeroAxis(ax)}
-                title={formatUi(__uiText("components.DRO.dynamic.6", "Zero {v0}"), { v0: ax })}
-                disabled={areAxisButtonsDisabled}
-              >
-                Z
-              </button>
+              pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'move' ? (
+                <button
+                  className={`shrink-0 flex items-center justify-center rounded-sm
+                             border border-danger/50 text-danger bg-danger/10
+                             hover:bg-danger/15 transition-all duration-100 ${tabletBtnSize}`}
+                  onClick={cancelPendingAxisAction}
+                  title={formatUi(__uiText("components.DRO.dynamic.7", "Cancel {v0} move"), { v0: ax })}
+                >
+                  <Square size={tabletIconSize} className="fill-current" />
+                </button>
+              ) : (
+                <button
+                  className={`shrink-0 flex items-center justify-center gap-0.5 rounded-sm
+                             border border-border text-text-muted
+                             hover:text-accent hover:border-accent/50 hover:bg-accent/5
+                             disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border disabled:hover:bg-transparent
+                             transition-all duration-100 ${tabletBtnSize}`}
+                  onClick={() => goToZero(ax)}
+                  title={formatUi(__uiText("components.DRO.dynamic.12", "Go to {v0} zero"), { v0: ax })}
+                  disabled={areAxisButtonsDisabled}
+                >
+                  <ArrowRightToLine size={tabletIconSize} />
+                  <span className={`font-mono ${isTablet ? 'text-lg' : 'text-[11px]'}`}>0</span>
+                </button>
+              )
             )}
-            {!shouldHideMotionControls && (
+{!shouldHideMotionControls && (
               pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'home' ? (
                 <button
                   className={`shrink-0 flex items-center justify-center rounded-sm
@@ -484,33 +497,20 @@ export function DRO({
               )
             )}
 {!shouldHideMotionControls && (
-              pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'move' ? (
-                <button
-                  className={`shrink-0 flex items-center justify-center rounded-sm
-                             border border-danger/50 text-danger bg-danger/10
-                             hover:bg-danger/15 transition-all duration-100 ${tabletBtnSize}`}
-                  onClick={cancelPendingAxisAction}
-                  title={formatUi(__uiText("components.DRO.dynamic.7", "Cancel {v0} move"), { v0: ax })}
-                >
-                  <Square size={tabletIconSize} className="fill-current" />
-                </button>
-              ) : (
-                <button
-                  className={`shrink-0 flex items-center justify-center gap-0.5 rounded-sm
-                             border border-border text-text-muted
-                             hover:text-accent hover:border-accent/50 hover:bg-accent/5
-                             disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border disabled:hover:bg-transparent
-                             transition-all duration-100 ${tabletBtnSize}`}
-                  onClick={() => goToZero(ax)}
-                  title={formatUi(__uiText("components.DRO.dynamic.12", "Go to {v0} zero"), { v0: ax })}
-                  disabled={areAxisButtonsDisabled}
-                >
-                  <ArrowRightToLine size={tabletIconSize} />
-                  <span className={`font-mono ${isTablet ? 'text-lg' : 'text-[11px]'}`}>0</span>
-                </button>
-              )
+              <button
+                className={`shrink-0 flex items-center justify-center rounded-sm
+                           border border-border text-text-muted font-bold
+                           hover:text-accent hover:border-accent/50 hover:bg-accent/5
+                           disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border disabled:hover:bg-transparent
+                           transition-all duration-100 ${tabletBtnSize} ${isTablet ? 'text-xl' : 'text-base'}`}
+                onClick={() => zeroAxis(ax)}
+                title={formatUi(__uiText("components.DRO.dynamic.6", "Zero {v0}"), { v0: ax })}
+                disabled={areAxisButtonsDisabled}
+              >
+                Z
+              </button>
             )}
-                      </div>
+                                  </div>
           )
         })}
       </div>
