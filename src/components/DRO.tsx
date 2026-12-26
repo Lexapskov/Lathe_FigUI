@@ -424,14 +424,17 @@ export function DRO({
 
       {/* Axis rows – compact */}
       <div dir="ltr" className={`border-t border-border px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
-        {visibleCols.length > 1 && (
-          <div className="flex items-center gap-2 pb-0.5"><span className="w-4 shrink-0" />
-            <div className={`flex-1 grid ${visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest`}>
-              {visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}{visibleCols.includes('WPos') && <span className="text-right">W</span>}{visibleCols.includes('MPos') && <span className="text-right">M</span>}
+        <div className="flex items-center justify-between gap-2 pb-1">
+          <div className="segmented-control min-w-0 normal-case tracking-normal shrink-0">{(['DPos', 'WPos', 'MPos'] as const).map(m => (<button key={m} type="button" aria-pressed={visibleCols.includes(m)} onClick={() => toggleCol(m)} className={`min-w-0 px-2 whitespace-nowrap ${isTablet && !tightLayout ? 'min-h-8' : ''}`}>{m}</button>))}</div>
+          {visibleCols.length > 1 && (
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div className={`flex-1 grid ${visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest`}>
+                {visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}{visibleCols.includes('WPos') && <span className="text-right">W</span>}{visibleCols.includes('MPos') && <span className="text-right">M</span>}
+              </div>
+              {!shouldHideMotionControls && <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}><ArrowRightToLine size={tabletIconSize} /><span className="font-mono text-[11px]">0</span></div>}{!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}{!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
             </div>
-            {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}{!shouldHideMotionControls && <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}><ArrowRightToLine size={tabletIconSize} /><span className="font-mono text-[11px]">0</span></div>}{!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
-          </div>
-        )}
+          )}
+        </div>
         {visibleAxes.map(ax => {
           const singleCol = visibleCols.length === 1 ? visibleCols[0] : null
           const colSize = singleCol ? tabletCoordSingleSize : tabletCoordBothSize
