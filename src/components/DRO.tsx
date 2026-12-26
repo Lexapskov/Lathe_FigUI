@@ -291,7 +291,7 @@ export function DRO({
       <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
         <div className={`flex items-center ${tightLayout ? 'flex-wrap justify-end' : ''}`}>
-          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}><div className="segmented-control min-w-0 normal-case tracking-normal">{(['DPos', 'WPos', 'MPos'] as const).map(m => (<button key={m} type="button" aria-pressed={visibleCols.includes(m)} onClick={() => toggleCol(m)} className={`min-w-0 px-2 whitespace-nowrap ${isTablet && !tightLayout ? 'min-h-9' : ''}`}>{m}</button>))}</div><div ref={workOriginRef} className="relative">
+          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}><div ref={workOriginRef} className="relative">
             <button
               onClick={() => setWorkOriginOpen(open => !open)}
               className={`flex h-full w-full items-center justify-center gap-1 whitespace-nowrap ${tightLayout ? 'px-1.5 py-0.5 text-sm' : 'px-2.5 py-0.5 text-base'} rounded-sm border transition-colors ${
