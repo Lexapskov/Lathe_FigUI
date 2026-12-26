@@ -177,7 +177,7 @@ export function DRO({
   const isHomeAllPending = pendingAxisAction?.axis === HOME_ALL_ACTION_AXIS
   const shouldHideMotionControls = isJobActive && pendingAxisAction === null
   const areAxisButtonsDisabled = pendingAxisAction !== null
-  const isHoldPaused = status.state === 'Hold'
+  const isHoldPaused = status.state === 'Hold' || status.gcodeModes?.programState === 'M0' || status.gcodeModes?.programState === 'M1'
   const axisEntryDisabled = !connected || !statusReceived || (!isHoldPaused && (status.state !== 'Idle' || isJobActive || !!status.sdFilename || trackedJob || senderBusy)) || controllerResetPending || areAxisButtonsDisabled || atcBusy
 
   // Auto-query alarm details when entering alarm state without a name
