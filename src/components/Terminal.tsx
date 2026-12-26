@@ -183,7 +183,6 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
 
       <TerminalCommandInput />
     </div>
-    </div>
   )
 }
 
@@ -231,5 +230,6 @@ export function TerminalCommandInput() {
         >
           {__uiText("components.Terminal.send.1", "Send")}
         </button>
-    )
+      </div>
+  )
 }
