@@ -316,7 +316,7 @@ function AppContent() {
   }, [])
   const [aboutOpen, setAboutOpen] = useState(false)
   const [mobilePanel, setMobilePanel]     = useState<MobilePanel>('control')
-  const [tabletTab,   setTabletTab]       = useState<TabletTabId>('viewer')
+  const [tabletTab,   setTabletTab]       = useState<TabletTabId>('files')
   const [workspacePlugin, setWorkspacePlugin] = useState<Plugin | null>(null)
   const [controlsPlugin,  setControlsPlugin]  = useState<Plugin | null>(null)
   const [fullPlugin,      setFullPlugin]      = useState<Plugin | null>(null)
