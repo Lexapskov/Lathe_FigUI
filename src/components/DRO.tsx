@@ -98,6 +98,23 @@ export function DRO({
   const [pendingAxisAction, setPendingAxisAction] = useState<PendingAxisAction | null>(null)
   const [pendingAxisActionStarted, setPendingAxisActionStarted] = useState(false)
   const [workOriginOpen, setWorkOriginOpen] = useState(false)
+  const [visibleCols, setVisibleCols] = useState<Array<'DPos' | 'WPos' | 'MPos'>>(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('lathe.visibleCols') || 'null')
+      if (Array.isArray(s) && s.length > 0) return s.filter((c): c is 'DPos' | 'WPos' | 'MPos' => c === 'DPos' || c === 'WPos' || c === 'MPos')
+    } catch {}
+    return ['DPos', 'WPos', 'MPos']
+  })
+  function toggleCol(col: 'DPos' | 'WPos' | 'MPos') {
+    setVisibleCols(prev => {
+      if (prev.includes(col) && prev.length === 1) return prev
+      const order: Array<'DPos' | 'WPos' | 'MPos'> = ['DPos', 'WPos', 'MPos']
+      const next = prev.includes(col) ? prev.filter(c => c !== col) : order.filter(c => prev.includes(c) || c === col)
+      localStorage.setItem('lathe.visibleCols', JSON.stringify(next))
+      setPositionMode(next.length === 1 && (next[0] === 'WPos' || next[0] === 'MPos') ? next[0] : 'Both')
+      return next
+    })
+  }
   const [xDiameterMode, setXDiameterMode] = useState(() => localStorage.getItem("lathe.xDiameterMode") === "true")
   function toggleXDiameterMode() {
     setXDiameterMode(prev => {
@@ -286,30 +303,12 @@ export function DRO({
       <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
         <div className={`flex items-center ${tightLayout ? 'flex-wrap justify-end' : ''}`}>
-          <div className={`grid grid-cols-2 items-stretch shrink-0 ${tightLayout ? 'gap-1 w-[13.5rem]' : 'gap-1.5 w-[14.5rem]'}`}>
+          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}>
           <div className="segmented-control min-w-0 normal-case tracking-normal">
-            {(['WPos', 'MPos'] as const).map(m => {
-              const active = positionMode === m || positionMode === 'Both'
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    if (m === 'WPos') {
-                      if (positionMode === 'WPos') return
-                      setPositionMode(positionMode === 'Both' ? 'MPos' : 'Both')
-                    } else {
-                      if (positionMode === 'MPos') return
-                      setPositionMode(positionMode === 'Both' ? 'WPos' : 'Both')
-                    }
-                  }}
-                  className={`min-w-0 flex-1 whitespace-nowrap ${isTablet && !tightLayout ? 'min-h-9' : ''}`}
-                >
-                  {m}
-                </button>
-              )
-            })}
+            {(['DPos', 'WPos', 'MPos'] as const).map(m => (
+              <button key={m} type="button" aria-pressed={visibleCols.includes(m)} onClick={() => toggleCol(m)}
+                className={`min-w-0 px-2 whitespace-nowrap ${isTablet && !tightLayout ? 'min-h-9' : ''}`}>{m}</button>
+            ))}
           </div>
           <div ref={workOriginRef} className="relative">
             <button
@@ -359,15 +358,30 @@ export function DRO({
 
       {/* Axis rows – compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
-        {positionMode === 'Both' && (
+        {visibleCols.length > 1 && (
           <div className="flex items-center gap-2 pb-0.5">
             <span className="w-4 shrink-0" />
-            <div className="flex-1 grid grid-cols-3 gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest">
-              <span className="text-right text-accent">D</span>
-              <span className="text-right">W</span>
-              <span className="text-right">M</span>
+            <div className={`flex-1 grid ${visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest`}>
+              {visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}
+              {visibleCols.includes('WPos') && <span className="text-right">W</span>}
+              {visibleCols.includes('MPos') && <span className="text-right">M</span>}
             </div>
             {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
+            {!shouldHideMotionControls && <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}><ArrowRightToLine size={tabletIconSize} /><span className="font-mono text-[11px]">0</span></div>}
+            {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
+          </div>
+        )}
+        {visibleAxes.map(ax => {
+          const singleCol = visibleCols.length === 1 ? visibleCols[0] : null
+          const colSize = singleCol ? tabletCoordSingleSize : tabletCoordBothSize
+          return (
+          <div key={ax} className={`flex items-center ${topBandLayout ? 'gap-1' : 'gap-2'}`}>
+            <span className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`} style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}>{ax === "X" && xDiameterMode ? "XØ" : ax}</span>
+            <div className={`flex-1 grid ${visibleCols.length === 1 ? 'grid-cols-1' : visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 min-w-0`}>
+              {visibleCols.includes('DPos') && <span title="DRO Scale position (DPos)" className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden select-none ${colSize}`} style={{ fontWeight: singleCol ? 300 : 400, lineHeight: 1.2, color: 'var(--accent)' }}>{formatAxisCoord(displayCoord(ax, dCoords[ax]), ax, units)}</span>}
+              {visibleCols.includes('WPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}>{formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}</button>}
+              {visibleCols.includes('MPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'MPos', mCoords[ax])} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: singleCol ? 'var(--text-primary)' : 'var(--text-muted)' }}>{formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}</button>}
+            </div>
             {!shouldHideMotionControls && (
               <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}>
                 <ArrowRightToLine size={tabletIconSize} />
@@ -498,7 +512,8 @@ export function DRO({
               )
             )}
           </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Action buttons */}
