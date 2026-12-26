@@ -87,7 +87,6 @@ export function DRO({
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
   const controllerJobStarting = useControllerJobStarting()
   const setPositionMode = useMachineStore(s => s.setPositionMode)
-  const isLightTheme = useMachineStore(s => s.theme === 'light')
   const axes = useMachineStore(s => s.axes)
   const units = useMachineStore(s => s.units)
   const atcBusy = useManualAtcStore(s => s.phase !== 'idle')
