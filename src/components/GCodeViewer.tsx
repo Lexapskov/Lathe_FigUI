@@ -260,8 +260,8 @@ function getBedEnvelope(settings: ControllerSettings, status: MachineStatus): Be
   if (maxTravelX == null || maxTravelZ == null) return null
 
   return {
-    originX: -maxTravelZ - status.wco.z,
-    originY: -maxTravelX + status.wco.x,
+    originX: -maxTravelZ,
+    originY: -maxTravelX,
     width: maxTravelZ + 35,
     height: maxTravelX,
   }
