@@ -347,7 +347,7 @@ export function DRO({
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
-            className={`btn ${isLightTheme ? 'btn-accent-soft' : 'btn-warn'} min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold ${tabletActionBtnClass}`}
+            className={`btn btn-accent-soft min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold ${tabletActionBtnClass}`}
             onClick={zeroAll}
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
