@@ -268,18 +268,20 @@ function getAxisEnvelopeFromMachineRange(machineMin: number | undefined, machine
 }
 
 function getBedEnvelope(settings: ControllerSettings, status: MachineStatus): BedEnvelope | null {
-  const { maxTravelX, maxTravelZ, homingDirInvert = 0 } = settings
+  const { maxTravelX, maxTravelZ } = settings
   if (maxTravelX == null || maxTravelZ == null) return null
 
   const zEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinZ, settings.machineMaxZ, status.wco.z)
   const xEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinX, settings.machineMaxX, status.wco.x)
-  const xOrigin = xEnvelope?.origin ?? getAxisEnvelopeOrigin(status.wco.x, maxTravelX, homingDirInvert, 1)
-  const xSize = xEnvelope?.size ?? maxTravelX
+  const zMin = zEnvelope ? zEnvelope.origin : -maxTravelZ - status.wco.z
+  const zWidth = zEnvelope ? zEnvelope.size : maxTravelZ + 35
+  const xMin = xEnvelope ? xEnvelope.origin : -status.wco.x
+  const xSize = xEnvelope ? xEnvelope.size : maxTravelX
 
   return {
-    originX: zEnvelope?.origin ?? getAxisEnvelopeOrigin(status.wco.z, maxTravelZ, homingDirInvert, 4),
-    originY: -(xOrigin + xSize),
-    width: zEnvelope?.size ?? maxTravelZ,
+    originX: zMin,
+    originY: -(xMin + xSize),
+    width: zWidth,
     height: xSize,
   }
 }
