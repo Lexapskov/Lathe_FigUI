@@ -382,7 +382,7 @@ export function DRO({
               {visibleCols.includes('WPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}>{formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}</button>}
               {visibleCols.includes('MPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'MPos', mCoords[ax])} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: singleCol ? 'var(--text-primary)' : 'var(--text-muted)' }}>{formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}</button>}
             </div>
-            {!shouldHideMotionControls && (
+                        {!shouldHideMotionControls && (
               <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}>
                 <ArrowRightToLine size={tabletIconSize} />
                 <span className={`font-mono ${isTablet ? 'text-lg' : 'text-[11px]'}`}>0</span>
