@@ -2512,7 +2512,6 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
   const controllerSettings = useMachineStore(s => s.controllerSettings)
   const units = useMachineStore(s => s.units)
-  const xDiameterMode = useMachineStore(s => s.xDiameterMode)
   const senderPhase = useGCodeSenderStore(s => s.phase)
   const senderJobId = useGCodeSenderStore(s => s.jobId)
   const senderShowRuntimeEstimate = useGCodeSenderStore(s => s.showRuntimeEstimate)
