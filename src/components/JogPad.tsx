@@ -114,11 +114,11 @@ function withFineStep(steps: readonly number[], units: Units, fine: boolean): re
   return steps.map(step => step === 0.1 ? 0.01 : step)
 }
 
-function FineJogButton({ fine, onToggle, className }: { fine: boolean; onToggle: () => void; className: string }) {
+function FineJogButton({ fine, onToggle, className, label, active }: { fine: boolean; onToggle: () => void; className: string; label?: string; active?: boolean }) {
   return (
     <button
       type="button"
-      aria-pressed={fine}
+      aria-pressed={active ?? fine}
       title={fine ? __uiText("components.JogPad.fine_jog_on_the_0_1_mm_step_moves_0.1", "Fine jog ON: the 0.1 mm step moves 0.01 mm") : __uiText("components.JogPad.fine_jog_make_the_0_1_mm_step_0_01_.1", "Fine jog: make the 0.1 mm step 0.01 mm")}
       onClick={onToggle}
       className={`${className} font-bold transition-all ${
@@ -127,7 +127,7 @@ function FineJogButton({ fine, onToggle, className }: { fine: boolean; onToggle:
           : 'text-text-muted hover:text-text-primary'
       }`}
     >
-      {__uiText("components.JogPad.fine.1", "Fine")}
+      {label ?? __uiText("components.JogPad.fine.1", "Fine")}
     </button>
   )
 }
@@ -1590,7 +1590,7 @@ export function TabletJogPad({
           )}
         </div>
         <div className="flex min-w-0 items-stretch divide-x divide-border bg-surface">
-          {steps.map((s, i) => (
+          {steps.slice(1).map((s, idx) => { const i = idx + 1; return (
             <button
               key={s}
               className={`${stepBtnClass} ${!continuous && stepSize === s ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
@@ -1644,7 +1644,7 @@ export function TabletJogPad({
           )}
           <div className={jogClusterClass} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
             {!continuous && units === "mm"
-              ? <FineJogButton fine={fineJog} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine" />
+              ? <FineJogButton fine={fineJog} active={!continuous && stepIdx === 0} label={String(steps[0])} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine font-mono" />
               : <div aria-hidden="true" />}
             <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
             <div aria-hidden="true" />
