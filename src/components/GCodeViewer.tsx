@@ -255,14 +255,6 @@ function useShallow<S, T extends object>(selector: (state: S) => T) {
   }
 }
 
-function getAxisEnvelopeFromMachineRange(machineMin: number | undefined, machineMax: number | undefined, wco: number) {
-  if (machineMin == null || machineMax == null) return null
-  return {
-    origin: machineMin - wco,
-    size: machineMax - machineMin,
-  }
-}
-
 function getBedEnvelope(settings: ControllerSettings, status: MachineStatus): BedEnvelope | null {
   const { maxTravelX, maxTravelZ } = settings
   if (maxTravelX == null || maxTravelZ == null) return null
