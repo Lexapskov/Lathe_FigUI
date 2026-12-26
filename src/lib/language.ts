@@ -14,7 +14,7 @@ export const LANGUAGE_NAMES: Record<string, string> = Object.fromEntries(SUPPORT
 
 /** Only allow known languages and numeric release versions in download paths. */
 export function firmwareUrl(version: string, language: UiLanguage): string {
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(__uiText("lib.language.coverage.1", "Invalid release version"))
+  if (!/^\d+\.\d+\.\d+[a-z0-9_-]*$/i.test(version)) throw new Error(__uiText("lib.language.coverage.1", "Invalid release version"))
   if (!SUPPORTED_LANGUAGES.some(item => item.code === language)) throw new Error(__uiText("lib.language.unsupported.1", "Unsupported language"))
   const name = language === 'en' ? 'index.html.gz' : `index.${language}.html.gz`
   return `https://figamore.github.io/FigUI/firmware/v${version}/${name}`

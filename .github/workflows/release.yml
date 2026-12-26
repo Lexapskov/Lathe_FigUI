@@ -17,9 +17,12 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - run: npm run build:esp32
+      - name: Build English UI
+        run: VITE_FIGUI_LOCALE=en npm run build:esp32 && mkdir -p release_assets && cp dist/index.html.gz release_assets/index.html.gz
+      - name: Build Russian UI
+        run: VITE_FIGUI_LOCALE=ru npm run build:esp32 && cp dist/index.html.gz release_assets/index.ru.html.gz
       - uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE_NOTES.md
           draft: false
-          files: dist/index.html.gz
+          files: release_assets/*
