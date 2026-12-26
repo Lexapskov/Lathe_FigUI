@@ -577,7 +577,7 @@ export function NCeditModal({
             <span className={lineLen > 70 ? "text-danger font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
           </div>
 
-          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_30%] min-h-[75px] bg-input text-text-primary border border-border rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_32%] md:flex-[0_0_50%] min-h-[75px] bg-input text-text-primary border border-border rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
 
           <div className="grid grid-cols-[1.45fr_1fr] gap-1.5 flex-1 min-h-0">
             <div className="grid grid-cols-4 grid-rows-4 gap-1 h-full">
