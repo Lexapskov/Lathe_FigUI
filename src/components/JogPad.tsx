@@ -122,7 +122,7 @@ function FineJogButton({ fine, onToggle, className, label, active }: { fine: boo
       title={fine ? __uiText("components.JogPad.fine_jog_on_the_0_1_mm_step_moves_0.1", "Fine jog ON: the 0.1 mm step moves 0.01 mm") : __uiText("components.JogPad.fine_jog_make_the_0_1_mm_step_0_01_.1", "Fine jog: make the 0.1 mm step 0.01 mm")}
       onClick={onToggle}
       className={`${className} font-bold transition-all ${
-        fine
+        (active ?? fine)
           ? '!bg-accent/15 !border-accent/50 !text-accent'
           : 'text-text-muted hover:text-text-primary'
       }`}
