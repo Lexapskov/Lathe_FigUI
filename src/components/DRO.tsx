@@ -291,46 +291,7 @@ export function DRO({
       <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
         <div className={`flex items-center ${tightLayout ? 'flex-wrap justify-end' : ''}`}>
-          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}><div ref={workOriginRef} className="relative">
-            <button
-              onClick={() => setWorkOriginOpen(open => !open)}
-              className={`flex h-full w-full items-center justify-center gap-1 whitespace-nowrap ${tightLayout ? 'px-1.5 py-0.5 text-sm' : 'px-2.5 py-0.5 text-base'} rounded-sm border transition-colors ${
-                workOriginOpen
-                  ? 'bg-accent/10 border-accent/50 text-accent'
-                  : 'bg-elevated border-border text-text-primary hover:border-border-strong'
-              }`}
-              title={__uiText("components.DRO.select_work_origin.1", "Select work origin")}
-            >
-              <span className="font-mono">{activeWorkOrigin ?? 'WCS'}</span>
-              <svg
-                className={`w-3 h-3 transition-transform ${workOriginOpen ? 'rotate-180' : ''}`}
-                viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
-              >
-                <path d="M2 4l4 4 4-4" />
-              </svg>
-            </button>
-            {workOriginOpen && (
-              <div className="absolute right-0 top-full mt-1 min-w-[5.5rem] overflow-hidden rounded-sm border border-border bg-surface shadow-lg z-20 py-1">
-                {WORK_ORIGINS.map(origin => {
-                  const isActive = origin === activeWorkOrigin
-                  return (
-                    <button
-                      key={origin}
-                      onClick={() => {
-                        sendRaw(origin)
-                        setWorkOriginOpen(false)
-                      }}
-                      className={`w-full px-3 py-1.5 text-left text-base font-mono transition-colors ${
-                        isActive
-                          ? 'bg-accent/10 text-accent font-semibold'
-                          : 'text-text-primary hover:bg-elevated'
-                      }`}
-                    >
-                      {origin}
-                    </button>
-                  )
-                })}
-              </div>
+          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}>
             )}
           </div>
           </div>
@@ -425,7 +386,46 @@ export function DRO({
       {/* Axis rows – compact */}
       <div dir="ltr" className={`border-t border-border px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         <div className="flex items-center gap-2 pb-1">
-          <span className="w-4 shrink-0" />
+          <div ref={workOriginRef} className="relative">
+            <button
+              onClick={() => setWorkOriginOpen(open => !open)}
+              className={`flex h-full w-full items-center justify-center gap-1 whitespace-nowrap ${tightLayout ? 'px-1.5 py-0.5 text-sm' : 'px-2.5 py-0.5 text-base'} rounded-sm border transition-colors ${
+                workOriginOpen
+                  ? 'bg-accent/10 border-accent/50 text-accent'
+                  : 'bg-elevated border-border text-text-primary hover:border-border-strong'
+              }`}
+              title={__uiText("components.DRO.select_work_origin.1", "Select work origin")}
+            >
+              <span className="font-mono">{activeWorkOrigin ?? 'WCS'}</span>
+              <svg
+                className={`w-3 h-3 transition-transform ${workOriginOpen ? 'rotate-180' : ''}`}
+                viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+              >
+                <path d="M2 4l4 4 4-4" />
+              </svg>
+            </button>
+            {workOriginOpen && (
+              <div className="absolute right-0 top-full mt-1 min-w-[5.5rem] overflow-hidden rounded-sm border border-border bg-surface shadow-lg z-20 py-1">
+                {WORK_ORIGINS.map(origin => {
+                  const isActive = origin === activeWorkOrigin
+                  return (
+                    <button
+                      key={origin}
+                      onClick={() => {
+                        sendRaw(origin)
+                        setWorkOriginOpen(false)
+                      }}
+                      className={`w-full px-3 py-1.5 text-left text-base font-mono transition-colors ${
+                        isActive
+                          ? 'bg-accent/10 text-accent font-semibold'
+                          : 'text-text-primary hover:bg-elevated'
+                      }`}
+                    >
+                      {origin}
+                    </button>
+                  )
+                })}
+              </div>
           <div className={`flex-1 grid ${visibleCols.length === 1 ? 'grid-cols-1' : visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest`}>
             {visibleCols.length > 1 && visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}
             {visibleCols.length > 1 && visibleCols.includes('WPos') && <span className="text-right">W</span>}
