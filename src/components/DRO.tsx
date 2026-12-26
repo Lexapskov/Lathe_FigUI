@@ -288,7 +288,7 @@ export function DRO({
 
   return (
     <div className={`panel flex flex-col ${topBandLayout ? 'h-full' : ''}`}>
-      <div dir="ltr" className={`panel-header justify-start gap-2.5 shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
+      <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
         <GCodeModesRow />
       </div>
