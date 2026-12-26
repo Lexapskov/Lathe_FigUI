@@ -288,8 +288,9 @@ export function DRO({
 
   return (
     <div className={`panel flex flex-col ${topBandLayout ? 'h-full' : ''}`}>
-      <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
+      <div dir="ltr" className={`panel-header justify-start gap-2.5 shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
+        <GCodeModesRow isTablet={isTablet} />
       </div>
 
       {/* Feed / Spindle readout */}
@@ -320,7 +321,6 @@ export function DRO({
         </div>
       </div>
 
-      <GCodeModesRow isTablet={isTablet} />
       {/* Action buttons */}
       <div dir="ltr" className={`px-3 flex gap-2 shrink-0 ${topBandLayout ? 'py-1' : 'py-2'}`}>
         {!shouldHideMotionControls && !isHomeAllPending && (
@@ -587,10 +587,10 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
 
   if (items.length === 0) return null
 
-  const textSize = isTablet ? 'text-sm' : 'text-xs'
+  const textSize = 'text-[10px]'
 
   return (
-    <div className={`border-b border-border px-2.5 py-1 flex items-center gap-1 overflow-x-auto font-mono select-none cursor-default ${textSize}`}>
+    <div className={`grid grid-rows-2 grid-flow-col gap-0.5 font-mono select-none cursor-default ${textSize}`}>
       {items.map(word => (
         <span
           key={word}
