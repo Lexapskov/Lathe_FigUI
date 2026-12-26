@@ -971,6 +971,7 @@ export function JogPad() {
   const [zFeed, setZFeed]   = useState(() => loadPersistedJogFeed('jog.zFeed', 200))
   const [abcFeed, setAbcFeed] = useState(() => loadPersistedJogFeed('jog.abcFeed', 500))
   const [continuous, setContinuous] = useState(false)
+  const [motorsHold, setMotorsHold] = useState(true)
   const [compact, setCompact] = useState(() => localStorage.getItem('jog.desktopStyle') === 'compact')
   const prevUnitsRef = useRef(units)
 
@@ -1478,6 +1479,7 @@ export function TabletJogPad({
   const [zFeed, setZFeed]   = useState(() => loadPersistedJogFeed('jog.zFeed', 200))
   const [abcFeed, setAbcFeed] = useState(() => loadPersistedJogFeed('jog.abcFeed', 500))
   const [continuous, setContinuous] = useState(false)
+  const [motorsHold, setMotorsHold] = useState(true)
   const [stepIdx, setStepIdx] = useState(() => tabletStepIdx)
   const fineJog = useMachineStore(s => s.fineJog)
   const setFineJog = useMachineStore(s => s.setFineJog)
@@ -1524,6 +1526,20 @@ export function TabletJogPad({
   const canJog = connected && (status.state === 'Idle' || status.state === 'Jog' || (status.state === 'Run' && !status.sdFilename)) && !controllerJobStarting && !controllerResetPending
   const jobRunning = useJobRunningWithLinger(jobActive)
   const jogDisabled = !canJog || jobRunning
+  useEffect(() => {
+    if (status.state === 'Jog' || status.state === 'Run' || status.state === 'Home') {
+      setMotorsHold(true)
+    }
+  }, [status.state])
+
+  function toggleMotorsHold() {
+    if (motorsHold) {
+      if (sendRaw('$MD')) setMotorsHold(false)
+    } else {
+      if (sendRaw('$ME')) setMotorsHold(true)
+    }
+  }
+
   const jogControlsRef = useRef<HTMLDivElement>(null)
   const { keyboardJog, setKeyboardJog } = useKeyboardJog(continuous, canJog, xyFeed, zFeed, jogControlsRef)
   // Fine only swaps the first step, so the remembered index still fits.
@@ -1573,7 +1589,7 @@ export function TabletJogPad({
   return (
     <>
     <div dir="ltr" className={`tablet-jog-pad panel w-full min-w-0 flex flex-col portrait:flex-none portrait:h-[248px] ${jogPadRootClass}`}>
-      <div className="panel-header flex items-center justify-between gap-1.5 px-2.5 py-1.5 shrink-0 border-b border-border"><div className="flex items-center gap-2 font-bold tracking-wider text-sm sm:text-base">{__uiText("components.JogPad.coverage.1", "JOG")}{onSwitchStyle && (<button onClick={onSwitchStyle} title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")} className="text-text-muted hover:text-accent transition-colors"><ArrowLeft size={16} /></button>)}</div><div className="inline-flex rounded border border-border overflow-hidden shrink-0 ml-auto"><button type="button" onClick={() => setContinuous(false)} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold transition-colors ${!continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>Step</button><button type="button" onClick={() => setContinuous(true)} aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold border-l border-border transition-colors ${continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>{__uiText("components.JogPad.coverage.2", "Cont")}</button></div><div className="flex items-center gap-1 min-w-0">{(['xy', 'z', ...(rotaryAxes.length > 0 ? ['abc'] : [])] as ('xy' | 'z' | 'abc')[]).map(g => { const feed = g === 'xy' ? xyFeed : g === 'z' ? zFeed : abcFeed; return (<button key={g} type="button" onClick={() => openFeedModal(g)} aria-label={formatUi(__uiText("components.JogPad.dynamic.3", "Set {v0} feedrate"), { v0: g.toUpperCase() })} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-elevated hover:border-accent/50 text-xs font-mono"><span className="font-bold text-text-muted">{g === "xy" ? "X" : g.toUpperCase()}</span><span className="text-text-primary">{formatDisplayNumber(g === 'abc' ? feed : mmToDisplay(feed, units), 0)}</span></button>) })}</div></div>
+      <div className="panel-header flex items-center justify-between gap-1.5 px-2.5 py-1.5 shrink-0 border-b border-border"><div className="flex items-center gap-2 font-bold tracking-wider text-sm sm:text-base">{__uiText("components.JogPad.coverage.1", "JOG")}{onSwitchStyle && (<button onClick={onSwitchStyle} title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")} className="text-text-muted hover:text-accent transition-colors"><ArrowLeft size={16} /></button>)}</div><div className="inline-flex rounded border border-border overflow-hidden shrink-0 ml-auto"><button type="button" onClick={() => setContinuous(false)} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold transition-colors ${!continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>Step</button><button type="button" onClick={() => setContinuous(true)} aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold border-l border-border transition-colors ${continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>{__uiText("components.JogPad.coverage.2", "Cont")}</button></div><button type="button" onClick={toggleMotorsHold} disabled={!connected} title={motorsHold ? "Удержание моторов ВКЛ ($ME). Нажмите, чтобы освободить оси ($MD)" : "Моторы освобождены ($MD). Нажмите для удержания ($ME)"} className={`px-1.5 py-0.5 rounded border text-xs font-bold tracking-wide shrink-0 transition-colors ${motorsHold ? 'bg-accent/20 border-accent text-accent' : 'bg-elevated border-border text-text-muted hover:text-text-primary'}`}>HOLD</button><div className="flex items-center gap-1 min-w-0">{(['xy', 'z', ...(rotaryAxes.length > 0 ? ['abc'] : [])] as ('xy' | 'z' | 'abc')[]).map(g => { const feed = g === 'xy' ? xyFeed : g === 'z' ? zFeed : abcFeed; return (<button key={g} type="button" onClick={() => openFeedModal(g)} aria-label={formatUi(__uiText("components.JogPad.dynamic.3", "Set {v0} feedrate"), { v0: g.toUpperCase() })} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-elevated hover:border-accent/50 text-xs font-mono"><span className="font-bold text-text-muted">{g === "xy" ? "X" : g.toUpperCase()}</span><span className="text-text-primary">{formatDisplayNumber(g === 'abc' ? feed : mmToDisplay(feed, units), 0)}</span></button>) })}</div></div>
       <div
         ref={jogControlsRef}
         {...noContextMenu}
