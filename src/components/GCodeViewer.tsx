@@ -255,10 +255,6 @@ function useShallow<S, T extends object>(selector: (state: S) => T) {
   }
 }
 
-function getAxisEnvelopeOrigin(wco: number, maxTravel: number, homingDirInvert: number, bit: number) {
-  return -wco - ((homingDirInvert & bit) ? 0 : maxTravel)
-}
-
 function getAxisEnvelopeFromMachineRange(machineMin: number | undefined, machineMax: number | undefined, wco: number) {
   if (machineMin == null || machineMax == null) return null
   return {
