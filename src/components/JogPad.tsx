@@ -1536,7 +1536,6 @@ export function TabletJogPad({
     setFineJog(!fineJog)
   }
 
-const cornerStepBtn = (idx: number) => !continuous ? (<button type="button" onClick={() => { setContinuous(false); setStepIdx(idx); tabletStepIdx = idx }} className={`jog-cluster-btn jog-cluster-btn--fine font-mono font-bold transition-all ${stepIdx === idx ? '!bg-accent/15 !border-accent/50 !text-accent' : 'text-text-muted hover:text-text-primary'}`}>{steps[idx]}</button>) : <div aria-hidden="true" />
   const xCmdStep = axisStepToCommand(stepSize, 'X', units)
   const zCmdStep = axisStepToCommand(stepSize, 'Z', units)
   const { start: startXp, stop: stopXp } = useHoldJog('X', 1, xyFeed, xCmdStep, continuous, jogDisabled)
@@ -1544,9 +1543,6 @@ const cornerStepBtn = (idx: number) => !continuous ? (<button type="button" onCl
   const { start: startZp, stop: stopZp } = useHoldJog('Z', 1, zFeed, zCmdStep, continuous, jogDisabled)
   const { start: startZm, stop: stopZm } = useHoldJog('Z', -1, zFeed, zCmdStep, continuous, jogDisabled)
 
-  const stepBtnClass = topBand
-    ? 'flex-1 min-w-0 px-1 py-2 font-bold text-sm break-words [overflow-wrap:anywhere] transition-colors'
-    : 'flex-1 min-w-0 px-1 py-2 font-bold text-sm sm:px-2 sm:text-lg break-words [overflow-wrap:anywhere] transition-colors'
   const jogClusterClass = topBand ? 'jog-cluster jog-cluster--top-band' : 'jog-cluster jog-cluster--default'
   const jogPadRootClass = onSwitchStyle
     ? 'flex-none h-[440px]'
@@ -1580,21 +1576,45 @@ const cornerStepBtn = (idx: number) => !continuous ? (<button type="button" onCl
       <div className="panel-header flex items-center justify-between gap-2 px-3 py-1.5 shrink-0 border-b border-border">
         <div className="flex items-center gap-2 font-bold tracking-wider text-sm sm:text-base">
           {__uiText("components.JogPad.coverage.1", "JOG")}
+          {onSwitchStyle && (<button onClick={onSwitchStyle} title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")} className="text-text-muted hover:text-accent transition-colors"><ArrowLeft size={16} /></button>)}
+        </div>
+        <div className="inline-flex rounded border border-border overflow-hidden">
+          <button type="button" onClick={() => setContinuous(false)} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold transition-colors ${!continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>{__uiText("components.JogPad.step.1", "Step")}</button>
+          <button type="button" onClick={() => setContinuous(true)} aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold border-l border-border transition-colors ${continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>{__uiText("components.JogPad.coverage.2", "Cont")}</button>
+        </div>
+      </div>
+      <div className={`flex items-center justify-between gap-2 px-2 py-1 border-b border-border font-bold tracking-wider break-words [overflow-wrap:anywhere] ${topBand ? 'text-sm' : 'text-xs sm:text-base'}`}>
+          {__uiText("components.JogPad.coverage.1", "JOG")}
           {onSwitchStyle && (
-            <button onClick={onSwitchStyle} title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")} className="text-text-muted hover:text-accent transition-colors">
+            <button
+              onClick={onSwitchStyle}
+              title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")}
+              className="text-text-muted hover:text-accent transition-colors"
+            >
               <ArrowLeft size={16} />
             </button>
           )}
         </div>
-        <div className="inline-flex rounded border border-border overflow-hidden">
-          <button type="button" onClick={() => setContinuous(false)} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold transition-colors ${!continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>
-            {__uiText("components.JogPad.step.1", "Step")}
-          </button>
-          <button type="button" onClick={() => setContinuous(true)} aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold border-l border-border transition-colors ${continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>
+        <div className="flex min-w-0 items-stretch divide-x divide-border bg-surface">
+          {steps.slice(1).map((s, idx) => { const i = idx + 1; return (
+            <button
+              key={s}
+              className={`${stepBtnClass} ${!continuous && stepSize === s ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
+              onClick={() => { setContinuous(false); setStepIdx(i); tabletStepIdx = i }}
+            >
+              {s}
+            </button>
+          )})}
+          <button
+            className={`${stepBtnClass} ${continuous ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
+            aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")}
+            onClick={() => setContinuous(true)}
+          >
             {__uiText("components.JogPad.coverage.2", "Cont")}
           </button>
         </div>
       </div>
+
       <div
         ref={jogControlsRef}
         {...noContextMenu}
@@ -1620,28 +1640,24 @@ const cornerStepBtn = (idx: number) => !continuous ? (<button type="button" onCl
               <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
                 <rect x="1" y="3" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3"/>
                 <rect x="3" y="5.5" width="2" height="2" rx="0.4"/>
-       <div className={jogClusterClass} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-            {cornerStepBtn(3)}
+                <rect x="6.5" y="5.5" width="2" height="2" rx="0.4"/>
+                <rect x="10" y="5.5" width="2" height="2" rx="0.4"/>
+                <rect x="3" y="9" width="2" height="2" rx="0.4"/>
+                <rect x="6.5" y="9" width="3" height="2" rx="0.4"/>
+                <rect x="10" y="9" width="2" height="2" rx="0.4"/>
+              </svg>
+            </button>
+          )}
+          <div className={jogClusterClass} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+            {!continuous ? <button type="button" onClick={() => { setContinuous(false); setStepIdx(3); tabletStepIdx = 3 }} className={`jog-cluster-btn jog-cluster-btn--fine font-mono font-bold transition-all ${stepIdx === 3 ? '!bg-accent/15 !border-accent/50 !text-accent' : 'text-text-muted hover:text-text-primary'}`}>{steps[3]}</button> : <div aria-hidden="true" />}
             <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
-            {!continuous && units === "mm"
-              ? <FineJogButton fine={fineJog} active={!continuous && stepIdx === 0} label={String(steps[0])} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine font-mono" />
-              : cornerStepBtn(0)}
+            {!continuous ? <FineJogButton fine={fineJog} active={stepIdx === 0} label={String(steps[0])} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine font-mono" /> : <div aria-hidden="true" />}
             <button {...tabletJogPointerHandlers(startZm, stopZm, continuous)} className="jog-cluster-btn text-info">Z-</button>
-            <button onClick={() => { stopContinuousJogs(); sendJogCancel(useMachineStore.getState().status.state === 'Run') }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}>
-              <Square className="jog-cluster-stop-icon" />
-            </button>
+            <button onClick={() => { stopContinuousJogs(); sendJogCancel(useMachineStore.getState().status.state === 'Run') }} className="jog-cluster-stop" aria-label={__uiText("components.JogPad.stop_jog.1", "Stop jog")}><Square className="jog-cluster-stop-icon" /></button>
             <button {...tabletJogPointerHandlers(startZp, stopZp, continuous)} className="jog-cluster-btn text-info">Z+</button>
-            {cornerStepBtn(2)}
+            {!continuous ? <button type="button" onClick={() => { setContinuous(false); setStepIdx(2); tabletStepIdx = 2 }} className={`jog-cluster-btn jog-cluster-btn--fine font-mono font-bold transition-all ${stepIdx === 2 ? '!bg-accent/15 !border-accent/50 !text-accent' : 'text-text-muted hover:text-text-primary'}`}>{steps[2]}</button> : <div aria-hidden="true" />}
             <button {...tabletJogPointerHandlers(startXp, stopXp, continuous)} className="jog-cluster-btn text-danger">X+</button>
-            {cornerStepBtn(1)}
-          </div>
-        </div>
-on" />
-            </button>
-            <button {...tabletJogPointerHandlers(startZp, stopZp, continuous)} className="jog-cluster-btn text-info">Z+</button>
-            <div aria-hidden="true" />
-            <button {...tabletJogPointerHandlers(startXp, stopXp, continuous)} className="jog-cluster-btn text-danger">X+</button>
-            <div aria-hidden="true" />
+            {!continuous ? <button type="button" onClick={() => { setContinuous(false); setStepIdx(1); tabletStepIdx = 1 }} className={`jog-cluster-btn jog-cluster-btn--fine font-mono font-bold transition-all ${stepIdx === 1 ? '!bg-accent/15 !border-accent/50 !text-accent' : 'text-text-muted hover:text-text-primary'}`}>{steps[1]}</button> : <div aria-hidden="true" />}
           </div>
         </div>
         {rotaryAxes.length > 0 && (
