@@ -318,13 +318,23 @@ export function NCeditModal({
     const end = ed ? ed.selectionEnd : t.length;
     if (start === 0 && end === 0) return;
     const delStart = start !== end ? start : start - 1;
-    const nextText = t.substring(0, delStart) + t.substring(end);
+    let nextText = t.substring(0, delStart) + t.substring(end);
+    let nextPos = delStart;
+    const lineStart = nextText.lastIndexOf("\n", nextPos - 1) + 1;
+    let lineEnd = nextText.indexOf("\n", nextPos);
+    if (lineEnd === -1) lineEnd = nextText.length;
+    const line = nextText.substring(lineStart, lineEnd);
+    const semiIdx = line.indexOf(";");
+    if (semiIdx !== -1 && line.substring(0, semiIdx).trim().length === 0) {
+      nextText = nextText.substring(0, lineStart) + nextText.substring(lineEnd);
+      nextPos = lineStart;
+    }
     setCode(nextText);
     setDirty(true);
     requestAnimationFrame(() => {
       const el = edRef.current;
       if (el) {
-        el.setSelectionRange(delStart, delStart);
+        el.setSelectionRange(nextPos, nextPos);
         el.focus();
       }
       syncFromText(nextText);
