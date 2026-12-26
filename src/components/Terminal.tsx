@@ -86,7 +86,7 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
     const realtime = cmd === '?' || cmd === '!' || cmd === '~'
     if (!(realtime ? sendRealtime(cmd.charCodeAt(0)) : sendRaw(cmd))) {
       // A refused command is dropped, not queued, so it stays in the input.
-      appendLine(formatUi(__uiText("components.Terminal.not_sent.1", "[MSG:WARN: Not sent: {reason}]"), { reason: lineRefusalReason() }))
+      appendLine(`[MSG:WARN: Not sent: ${lineRefusalReason()}]`)
       return
     }
     pushHistory(cmd)
@@ -181,7 +181,35 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
         )}
       </div>
 
-      <div className="border-t border-border p-2 flex gap-2">
+      <TerminalCommandInput />
+    </div>
+    </div>
+  )
+}
+
+export function TerminalCommandInput() {
+  const history = useTerminalStore(s => s.history)
+  const pushHistory = useTerminalStore(s => s.pushHistory)
+  const appendLine = useTerminalStore(s => s.appendLine)
+  const [input, setInput] = useState('')
+  const [histIdx, setHistIdx] = useState(-1)
+  function submit() {
+    const cmd = input.trim()
+    if (!cmd) return
+    appendLine(`> ${cmd}`)
+    const realtime = cmd === '?' || cmd === '!' || cmd === '~'
+    if (!(realtime ? sendRealtime(cmd.charCodeAt(0)) : sendRaw(cmd))) {
+      appendLine(formatUi(__uiText("components.Terminal.not_sent.1", "[MSG:WARN: Not sent: {reason}]"), { reason: lineRefusalReason() }))
+      return
+    }
+    pushHistory(cmd); setInput(''); setHistIdx(-1)
+  }
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') { submit(); return }
+    if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.min(histIdx + 1, history.length - 1); setHistIdx(n); if (history[n] !== undefined) setInput(history[n]) }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); const n = Math.max(histIdx - 1, -1); setHistIdx(n); setInput(n < 0 ? '' : history[n] ?? '') }
+  }
+  return (      <div className="border-t border-border p-2 flex gap-2">
         <span className="text-text-dim font-mono text-sm self-center shrink-0">{'>'}</span>
         <input
           dir="ltr"
@@ -203,7 +231,5 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
         >
           {__uiText("components.Terminal.send.1", "Send")}
         </button>
-      </div>
-    </div>
-  )
+    )
 }

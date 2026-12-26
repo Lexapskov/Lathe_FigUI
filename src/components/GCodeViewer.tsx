@@ -13,6 +13,7 @@ import { buildJobTimingEstimate, formatJobProgress, formatRuntime, useJobRuntime
 import { createRenderer, renderLines, setStaticLineData, type WebGLRenderer, type Camera, type Vector3 } from '../lib/webgl'
 import { addSegmentToPath, buildRenderLines, buildStatic2DPaths, buildStatic3DGeometry, clamp01, completedPlungeCount, EMPTY_UINT8, findPlungePoints, getArcGeometry, getArcPoint, normalizeAngle, type PlungePoints, type RenderLines } from '../lib/gcodeBuild'
 import { RestartFromLineDialog } from './RestartFromLineDialog'
+import { TerminalCommandInput } from './Terminal'
 import { useGCodeSenderStore } from '../store/gcodeSender'
 import { useSingleBlockStore } from '../store/singleBlock'
 import { SingleBlockNotice, SingleBlockToggle } from './SingleBlockControl'
@@ -4757,6 +4758,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
           </div>
         )}
       </div>
+      <TerminalCommandInput />
       {showRestartFromLine && sourceText && fileName && (
         <RestartFromLineDialog
           sourceText={sourceText}
