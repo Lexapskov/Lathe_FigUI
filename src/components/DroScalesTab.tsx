@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { RefreshCw, Save, Ruler } from "lucide-react";
+import { RefreshCw, Save, Ruler, RotateCcw } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
 import { activeConfigFile } from "./SettingsPanel";
@@ -22,7 +22,6 @@ interface DroConfig {
   z_b_pin: string;
   z_resolution: string;
   z_invert: boolean;
-  following_error_mm: string;
   approach_feed: string;
 }
 
@@ -35,7 +34,6 @@ const DEFAULT_DRO: DroConfig = {
   z_b_pin: "gpio.38",
   z_resolution: "0.005",
   z_invert: false,
-  following_error_mm: "0.25",
   approach_feed: "50",
 };
 function parseDroSection(yaml: string): DroConfig {
@@ -62,7 +60,6 @@ function parseDroSection(yaml: string): DroConfig {
       if (key === "z_b_pin") res.z_b_pin = val;
       if (key === "z_resolution") res.z_resolution = val;
       if (key === "z_invert") res.z_invert = val === "true";
-      if (key === "following_error_mm") res.following_error_mm = val;
       if (key === "approach_feed") res.approach_feed = val;
       if (key === "approach_feed") res.approach_feed = val;
     }
@@ -81,7 +78,6 @@ function upsertDroSection(yaml: string, cfg: DroConfig): string {
     `  z_b_pin: ${cfg.z_b_pin}`,
     `  z_resolution: ${cfg.z_resolution}`,
     `  z_invert: ${cfg.z_invert}`,
-    `  following_error_mm: ${cfg.following_error_mm}`,
     `  approach_feed: ${cfg.approach_feed || "50"}`,
   ];
   const lines = yaml.split("\n");
@@ -136,6 +132,16 @@ try {
       setErr(e instanceof Error ? e.message : "Ошибка сохранения");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function resetTrim() {
+    setMsg(""); setErr("");
+    try {
+      const reply = await sendCommand("$DRO/ResetTrim");
+      setMsg(reply.trim() || "Кэш выученных люфтов сброшен");
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Ошибка сброса кэша");
     }
   }
 
@@ -212,6 +218,9 @@ try {
         </button>
         <button onClick={checkStatus} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
           <Ruler size={14} /> Статус DRO
+        </button>
+        <button onClick={resetTrim} title="Сбросить выученные значения люфтов в NVS ($DRO/ResetTrim)" className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
+          <RotateCcw size={14} /> Сбросить люфты
         </button>
       </div>
     </div>
