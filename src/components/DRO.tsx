@@ -290,12 +290,6 @@ export function DRO({
     <div className={`panel flex flex-col ${topBandLayout ? 'h-full' : ''}`}>
       <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
-        <div className={`flex items-center ${tightLayout ? 'flex-wrap justify-end' : ''}`}>
-          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}>
-            )}
-          </div>
-          </div>
-        </div>
       </div>
 
       {/* Feed / Spindle readout */}
@@ -426,6 +420,8 @@ export function DRO({
                   )
                 })}
               </div>
+            )}
+          </div>
           <div className={`flex-1 grid ${visibleCols.length === 1 ? 'grid-cols-1' : visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest`}>
             {visibleCols.length > 1 && visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}
             {visibleCols.length > 1 && visibleCols.includes('WPos') && <span className="text-right">W</span>}
