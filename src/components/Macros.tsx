@@ -143,7 +143,7 @@ function FileBrowser({ onSelect, onClose }: FileBrowserProps) {
       >
         {/* Filesystem tabs */}
         <div className="flex border-b border-border shrink-0">
-          {([['sd', 'SD Card', HardDrive], ['local', 'Internal', Server]] as const).map(
+          {([['sd', __uiText("components.Macros.sd_card.1", "SD Card"), HardDrive], ['local', __uiText("components.Macros.internal.1", "Internal"), Server]] as const).map(
             ([id, label, Icon]) => (
               <button
                 key={id}

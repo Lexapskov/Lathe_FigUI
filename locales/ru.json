@@ -236,8 +236,6 @@
     "components.Macros.macro_name.1":  "Имя макроса",
     "components.Macros.color.2":  "Цвет",
     "components.Macros.save_location.1":  "Место сохранения.",
-    "components.Macros.internal.1":  "Внутренний",
-    "components.Macros.sd_card.1":  "SD-карта",
     "components.Macros.icon.2":  "Значок",
     "components.Macros.cancel.1":  "Отмена",
     "components.Macros.open_editor.1":  "Открыть редактор",
@@ -1509,5 +1507,7 @@
     "lib.door.restoring.1":  "Возобновление…",
     "lib.door.park.1":  "Парковка",
     "lib.door.park_title.1":  "Выполнить настроенную в контроллере последовательность для защитной двери",
-    "components.DRO.go_zero_all.1":  "0 Все"
+    "components.DRO.go_zero_all.1":  "0 Все",
+    "components.Macros.sd_card.1":  "SD-карта",
+    "components.Macros.internal.1":  "Внутренняя"
 }
