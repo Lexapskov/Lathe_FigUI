@@ -267,18 +267,11 @@ function getBedEnvelope(settings: ControllerSettings, status: MachineStatus): Be
   const { maxTravelX, maxTravelZ } = settings
   if (maxTravelX == null || maxTravelZ == null) return null
 
-  const zEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinZ, settings.machineMaxZ, status.wco.z)
-  const xEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinX, settings.machineMaxX, status.wco.x)
-  const zMin = zEnvelope ? zEnvelope.origin : -maxTravelZ - status.wco.z
-  const zWidth = zEnvelope ? zEnvelope.size : maxTravelZ + 35
-  const xMin = xEnvelope ? xEnvelope.origin : -status.wco.x
-  const xSize = xEnvelope ? xEnvelope.size : maxTravelX
-
   return {
-    originX: zMin,
-    originY: -(xMin + xSize),
-    width: zWidth,
-    height: xSize,
+    originX: -maxTravelZ - status.wco.z,
+    originY: -maxTravelX + status.wco.x,
+    width: maxTravelZ + 35,
+    height: maxTravelX,
   }
 }
 
