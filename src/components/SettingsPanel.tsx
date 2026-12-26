@@ -917,15 +917,33 @@ const RADIOS: { id: Radio; label: string }[] = [
   { id: "noradio", label: __uiText("components.SettingsPanel.no_radio.1", "No Radio") },
 ];
 
+function parseLexVer(v: string): { isLex: boolean; nums: number[]; rev: number } {
+  const clean = v.trim().replace(/^v/i, "");
+  const m = clean.match(/^(\d+(?:\.\d+)*)_lexapskov(?:_(\d+))?/i);
+  if (m) {
+    return {
+      isLex: true,
+      nums: m[1].split(".").map((n) => parseInt(n, 10) || 0),
+      rev: m[2] ? parseInt(m[2], 10) : 0,
+    };
+  }
+  return {
+    isLex: false,
+    nums: clean.split(".").map((n) => parseInt(n, 10) || 0),
+    rev: 0,
+  };
+}
+
 function cmpVer(a: string, b: string): number {
-  const pa = a.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
-  const pb = b.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
-  const len = Math.max(pa.length, pb.length);
+  const va = parseLexVer(a);
+  const vb = parseLexVer(b);
+  if (va.isLex !== vb.isLex) return va.isLex ? 1 : -1;
+  const len = Math.max(va.nums.length, vb.nums.length);
   for (let i = 0; i < len; i++) {
-    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    const diff = (va.nums[i] ?? 0) - (vb.nums[i] ?? 0);
     if (diff !== 0) return diff;
   }
-  return 0;
+  return va.rev - vb.rev;
 }
 
 const LATHUID_API = ["https://api.github.com/repos/Lexapskov/LathuidNC/releases"];
