@@ -21,8 +21,15 @@ jobs:
         run: VITE_FIGUI_LOCALE=en npm run build:esp32 && mkdir -p release_assets && cp dist/index.html.gz release_assets/index.html.gz
       - name: Build Russian UI
         run: VITE_FIGUI_LOCALE=ru npm run build:esp32 && cp dist/index.html.gz release_assets/index.ru.html.gz
+      - name: Write version.json
+        run: printf '{"version":"%s"}\n' "${GITHUB_REF_NAME}" > release_assets/version.json
       - uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE_NOTES.md
           draft: false
           files: release_assets/*
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./release_assets
+          keep_files: false

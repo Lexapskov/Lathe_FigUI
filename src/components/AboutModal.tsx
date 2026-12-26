@@ -114,14 +114,6 @@ interface Tip {
   body: React.ReactNode
 }
 
-interface GithubRelease {
-  tag_name?: string
-  name?: string
-  body?: string
-  draft?: boolean
-  prerelease?: boolean
-}
-
 interface ReleaseNote {
   version: string
   body: string
@@ -187,38 +179,15 @@ function renderMarkdown(markdown: string): string {
 }
 
 async function fetchReleaseHistory(): Promise<{ latestVersion: string; notes: ReleaseNote[] }> {
-  const releases: GithubRelease[] = []
-
-  for (let page = 1; ; page++) {
-    const response = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100&page=${page}`,
-      { headers: { Accept: 'application/vnd.github+json' } },
-    )
-    if (!response.ok) throw new Error(`GitHub API returned ${response.status}`)
-
-    const pageReleases = await response.json() as GithubRelease[]
-    releases.push(...pageReleases)
-
-    const reachedCurrentVersion = pageReleases.some(release => {
-      if (release.draft || release.prerelease) return false
-      const version = normalizeVersion(release.tag_name ?? release.name ?? '')
-      return version !== '' && !semverGt(version, CURRENT_VERSION)
-    })
-    if (reachedCurrentVersion || pageReleases.length < 100) break
-  }
-
-  const stableReleases = releases.filter(release => !release.draft && !release.prerelease)
-  const latestVersion = normalizeVersion(stableReleases[0]?.tag_name ?? stableReleases[0]?.name ?? '')
-  const notes = stableReleases
-    .map(release => ({
-      version: normalizeVersion(release.tag_name ?? release.name ?? ''),
-      body: release.body?.trim() || 'No release notes.',
-    }))
-    .filter(release => release.version && semverGt(release.version, CURRENT_VERSION))
-
+  const response = await fetch('https://lexapskov.github.io/Lathe_FigUI/version.json?t=' + Date.now(), { cache: 'no-store' })
+  if (!response.ok) throw new Error(`Update server returned ${response.status}`)
+  const data = await response.json() as { version?: string; notes?: string }
+  const latestVersion = normalizeVersion(data.version ?? CURRENT_VERSION)
+  const notes: ReleaseNote[] = latestVersion && semverGt(latestVersion, CURRENT_VERSION)
+    ? [{ version: latestVersion, body: data.notes?.trim() || 'New Lathe_FigUI build available.' }]
+    : []
   return { latestVersion, notes }
 }
-
 function MarkdownReleaseNotes({ markdown, rendererReady }: { markdown: string; rendererReady: boolean }) {
   const html = useMemo(() => renderMarkdown(markdown), [markdown, rendererReady])
   return (

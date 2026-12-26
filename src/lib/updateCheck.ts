@@ -1,4 +1,4 @@
-export const CURRENT_VERSION = '0.6.5p'
+export const CURRENT_VERSION = '0.6.5q'
 export const GITHUB_REPO = 'Lexapskov/Lathe_FigUI'
 export const DISMISSED_VERSION_KEY = 'dismissed_update_version'
 
