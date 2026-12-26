@@ -207,7 +207,6 @@
     "components.JogPad.custom.1":  "Пользовательский…",
     "components.JogPad.jog.1":  "Перемещение",
     "components.JogPad.step.1":  "Шаг",
-    "components.JogPad.continuous.1":  "Непрерывный",
     "components.JogPad.compact.1":  "Компактный",
     "components.JogPad.enable_keyboard.1":  "включить клавиатуру",
     "components.JogPad.overrides.1":  "Коррекция скоростей",
@@ -1551,5 +1550,7 @@
     "components.FileManager.sd_card.1":  "SD-карта",
     "components.FileManager.internal.1":  "Внутренняя",
     "components.Macros.internal.2":  "Внутренняя",
-    "components.Macros.sd_card.2":  "SD-карта"
+    "components.Macros.sd_card.2":  "SD-карта",
+    "components.JogPad.step.2":  "Шаг",
+    "components.JogPad.continuous.1":  "Плавно"
 }

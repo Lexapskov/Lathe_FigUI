@@ -1551,5 +1551,6 @@
     "components.FileManager.sd_card.1":  "SD Card",
     "components.FileManager.internal.1":  "Internal",
     "components.Macros.internal.2":  "Internal",
-    "components.Macros.sd_card.2":  "SD Card"
+    "components.Macros.sd_card.2":  "SD Card",
+    "components.JogPad.step.2":  "Step"
 }
