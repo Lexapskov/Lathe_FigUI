@@ -2,7 +2,7 @@ import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
 import { useMachineStore } from '../store'
-import { sendRaw, sendRealtime, sendSilentAlarmQuery } from '../lib/ws'
+import { sendRaw, sendRealtime, sendSilentAlarmQuery, sendStreamRaw } from '../lib/ws'
 import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
 import { clearMachineAlarm } from '../lib/alarm'
 import { droFeedUnitLabel, formatAxisCoord, formatFeedRate } from '../lib/units'
@@ -177,7 +177,7 @@ export function DRO({
   const isHomeAllPending = pendingAxisAction?.axis === HOME_ALL_ACTION_AXIS
   const shouldHideMotionControls = isJobActive && pendingAxisAction === null
   const areAxisButtonsDisabled = pendingAxisAction !== null
-  const isHoldPaused = status.state === 'Hold' || status.gcodeModes?.programState === 'M0' || status.gcodeModes?.programState === 'M1' || status.gcodeModes?.programState === 'M0' || status.gcodeModes?.programState === 'M1'
+  const isHoldPaused = status.state.startsWith('Hold') || status.gcodeModes?.programState === 'M0' || status.gcodeModes?.programState === 'M1' || useGCodeSenderStore.getState().phase === 'paused'
   const axisEntryDisabled = !connected || !statusReceived || (!isHoldPaused && (status.state !== 'Idle' || isJobActive || !!status.sdFilename || trackedJob || senderBusy)) || controllerResetPending || areAxisButtonsDisabled || atcBusy
 
   // Auto-query alarm details when entering alarm state without a name
@@ -277,7 +277,7 @@ export function DRO({
         
       }
     }
-    if (action === 'set' && isHoldPaused && (axis === 'X' || axis === 'Z')) { const v = Number.parseFloat(effectiveInput); if (!Number.isFinite(v)) return false; const mm = entryUnits === 'in' ? v * 25.4 : v; const cmd = '$DRO/Zero=' + axis + '=' + mm.toFixed(4); void fetch('/command?plain=' + encodeURIComponent(cmd)).catch(() => sendRaw(cmd)); return true }
+    if (action === 'set' && isHoldPaused && (axis === 'X' || axis === 'Z')) { const v = Number.parseFloat(effectiveInput); if (!Number.isFinite(v)) return false; const mm = entryUnits === 'in' ? v * 25.4 : v; const cmd = '$DRO/Zero=' + axis + '=' + mm.toFixed(4); sendStreamRaw(cmd); void fetch('/command?plain=' + encodeURIComponent(cmd)).then(() => sendRealtime(0x3f)).catch(() => {}); return true }
     if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
       setPendingAxisAction({ kind: 'move', axis })
