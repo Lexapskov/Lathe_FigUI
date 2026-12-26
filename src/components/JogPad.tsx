@@ -1574,38 +1574,6 @@ export function TabletJogPad({
     <>
     <div dir="ltr" className={`tablet-jog-pad panel w-full min-w-0 flex flex-col portrait:flex-none portrait:h-[440px] ${jogPadRootClass}`}>
       <div className="panel-header flex items-center justify-between gap-2 px-3 py-1.5 shrink-0 border-b border-border"><div className="flex items-center gap-2 font-bold tracking-wider text-sm sm:text-base">{__uiText("components.JogPad.coverage.1", "JOG")}{onSwitchStyle && (<button onClick={onSwitchStyle} title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")} className="text-text-muted hover:text-accent transition-colors"><ArrowLeft size={16} /></button>)}</div><div className="inline-flex rounded border border-border overflow-hidden"><button type="button" onClick={() => setContinuous(false)} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold transition-colors ${!continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>{__uiText("components.JogPad.step.1", "Step")}</button><button type="button" onClick={() => setContinuous(true)} aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")} className={`px-2.5 py-0.5 text-xs sm:text-sm font-bold border-l border-border transition-colors ${continuous ? 'bg-accent text-white' : 'bg-transparent text-text-muted hover:text-text-primary'}`}>{__uiText("components.JogPad.coverage.2", "Cont")}</button></div></div>
-      <div className={`flex items-center justify-between gap-2 px-2 py-1 border-b border-border font-bold tracking-wider break-words [overflow-wrap:anywhere] ${topBand ? 'text-sm' : 'text-xs sm:text-base'}`}>
-          {__uiText("components.JogPad.coverage.1", "JOG")}
-          {onSwitchStyle && (
-            <button
-              onClick={onSwitchStyle}
-              title={__uiText("components.JogPad.switch_to_rose_view.1", "Switch to rose view")}
-              className="text-text-muted hover:text-accent transition-colors"
-            >
-              <ArrowLeft size={16} />
-            </button>
-          )}
-        </div>
-        <div className="flex min-w-0 items-stretch divide-x divide-border bg-surface">
-          {steps.slice(1).map((s, idx) => { const i = idx + 1; return (
-            <button
-              key={s}
-              className={`${stepBtnClass} ${!continuous && stepSize === s ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
-              onClick={() => { setContinuous(false); setStepIdx(i); tabletStepIdx = i }}
-            >
-              {s}
-            </button>
-          )})}
-          <button
-            className={`${stepBtnClass} ${continuous ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
-            aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")}
-            onClick={() => setContinuous(true)}
-          >
-            {__uiText("components.JogPad.coverage.2", "Cont")}
-          </button>
-        </div>
-      </div>
-
       <div
         ref={jogControlsRef}
         {...noContextMenu}
