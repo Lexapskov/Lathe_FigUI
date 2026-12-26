@@ -586,12 +586,12 @@ export function NCeditModal({
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-        <div className="flex-1 min-h-0 relative bg-[#121417] border-b md:border-b-0 md:border-r border-[#333842] overflow-hidden touch-none">
+      <div className="flex-1 flex flex-col md:grid md:grid-cols-[0.85fr_1.15fr] md:grid-rows-[1fr_1fr] min-h-0 overflow-hidden">
+        <div className="flex-1 md:flex-none min-h-0 relative bg-bg border-b md:border-border overflow-hidden touch-none md:col-start-2 md:row-start-1">
           <canvas ref={cvRef} className="w-full h-full block cursor-crosshair" onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={() => (dragRef.current = false)} onMouseLeave={() => (dragRef.current = false)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} />
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col bg-surface p-1.5 gap-1.5 overflow-hidden">
+        <div className="flex-[0_0_32%] md:flex-none min-h-0 flex flex-col bg-surface p-1.5 gap-1.5 border-b md:border-b-0 md:border-r border-border md:col-start-1 md:row-start-1 md:row-span-2">
           <div className="flex justify-between items-center text-xs text-text-muted shrink-0">
             <div className="flex items-center gap-1.5">
               <button onClick={toggleXMode} className={`px-2 py-0.5 rounded border border-border font-bold text-xs ${isDiamMode ? "bg-accent text-white border-accent" : "bg-elevated text-text-primary"}`}>
@@ -603,8 +603,10 @@ export function NCeditModal({
             <span className={lineLen > 70 ? "text-danger font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
           </div>
 
-          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_32%] md:flex-[0_0_50%] min-h-[75px] bg-input text-text-primary border border-border rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-1 min-h-[75px] bg-input text-text-primary border border-border rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+        </div>
 
+        <div className="flex-1 md:flex-none min-h-0 flex flex-col bg-surface p-1.5 overflow-hidden md:col-start-2 md:row-start-2">
           <div className="grid grid-cols-[1.45fr_1fr] gap-1.5 flex-1 min-h-0">
             <div className="grid grid-cols-4 grid-rows-4 gap-1 h-full">
               {cmdKeys.map((k) => (
