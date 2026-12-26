@@ -550,7 +550,7 @@ export function NCeditModal({
           </button>
           <button
             onClick={toggleFs}
-            className={`p-1.5 rounded border border-[#333842] flex items-center justify-center ${isFs ? "bg-[#61afef] text-black" : "bg-[#2c313a] text-white hover:bg-[#3a404c]"}`}
+            className="p-1.5 rounded border border-[#333842] flex items-center justify-center bg-[#2c313a] text-white hover:bg-[#3a404c]"
             title={isFs ? "Exit fullscreen" : "Enter fullscreen"}
           >
             {isFs ? <Minimize size={14} /> : <Maximize size={14} />}
