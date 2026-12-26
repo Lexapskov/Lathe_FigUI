@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Maximize, Minimize } from "lucide-react";
 import { parseSketchGcode, CamSegment } from "../lib/sketchCamParser";
 
 interface NCeditModalProps {
@@ -553,7 +553,7 @@ export function NCeditModal({
             className={`p-1.5 rounded border border-[#333842] flex items-center justify-center ${isFs ? "bg-[#61afef] text-black" : "bg-[#2c313a] text-white hover:bg-[#3a404c]"}`}
             title={isFs ? "Exit fullscreen" : "Enter fullscreen"}
           >
-            {isFs ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {isFs ? <Minimize size={14} /> : <Maximize size={14} />}
           </button>
           <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]" title="Close">X</button>
         </div>
