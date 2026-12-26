@@ -11,7 +11,7 @@ const _KEEP_I18N_KEYS = [
 void _KEEP_I18N_KEYS
 
 export function CollapsibleOverrides({ isTablet = false }: { isTablet?: boolean }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
 
   return (
     <div className="panel flex flex-col shrink-0 overflow-hidden">
