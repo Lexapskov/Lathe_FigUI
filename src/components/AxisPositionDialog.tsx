@@ -67,7 +67,7 @@ export function AxisPositionDialog({ axis, mode, value, units, isTablet = false,
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}
     onKeyDown={event => { event.stopPropagation(); if (event.key === 'Enter' && event.target === inputRef.current) event.preventDefault() }}
-    className={`m-auto w-[calc(100%-2rem)] ${isTablet ? 'max-w-xl' : 'max-w-xs'} max-h-[calc(100svh-2rem)] overflow-y-auto rounded-xl border border-border bg-surface p-4 text-text-primary shadow-2xl backdrop:bg-black/60`}>
+    className={`w-[calc(100%-2rem)] ${isTablet ? 'm-auto max-w-xl' : 'mt-14 mb-auto mx-auto max-w-xs'} max-h-[calc(100svh-2rem)] overflow-y-auto rounded-xl border border-border bg-surface p-4 text-text-primary shadow-2xl backdrop:bg-black/60`}>
     <div className="flex items-center justify-between gap-2 mb-3">
       <div>
         <h2 id="axis-position-title" className={`font-semibold ${isTablet ? 'text-2xl' : 'text-lg'}`}>{axis} {__uiText("components.AxisPositionDialog.position.1", "position")}</h2>
