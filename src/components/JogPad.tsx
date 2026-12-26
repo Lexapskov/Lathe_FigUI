@@ -285,7 +285,7 @@ function useHoldJog(
         const s = Math.abs(step) || 1
         const dir = total >= 0 ? 1 : -1
         const taps = Math.max(1, Math.round(Math.abs(total) / s))
-        const firstGrid = dir > 0 ? (Math.floor((baseW + 1e-4) / s) + 1) * s : (Math.ceil((baseW - 1e-4) / s) - 1) * s
+        const nearestGrid = Math.round(baseW / s) * s; const onGrid = Math.abs(baseW - nearestGrid) <= Math.max(0.002, s * 0.15); const firstGrid = onGrid ? (nearestGrid + dir * s) : (dir > 0 ? Math.ceil(baseW / s) * s : Math.floor(baseW / s) * s)
         const targetW = Number((firstGrid + dir * (taps - 1) * s).toFixed(4))
         prev.target = targetW; prev.ts = Date.now(); prev.dir = dirSign
         sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
