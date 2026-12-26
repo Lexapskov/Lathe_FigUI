@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Maximize, Minimize } from "lucide-react";
+import { uiText as __uiText } from "../lib/i18n";
 import { parseSketchGcode, CamSegment } from "../lib/sketchCamParser";
 
 interface NCeditModalProps {
@@ -359,7 +360,7 @@ export function NCeditModal({
   };
 
   const handleSaveCtrl = async () => {
-    const raw = window.prompt("Save to controller (.nc will be added):", baseName);
+    const raw = window.prompt(__uiText("components.NCeditModal.prompt_save.1", "Save to controller (.nc will be added):"), baseName);
     if (raw === null) return;
     const clean = raw.trim().replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
     setBaseName(clean);
@@ -369,7 +370,7 @@ export function NCeditModal({
       await onSaveToController(targetName, code);
       setDirty(false);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed to save file");
+      alert(e instanceof Error ? e.message : __uiText("components.NCeditModal.save_failed.1", "Failed to save file"));
     } finally {
       setSaving(false);
     }
@@ -386,7 +387,7 @@ export function NCeditModal({
   };
 
   const handleRequestClose = () => {
-    if (dirty && !window.confirm("Discard unsaved changes in NCedit?")) return;
+    if (dirty && !window.confirm(__uiText("components.NCeditModal.discard_confirm.1", "Discard unsaved changes in NCedit?"))) return;
     onClose();
   };
 
@@ -474,55 +475,55 @@ export function NCeditModal({
   };
 
   const cmdKeys = [
-    { label: "M3", sub: "sp. on", act: () => insCmd("M3", "spindle CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G90", sub: "abs", act: () => insCmd("G90", "abs"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G0", sub: "rapid", act: () => insCmd("G0", "rapid"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G1", sub: "feed", act: () => insCmd("G1", "linear"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "M5", sub: "sp. off", act: () => insCmd("M5", "spindle stop"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G91", sub: "inc", act: () => insCmd("G91", "inc"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "I", sub: "arc X", act: () => insAx("I"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "X", sub: isDiamMode ? "diam" : "rad", act: () => insAx("X"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "M30", sub: "end", act: () => insCmd("M30", "end prog"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G2", sub: "arc CW", act: () => insCmd("G2", "arc CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "K", sub: "arc Z", act: () => insAx("K"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "Z", sub: "length", act: () => insAx("Z"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "M0", sub: "pause", act: () => insCmd("M0", "pause"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G3", sub: "arc CCW", act: () => insCmd("G3", "arc CCW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "F", sub: "feed", act: () => insAx("F"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "R", sub: "radius", act: () => insAx("R"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "M3", sub: __uiText("components.NCeditModal.key_sp_on.1", "sp. on"), act: () => insCmd("M3", "spindle CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G90", sub: __uiText("components.NCeditModal.key_abs.1", "abs"), act: () => insCmd("G90", "abs"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G0", sub: __uiText("components.NCeditModal.key_rapid.1", "rapid"), act: () => insCmd("G0", "rapid"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G1", sub: __uiText("components.NCeditModal.key_linear.1", "feed"), act: () => insCmd("G1", "linear"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "M5", sub: __uiText("components.NCeditModal.key_sp_off.1", "sp. off"), act: () => insCmd("M5", "spindle stop"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G91", sub: __uiText("components.NCeditModal.key_inc.1", "inc"), act: () => insCmd("G91", "inc"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "I", sub: __uiText("components.NCeditModal.key_arc_x.1", "arc X"), act: () => insAx("I"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "X", sub: isDiamMode ? __uiText("components.NCeditModal.key_diam.1", "diam") : __uiText("components.NCeditModal.key_rad.1", "rad"), act: () => insAx("X"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "M30", sub: __uiText("components.NCeditModal.key_end.1", "end"), act: () => insCmd("M30", "end prog"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G2", sub: __uiText("components.NCeditModal.key_arc_cw.1", "arc CW"), act: () => insCmd("G2", "arc CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "K", sub: __uiText("components.NCeditModal.key_arc_z.1", "arc Z"), act: () => insAx("K"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "Z", sub: __uiText("components.NCeditModal.key_length.1", "length"), act: () => insAx("Z"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "M0", sub: __uiText("components.NCeditModal.key_pause.1", "pause"), act: () => insCmd("M0", "pause"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "G3", sub: __uiText("components.NCeditModal.key_arc_ccw.1", "arc CCW"), act: () => insCmd("G3", "arc CCW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
+    { label: "F", sub: __uiText("components.NCeditModal.key_feed.1", "feed"), act: () => insAx("F"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "R", sub: __uiText("components.NCeditModal.key_radius.1", "radius"), act: () => insAx("R"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#181a1f] text-[#abb2bf] h-[100dvh] max-h-[100dvh] overflow-hidden select-none">
       <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5 bg-[#21252b] border-b border-[#333842] text-xs shrink-0">
         <label className="px-2 py-1 rounded bg-[#2c313a] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
-          [+] Photo
+          {__uiText("components.NCeditModal.btn_photo.1", "[+] Photo")}
           <input type="file" accept="image/*" className="hidden" onClick={() => { wasFsRef.current = !!document.fullscreenElement; }} onChange={handleImgUpload} />
         </label>
         <button
           onClick={() => setMode("zero")}
           className={`px-2 py-1 rounded border border-[#333842] ${mode === "zero" ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
         >
-          Set Z0 X0
+          {__uiText("components.NCeditModal.btn_zero.1", "Set Z0 X0")}
         </button>
         <button
           onClick={() => setMode("pan")}
           className={`px-2 py-1 rounded border border-[#333842] ${mode === "pan" ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
         >
-          Pan
+          {__uiText("components.NCeditModal.btn_pan.1", "Pan")}
         </button>
         <div className="flex items-center gap-1 bg-[#181a1f] px-1.5 py-0.5 rounded border border-[#333842]">
-          <span>Scale:</span>
+          <span>{__uiText("components.NCeditModal.lbl_scale.1", "Scale:")}</span>
           <input type="range" min="1" max="200" step="0.5" value={pxMm} onChange={(e) => setPxMm(parseFloat(e.target.value))} className="w-28 sm:w-44 accent-[#61afef]" />
           <span className="w-8 text-right font-mono">{pxMm.toFixed(1)}</span>
         </div>
         <div className="flex items-center gap-1 bg-[#181a1f] px-1.5 py-0.5 rounded border border-[#333842]">
-          <span>Photo:</span>
+          <span>{__uiText("components.NCeditModal.lbl_photo.1", "Photo:")}</span>
           <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} className="w-16 sm:w-24 accent-[#61afef]" />
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           <label className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
-            Open .NC
+            {__uiText("components.NCeditModal.btn_open.1", "Open .NC")}
             <input
               type="file"
               accept=".nc,.gcode,.txt"
@@ -544,18 +545,18 @@ export function NCeditModal({
               }}
             />
           </label>
-          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">Unld .NC</button>
+          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">{__uiText("components.NCeditModal.btn_unload.1", "Unld .NC")}</button>
           <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-[#2b4c3f] text-[#98c379] font-semibold border border-[#3d5c46]">
-            {saving ? "Saving..." : "Save .NC"}
+            {saving ? __uiText("components.NCeditModal.btn_saving.1", "Saving...") : __uiText("components.NCeditModal.btn_save.1", "Save .NC")}
           </button>
           <button
             onClick={toggleFs}
             className="p-1.5 rounded border border-[#333842] flex items-center justify-center bg-[#2c313a] text-white hover:bg-[#3a404c]"
-            title={isFs ? "Exit fullscreen" : "Enter fullscreen"}
+            title={isFs ? __uiText("components.NCeditModal.tip_exit_fs.1", "Exit fullscreen") : __uiText("components.NCeditModal.tip_enter_fs.1", "Enter fullscreen")}
           >
             {isFs ? <Minimize size={14} /> : <Maximize size={14} />}
           </button>
-          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]" title="Close">X</button>
+          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]" title={__uiText("components.NCeditModal.tip_close.1", "Close")}>X</button>
         </div>
       </div>
 
@@ -570,10 +571,10 @@ export function NCeditModal({
               <button onClick={toggleXMode} className={`px-2 py-0.5 rounded border border-[#333842] font-bold text-xs ${isDiamMode ? "bg-[#61afef] text-black" : "bg-[#2c313a] text-white"}`}>
                 {isDiamMode ? "X Ø" : "X R"}
               </button>
-              <span>Mode: <b className="text-[#abb2bf]">{isDiamMode ? "G7 (Diameter)" : "G8 (Radius)"}</b></span>
-              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-[#333842] text-[11px] ${sysKbd ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-[#abb2bf]"}`}>Keyboard</button>
+              <span>{__uiText("components.NCeditModal.lbl_mode.1", "Mode:")} <b className="text-[#abb2bf]">{isDiamMode ? __uiText("components.NCeditModal.mode_g7.1", "G7 (Diameter)") : __uiText("components.NCeditModal.mode_g8.1", "G8 (Radius)")}</b></span>
+              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-[#333842] text-[11px] ${sysKbd ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-[#abb2bf]"}`}>{__uiText("components.NCeditModal.btn_kbd.1", "Keyboard")}</button>
             </div>
-            <span className={lineLen > 70 ? "text-[#e06c75] font-bold" : ""}>Line: {lineLen} / 70</span>
+            <span className={lineLen > 70 ? "text-[#e06c75] font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
           </div>
 
           <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_30%] min-h-[75px] bg-[#14161a] text-[#e5c07b] border border-[#333842] rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
@@ -591,7 +592,7 @@ export function NCeditModal({
               {["7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "."].map((ch) => (
                 <button key={ch} onClick={() => insRaw(ch)} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-sm flex items-center justify-center active:scale-95">{ch}</button>
               ))}
-              <button onClick={() => insRaw(" ")} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-xs flex items-center justify-center active:scale-95">Space</button>
+              <button onClick={() => insRaw(" ")} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-xs flex items-center justify-center active:scale-95">{__uiText("components.NCeditModal.key_space.1", "Space")}</button>
               <button onClick={bsCode} className="rounded border border-[#633b3b] bg-[#472b2b] text-[#e06c75] font-semibold text-xs flex items-center justify-center active:scale-95">DEL</button>
               <button onClick={newLn} className="rounded border border-[#3d5c46] bg-[#2d4233] text-[#98c379] font-semibold text-xs flex items-center justify-center active:scale-95">ENT</button>
             </div>

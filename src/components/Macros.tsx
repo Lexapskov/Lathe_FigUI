@@ -457,7 +457,7 @@ function NamePrompt({ onConfirm, onClose }: NamePromptProps) {
               }`}
               onClick={() => setTarget('ESP')}
             >
-              <Server size={13} /> {__uiText("components.Macros.internal.1", "Internal")}
+              <Server size={13} /> {__uiText("components.Macros.internal.2", "Internal")}
             </button>
             <button
               type="button"
@@ -468,7 +468,7 @@ function NamePrompt({ onConfirm, onClose }: NamePromptProps) {
               }`}
               onClick={() => setTarget('SD')}
             >
-              <HardDrive size={13} /> {__uiText("components.Macros.sd_card.1", "SD Card")}
+              <HardDrive size={13} /> {__uiText("components.Macros.sd_card.2", "SD Card")}
             </button>
           </div>
         </div>
