@@ -241,8 +241,8 @@ export function DRO({
   function zeroAxis(axis: string) { if (axis === 'X' || axis === 'Z') sendRaw('$DRO/Zero=' + axis + '=0'); sendRaw('G10 L20 P0 ' + axis + '0') }
   function zeroAll() { sendRaw('$DRO/Zero=ALL'); sendRaw('G92.1'); sendRaw('G10 L20 P0 X0 Z0') }
   function goToZeroAll() {
-    const fx = loadPersistedJogFeed(...jogFeedKeyForAxis('X'))
-    const fz = loadPersistedJogFeed(...jogFeedKeyForAxis('Z'))
+    const [kx, dx] = jogFeedKeyForAxis('X'); const fx = loadPersistedJogFeed(kx, dx)
+    const [kz, dz] = jogFeedKeyForAxis('Z'); const fz = loadPersistedJogFeed(kz, dz)
     setPendingAxisAction({ kind: 'move', axis: HOME_ALL_ACTION_AXIS })
     setPendingAxisActionStarted(false)
     sendRaw(`G90 G21 G1 X0 Z0 F${Math.min(fx, fz)}`)
