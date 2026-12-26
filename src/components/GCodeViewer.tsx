@@ -268,17 +268,19 @@ function getAxisEnvelopeFromMachineRange(machineMin: number | undefined, machine
 }
 
 function getBedEnvelope(settings: ControllerSettings, status: MachineStatus): BedEnvelope | null {
-  const { maxTravelX, maxTravelY, homingDirInvert = 0 } = settings
-  if (maxTravelX == null || maxTravelY == null) return null
+  const { maxTravelX, maxTravelZ, homingDirInvert = 0 } = settings
+  if (maxTravelX == null || maxTravelZ == null) return null
 
+  const zEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinZ, settings.machineMaxZ, status.wco.z)
   const xEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinX, settings.machineMaxX, status.wco.x)
-  const yEnvelope = getAxisEnvelopeFromMachineRange(settings.machineMinY, settings.machineMaxY, status.wco.y)
+  const xOrigin = xEnvelope?.origin ?? getAxisEnvelopeOrigin(status.wco.x, maxTravelX, homingDirInvert, 1)
+  const xSize = xEnvelope?.size ?? maxTravelX
 
   return {
-    originX: xEnvelope?.origin ?? getAxisEnvelopeOrigin(status.wco.x, maxTravelX, homingDirInvert, 1),
-    originY: yEnvelope?.origin ?? getAxisEnvelopeOrigin(status.wco.y, maxTravelY, homingDirInvert, 2),
-    width: xEnvelope?.size ?? maxTravelX,
-    height: yEnvelope?.size ?? maxTravelY,
+    originX: zEnvelope?.origin ?? getAxisEnvelopeOrigin(status.wco.z, maxTravelZ, homingDirInvert, 4),
+    originY: -(xOrigin + xSize),
+    width: zEnvelope?.size ?? maxTravelZ,
+    height: xSize,
   }
 }
 
@@ -545,7 +547,7 @@ function drawSegment(
     if (arc.fullCircle && clampedFraction >= 0.999999) {
       ctx.arc(sx, sy, arc.r * t.scale, 0, TAU)
     } else {
-      ctx.arc(sx, sy, arc.r * t.scale, -startAngle, -endAngle, !seg.cw)
+      ctx.arc(sx, sy, arc.r * t.scale, startAngle, endAngle, seg.cw)
     }
     ctx.stroke()
 
@@ -1323,7 +1325,7 @@ function findLastSegmentAtOrBeforeSourceLine(segments: SegmentTable, sourceLine:
   return result
 }
 
-function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, t: Transform, units: Units) {
+function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, t: Transform, units: Units, xDiameter = false) {
   const mmPerPx = 1 / t.scale
   const displayPerPx = mmToDisplay(mmPerPx, units)
   const rawSpacing = 80 * displayPerPx
@@ -1361,7 +1363,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, t: Transf
     ctx.lineTo(w, py)
     ctx.stroke()
     ctx.textAlign = 'left'
-    ctx.fillText(fmtNum(mmVal, units), 3, py - 2)
+    ctx.fillText(fmtNum(xDiameter ? mmVal * 2 : mmVal, units), 3, py - 2)
   }
 }
 
@@ -2510,6 +2512,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
   const controllerSettings = useMachineStore(s => s.controllerSettings)
   const units = useMachineStore(s => s.units)
+  const xDiameterMode = useMachineStore(s => s.xDiameterMode)
   const senderPhase = useGCodeSenderStore(s => s.phase)
   const senderJobId = useGCodeSenderStore(s => s.jobId)
   const senderShowRuntimeEstimate = useGCodeSenderStore(s => s.showRuntimeEstimate)
@@ -2729,7 +2732,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   function fitToView(m?: GCodeModel | null) {
     const mdl = m === undefined ? model : m
     const machineStore = useMachineStore.getState()
-    const { maxTravelX: bedW, maxTravelY: bedH } = machineStore.controllerSettings
+    const { maxTravelZ: bedW, maxTravelX: bedH } = machineStore.controllerSettings
     if (!mdl && (bedW == null || bedH == null)) return
 
     if (is3D) {
@@ -3137,7 +3140,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
 
       if (needsFitRef.current && w > 1 && h > 1) {
         const machineStore = useMachineStore.getState()
-        const bedReady = machineStore.controllerSettings.maxTravelX != null && machineStore.controllerSettings.maxTravelY != null
+        const bedReady = machineStore.controllerSettings.maxTravelX != null && machineStore.controllerSettings.maxTravelZ != null
         if (modelRef.current || bedReady) {
           needsFitRef.current = false
           fitToView(modelRef.current)
@@ -3149,7 +3152,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
 
       ctx.clearRect(0, 0, w, h)
 
-      drawGrid(ctx, w, h, t, units)
+      drawGrid(ctx, w, h, t, units, useMachineStore.getState().xDiameterMode)
 
       drawOrigin(ctx, t)
 
@@ -3250,7 +3253,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
 
   function centerOnRunningTool() {
     if (!isRunning || !showTool) return
-    centerViewOn(status.wpos.x, status.wpos.y)
+    centerViewOn(status.wpos.z, -status.wpos.x)
     scheduleRender()
   }
 
@@ -3274,7 +3277,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   }
 
   useEffect(() => {
-    if (!model && controllerSettings.maxTravelX != null && controllerSettings.maxTravelY != null) {
+    if (!model && controllerSettings.maxTravelX != null && controllerSettings.maxTravelZ != null) {
       needsFitRef.current = true
       scheduleRender()
     }
@@ -3373,8 +3376,8 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
 
     // Leave the view alone while a 2D drag is in progress; the drag rebuilds the offset from where it started.
     if (viewerPanelMode !== 'camera' && isRunning && autoFollow && showTool && !dragRef.current) {
-      if (followMode === 'center') centerViewOn(status.wpos.x, status.wpos.y)
-      else ensureToolVisible(status.wpos.x, status.wpos.y)
+      if (followMode === 'center') centerViewOn(status.wpos.z, -status.wpos.x)
+      else ensureToolVisible(status.wpos.z, -status.wpos.x)
     }
     scheduleRender()
   }, [
