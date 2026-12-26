@@ -1643,9 +1643,9 @@ export function TabletJogPad({
             </button>
           )}
           <div className={jogClusterClass} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-            {!continuous && units === "mm"
-              ? <FineJogButton fine={fineJog} active={!continuous && stepIdx === 0} label={String(steps[0])} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine font-mono" />
-              : <div aria-hidden="true" />}
+            <div aria-hidden="true" />
+            <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
+            }
             <button {...tabletJogPointerHandlers(startXm, stopXm, continuous)} className="jog-cluster-btn text-danger">X-</button>
             <div aria-hidden="true" />
             <button {...tabletJogPointerHandlers(startZm, stopZm, continuous)} className="jog-cluster-btn text-info">Z-</button>
