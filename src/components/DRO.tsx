@@ -290,7 +290,7 @@ export function DRO({
     <div className={`panel flex flex-col ${topBandLayout ? 'h-full' : ''}`}>
       <div dir="ltr" className={`panel-header justify-start gap-2.5 shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
-        <GCodeModesRow isTablet={isTablet} />
+        <GCodeModesRow />
       </div>
 
       {/* Feed / Spindle readout */}
@@ -573,7 +573,7 @@ const MODE_TOOLTIPS: Record<string, string> = {
   M7: __uiText("components.DRO.mode_tooltip.43", "Mist coolant"), M8: __uiText("components.DRO.mode_tooltip.44", "Flood coolant"), M9: __uiText("components.DRO.mode_tooltip.45", "Coolant off"),
 }
 
-function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
+function GCodeModesRow() {
   const modes = useMachineStore(s => s.status.gcodeModes)
   if (!modes) return null
 
