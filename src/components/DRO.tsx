@@ -349,6 +349,35 @@ export function DRO({
         </div>
       </div>
 
+      {/* Feed / Spindle readout */}
+      <div dir="ltr" className={`border-b border-border px-3 flex justify-between font-mono text-text-muted shrink-0 ${
+        topBandLayout ? 'py-0.5' : isTablet ? 'py-2' : 'py-1'
+      } ${tabletFooterTextSize}`}>
+        <div className="flex items-center gap-1.5">
+          <span>F</span>
+          <span className="text-text-primary">{formatFeedRate(status.feed, units)}</span>
+          <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>{droFeedUnitLabel(units)}</span>
+        </div>
+        <button
+          type="button"
+          onClick={toggleXDiameterMode}
+          title={xDiameterMode ? "Режим диаметра (X × 2). Нажмите для переключения на радиус" : "Режим радиуса (X × 1). Нажмите для переключения на диаметр"}
+          className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
+            xDiameterMode
+              ? "bg-accent/20 border-accent text-accent"
+              : "bg-elevated border-border text-text-muted hover:text-text-primary"
+          }`}
+        >
+          {xDiameterMode ? "X: Ø" : "X: R"}
+        </button>
+        <div className="flex items-center gap-1.5">
+          <span>S</span>
+          <span className="text-text-primary">{status.spindle}</span>
+          <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>rpm</span>
+        </div>
+      </div>
+
+      {!topBandLayout && <GCodeModesRow isTablet={isTablet} />}
       {/* Axis rows – compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {visibleCols.length > 1 && (
@@ -535,35 +564,6 @@ export function DRO({
         </div>
       )}
 
-      {/* Feed / Spindle readout */}
-      <div dir="ltr" className={`border-t border-border px-3 flex justify-between font-mono text-text-muted shrink-0 ${
-        topBandLayout ? 'py-0.5' : isTablet ? 'py-2' : 'py-1'
-      } ${tabletFooterTextSize}`}>
-        <div className="flex items-center gap-1.5">
-          <span>F</span>
-          <span className="text-text-primary">{formatFeedRate(status.feed, units)}</span>
-          <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>{droFeedUnitLabel(units)}</span>
-        </div>
-        <button
-          type="button"
-          onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Режим диаметра (X × 2). Нажмите для переключения на радиус" : "Режим радиуса (X × 1). Нажмите для переключения на диаметр"}
-          className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
-            xDiameterMode
-              ? "bg-accent/20 border-accent text-accent"
-              : "bg-elevated border-border text-text-muted hover:text-text-primary"
-          }`}
-        >
-          {xDiameterMode ? "X: Ø" : "X: R"}
-        </button>
-        <div className="flex items-center gap-1.5">
-          <span>S</span>
-          <span className="text-text-primary">{status.spindle}</span>
-          <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>rpm</span>
-        </div>
-      </div>
-
-      {!topBandLayout && <GCodeModesRow isTablet={isTablet} />}
       {axisEditor && <AxisPositionDialog {...axisEditor} isTablet={isTablet} disabled={axisEntryDisabled} onAction={applyAxisPosition} onClose={() => setAxisEditor(null)} />}
     </div>
   )
