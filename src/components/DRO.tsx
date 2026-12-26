@@ -378,7 +378,6 @@ export function DRO({
       </div>
 
       {!topBandLayout && <GCodeModesRow isTablet={isTablet} />}
-      {status.gcodeModes && <GCodeModesRow isTablet={isTablet} />}
       {/* Axis rows – compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {visibleCols.length > 1 && (
