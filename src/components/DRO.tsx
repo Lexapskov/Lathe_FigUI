@@ -1,7 +1,7 @@
 import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
-import { useMachineStore, activePosition } from '../store'
+import { useMachineStore } from '../store'
 import { sendRaw, sendRealtime, sendSilentAlarmQuery } from '../lib/ws'
 import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
 import { clearMachineAlarm } from '../lib/alarm'
@@ -125,7 +125,6 @@ export function DRO({
   }
   const displayCoord = (ax: string, val: number) => (ax === "X" && xDiameterMode ? val * 2 : val)
   const workOriginRef = useRef<HTMLDivElement>(null)
-  const pos = activePosition(status, positionMode)
   const isPortrait = useIsPortrait()
   const topBandLayout = layout === 'topBand'
   const tightLayout = topBandLayout
