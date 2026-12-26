@@ -377,33 +377,6 @@ export function DRO({
               </button>
             )}
             {!shouldHideMotionControls && (
-              pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'move' ? (
-                <button
-                  className={`shrink-0 flex items-center justify-center rounded-sm
-                             border border-danger/50 text-danger bg-danger/10
-                             hover:bg-danger/15 transition-all duration-100 ${tabletBtnSize}`}
-                  onClick={cancelPendingAxisAction}
-                  title={formatUi(__uiText("components.DRO.dynamic.7", "Cancel {v0} move"), { v0: ax })}
-                >
-                  <Square size={tabletIconSize} className="fill-current" />
-                </button>
-              ) : (
-                <button
-                  className={`shrink-0 flex items-center justify-center gap-0.5 rounded-sm
-                             border border-border text-text-muted
-                             hover:text-accent hover:border-accent/50 hover:bg-accent/5
-                             disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border disabled:hover:bg-transparent
-                             transition-all duration-100 ${tabletBtnSize}`}
-                  onClick={() => goToZero(ax)}
-                  title={formatUi(__uiText("components.DRO.dynamic.12", "Go to {v0} zero"), { v0: ax })}
-                  disabled={areAxisButtonsDisabled}
-                >
-                  <ArrowRightToLine size={tabletIconSize} />
-                  <span className={`font-mono ${isTablet ? 'text-lg' : 'text-[11px]'}`}>0</span>
-                </button>
-              )
-            )}
-            {!shouldHideMotionControls && (
               pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'home' ? (
                 <button
                   className={`shrink-0 flex items-center justify-center rounded-sm
@@ -430,7 +403,34 @@ export function DRO({
                 </button>
               )
             )}
-          </div>
+{!shouldHideMotionControls && (
+              pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'move' ? (
+                <button
+                  className={`shrink-0 flex items-center justify-center rounded-sm
+                             border border-danger/50 text-danger bg-danger/10
+                             hover:bg-danger/15 transition-all duration-100 ${tabletBtnSize}`}
+                  onClick={cancelPendingAxisAction}
+                  title={formatUi(__uiText("components.DRO.dynamic.7", "Cancel {v0} move"), { v0: ax })}
+                >
+                  <Square size={tabletIconSize} className="fill-current" />
+                </button>
+              ) : (
+                <button
+                  className={`shrink-0 flex items-center justify-center gap-0.5 rounded-sm
+                             border border-border text-text-muted
+                             hover:text-accent hover:border-accent/50 hover:bg-accent/5
+                             disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border disabled:hover:bg-transparent
+                             transition-all duration-100 ${tabletBtnSize}`}
+                  onClick={() => goToZero(ax)}
+                  title={formatUi(__uiText("components.DRO.dynamic.12", "Go to {v0} zero"), { v0: ax })}
+                  disabled={areAxisButtonsDisabled}
+                >
+                  <ArrowRightToLine size={tabletIconSize} />
+                  <span className={`font-mono ${isTablet ? 'text-lg' : 'text-[11px]'}`}>0</span>
+                </button>
+              )
+            )}
+                      </div>
           )
         })}
       </div>
