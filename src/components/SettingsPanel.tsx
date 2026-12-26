@@ -1,4 +1,4 @@
-﻿declare const __LATHE_UI_VERSION__: string;
+declare const __LATHE_UI_VERSION__: string;
 import { uiText as __uiText, uiPlural as __uiPlural, formatUi } from '../lib/i18n'
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
@@ -2155,7 +2155,7 @@ export function SettingsPanel({
           </span>
           <span>
             <span className="text-text-dim">{__uiText("components.SettingsPanel.axes.1", "Axes")} </span>
-            <span className="text-text-primary font-mono">{espInfo.axes}</span>
+            <span className="text-text-primary font-mono">{settings.length > 0 ? new Set(settings.map(s => s.P.split('/').filter(Boolean)).filter(p => p[0] === 'axes' && p[1]?.length === 1 && !(p[1].toLowerCase() === 'y' && settings.some(m => /^\/?axes\/y\/motor0\/null_motor/i.test(m.P)))).map(p => p[1].toLowerCase())).size || espInfo.axes : espInfo.axes}</span>
           </span>
         </div>
       )}
