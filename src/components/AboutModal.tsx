@@ -460,7 +460,7 @@ export function AboutModal({ onClose }: Props) {
                 rel="noopener noreferrer"
                 className="text-accent underline hover:brightness-125"
               >
-                FigUI v{CURRENT_VERSION}
+                Lathe_FigUI v{CURRENT_VERSION}
               </a>
             </div>
             {espInfo?.version && (
@@ -641,7 +641,7 @@ export function AboutModal({ onClose }: Props) {
 
           {/* Footer */}
           <div className="px-5 py-3 border-t border-border text-center text-[11px] text-text-dim">
-            {__uiText("components.AboutModal.coverage.2", "© 2026 Figamore & FluidNC Contributors")}
+            © 2026 Lexapskov (Lathe_FigUI) · {__uiText("components.AboutModal.coverage.2", "© 2026 Figamore & FluidNC Contributors")}
           </div>
         </div>
       </div>
