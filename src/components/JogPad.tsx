@@ -1598,7 +1598,7 @@ export function TabletJogPad({
             >
               {s}
             </button>
-          ))}
+          )})}
           <button
             className={`${stepBtnClass} ${continuous ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
             aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")}
