@@ -280,14 +280,14 @@ function useHoldJog(
         const curW = axis === 'X' ? st.wpos.x : axis === 'Z' ? st.wpos.z : axis === 'Y' ? st.wpos.y : 0
         const isXDiam = axis === 'X' && localStorage.getItem('lathe.xDiameterMode') === 'true'
         const curDispW = isXDiam ? curW * 2 : curW
-        const prev = (tapAccumState[axis] as { target?: number; ts?: number })
-        const baseW = (st.state !== 'Idle' && prev.target != null && Date.now() - (prev.ts ?? 0) < 3000) ? prev.target : curDispW
+        const prev = (tapAccumState[axis] as { target?: number; ts?: number; dir?: number }); const dirSign = total >= 0 ? 1 : -1
+        const baseW = (st.state !== 'Idle' && prev.target != null && prev.dir === dirSign && Date.now() - (prev.ts ?? 0) < 1500) ? prev.target : curDispW
         const s = Math.abs(step) || 1
         const dir = total >= 0 ? 1 : -1
         const taps = Math.max(1, Math.round(Math.abs(total) / s))
         const firstGrid = dir > 0 ? (Math.floor((baseW + 1e-4) / s) + 1) * s : (Math.ceil((baseW - 1e-4) / s) - 1) * s
         const targetW = Number((firstGrid + dir * (taps - 1) * s).toFixed(4))
-        prev.target = targetW; prev.ts = Date.now()
+        prev.target = targetW; prev.ts = Date.now(); prev.dir = dirSign
         sendRaw('G90 G21 G1 ' + axis + targetW + ' F' + feed)
       }
     }, 150)
@@ -1539,7 +1539,7 @@ export function TabletJogPad({
     setFineJog(!fineJog)
   }
 
-  const xCmdStep = axisStepToCommand(stepSize, 'X', units)
+  const xCmdStep = units === 'in' ? displayToMm(stepSize, 'in') : stepSize
   const zCmdStep = axisStepToCommand(stepSize, 'Z', units)
   const { start: startXp, stop: stopXp } = useHoldJog('X', 1, xyFeed, xCmdStep, continuous, jogDisabled)
   const { start: startXm, stop: stopXm } = useHoldJog('X', -1, xyFeed, xCmdStep, continuous, jogDisabled)
