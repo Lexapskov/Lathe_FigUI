@@ -326,23 +326,23 @@ export function DRO({
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
             className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
-            onClick={goToZeroAll}
-            title="Return all axes to work zero (X0 Z0)"
-            disabled={areAxisButtonsDisabled}
-          >
-            <ArrowRightToLine size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
-            0 All
-          </button>
-        )}
-        {!shouldHideMotionControls && !isHomeAllPending && (
-          <button
-            className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
             onClick={homeAll}
             title={__uiText("components.DRO.home_all_axes.1", "Home all axes")}
             disabled={areAxisButtonsDisabled}
           >
             <Home size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
             {__uiText("components.DRO.home_all.1", "Home All")}
+          </button>
+        )}
+        {!shouldHideMotionControls && !isHomeAllPending && (
+          <button
+            className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
+            onClick={goToZeroAll}
+            title="Return all axes to work zero (X0 Z0)"
+            disabled={areAxisButtonsDisabled}
+          >
+            <ArrowRightToLine size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
+            0 All
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
