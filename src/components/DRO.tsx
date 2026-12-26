@@ -303,14 +303,7 @@ export function DRO({
       <div dir="ltr" className={`panel-header justify-between shrink-0 ${tightLayout ? 'flex-wrap gap-y-1 py-1.5' : ''}`}>
         <span className={`font-bold ${tightLayout ? 'text-base' : 'text-lg'}`}>{__uiText("components.DRO.position.1", "Position")}</span>
         <div className={`flex items-center ${tightLayout ? 'flex-wrap justify-end' : ''}`}>
-          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}>
-          <div className="segmented-control min-w-0 normal-case tracking-normal">
-            {(['DPos', 'WPos', 'MPos'] as const).map(m => (
-              <button key={m} type="button" aria-pressed={visibleCols.includes(m)} onClick={() => toggleCol(m)}
-                className={`min-w-0 px-2 whitespace-nowrap ${isTablet && !tightLayout ? 'min-h-9' : ''}`}>{m}</button>
-            ))}
-          </div>
-          <div ref={workOriginRef} className="relative">
+          <div className={`flex items-stretch shrink-0 ${tightLayout ? 'gap-1' : 'gap-1.5'}`}><div className="segmented-control min-w-0 normal-case tracking-normal">{(['DPos', 'WPos', 'MPos'] as const).map(m => (<button key={m} type="button" aria-pressed={visibleCols.includes(m)} onClick={() => toggleCol(m)} className={`min-w-0 px-2 whitespace-nowrap ${isTablet && !tightLayout ? 'min-h-9' : ''}`}>{m}</button>))}</div><div ref={workOriginRef} className="relative">
             <button
               onClick={() => setWorkOriginOpen(open => !open)}
               className={`flex h-full w-full items-center justify-center gap-1 whitespace-nowrap ${tightLayout ? 'px-1.5 py-0.5 text-sm' : 'px-2.5 py-0.5 text-base'} rounded-sm border transition-colors ${
@@ -359,16 +352,11 @@ export function DRO({
       {/* Axis rows – compact */}
       <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {visibleCols.length > 1 && (
-          <div className="flex items-center gap-2 pb-0.5">
-            <span className="w-4 shrink-0" />
+          <div className="flex items-center gap-2 pb-0.5"><span className="w-4 shrink-0" />
             <div className={`flex-1 grid ${visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 text-sm font-mono text-text-muted uppercase tracking-widest`}>
-              {visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}
-              {visibleCols.includes('WPos') && <span className="text-right">W</span>}
-              {visibleCols.includes('MPos') && <span className="text-right">M</span>}
+              {visibleCols.includes('DPos') && <span className="text-right text-accent">D</span>}{visibleCols.includes('WPos') && <span className="text-right">W</span>}{visibleCols.includes('MPos') && <span className="text-right">M</span>}
             </div>
-            {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
-            {!shouldHideMotionControls && <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}><ArrowRightToLine size={tabletIconSize} /><span className="font-mono text-[11px]">0</span></div>}
-            {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
+            {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}{!shouldHideMotionControls && <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}><ArrowRightToLine size={tabletIconSize} /><span className="font-mono text-[11px]">0</span></div>}{!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
           </div>
         )}
         {visibleAxes.map(ax => {
@@ -376,73 +364,11 @@ export function DRO({
           const colSize = singleCol ? tabletCoordSingleSize : tabletCoordBothSize
           return (
           <div key={ax} className={`flex items-center ${topBandLayout ? 'gap-1' : 'gap-2'}`}>
-            <span className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`} style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}>{ax === "X" && xDiameterMode ? "XØ" : ax}</span>
-            <div className={`flex-1 grid ${visibleCols.length === 1 ? 'grid-cols-1' : visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 min-w-0`}>
+            <span className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`} style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}>{ax === "X" && xDiameterMode ? "XØ" : ax}</span>           <div className={`flex-1 grid ${visibleCols.length === 1 ? 'grid-cols-1' : visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 min-w-0`}>
               {visibleCols.includes('DPos') && <span title="DRO Scale position (DPos)" className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden select-none ${colSize}`} style={{ fontWeight: singleCol ? 300 : 400, lineHeight: 1.2, color: 'var(--accent)' }}>{formatAxisCoord(displayCoord(ax, dCoords[ax]), ax, units)}</span>}
               {visibleCols.includes('WPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}>{formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}</button>}
               {visibleCols.includes('MPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'MPos', mCoords[ax])} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: singleCol ? 'var(--text-primary)' : 'var(--text-muted)' }}>{formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}</button>}
             </div>
-                        {!shouldHideMotionControls && (
-              <div className={`shrink-0 invisible flex items-center justify-center gap-0.5 ${tabletBtnSize}`}>
-                <ArrowRightToLine size={tabletIconSize} />
-                <span className={`font-mono ${isTablet ? 'text-lg' : 'text-[11px]'}`}>0</span>
-              </div>
-            )}
-            {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
-          </div>
-        )}
-        {visibleAxes.map(ax => (
-          <div key={ax} className={`flex items-center ${topBandLayout ? 'gap-1' : 'gap-2'}`}>
-            <span
-              className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
-              style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
-            >
-              {ax === "X" && xDiameterMode ? "XØ" : ax}</span>
-            {positionMode === 'Both' ? (
-              <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
-                <span
-                  title="DRO Scale position (DPos)"
-                  className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden select-none ${tabletCoordBothSize}`}
-                  style={{ fontWeight: 400, lineHeight: 1.2, color: 'var(--accent)' }}
-                >
-                  {formatAxisCoord(displayCoord(ax, dCoords[ax]), ax, units)}
-                </span>
-                <button
-                  disabled={axisEntryDisabled}
-                  onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])}
-                  aria-label={formatUi(__uiText("components.DRO.dynamic.1", "Edit {v0} work position"), { v0: ax })}
-                  aria-haspopup="dialog"
-                  title={formatUi(__uiText("components.DRO.dynamic.2", "Set or go to {v0} work position"), { v0: ax })}
-                  className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordBothSize}`}
-                  style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}
-                >
-                  {formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}
-                </button>
-                <button
-                  disabled={axisEntryDisabled}
-                  onClick={() => openAxisEditor(ax, 'MPos', mCoords[ax])}
-                  aria-label={formatUi(__uiText("components.DRO.dynamic.3", "Edit {v0} machine position"), { v0: ax })}
-                  aria-haspopup="dialog"
-                  title={formatUi(__uiText("components.DRO.dynamic.10", "Go to {v0} machine position"), { v0: ax })}
-                  className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordBothSize}`}
-                  style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-muted)' }}
-                >
-                  {formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}
-                </button>
-              </div>
-            ) : (
-              <button
-                disabled={axisEntryDisabled}
-                onClick={() => openAxisEditor(ax, positionMode, coordValues[ax])}
-                aria-label={formatUi(__uiText("components.DRO.dynamic.4", "Edit {v0} {v1} position"), { v0: ax, v1: positionMode === 'WPos' ? __uiText("components.DRO.work_position_kind.1", "work") : __uiText("components.DRO.machine_position_kind.1", "machine") })}
-                aria-haspopup="dialog"
-                title={positionMode === 'WPos' ? formatUi(__uiText("components.DRO.dynamic.5", "Set or go to {v0} work position"), { v0: ax }) : formatUi(__uiText("components.DRO.dynamic.11", "Go to {v0} machine position"), { v0: ax })}
-                className={`flex-1 text-right font-mono tabular-nums tracking-tight rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordSingleSize}`}
-                style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}
-              >
-                {formatAxisCoord(displayCoord(ax, coordValues[ax]), ax, units)}
-              </button>
-            )}
             {!shouldHideMotionControls && (
               <button
                 className={`shrink-0 flex items-center justify-center rounded-sm
