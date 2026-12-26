@@ -1619,7 +1619,7 @@ export function TabletJogPad({
           </div>
         )}
       </div>
-          </div>
+      
     </div>
 
     {/* Feed preset modal */}
