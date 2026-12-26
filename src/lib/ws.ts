@@ -1029,6 +1029,7 @@ export function resumeResponseTraffic() {
 
 
 export async function sendStartupQueries(canContinue: () => boolean = () => true): Promise<boolean> {
+  sendRaw('G18')
   if (!canContinue()) return false
   try {
     const ssText = await sendCommand('$SS')
