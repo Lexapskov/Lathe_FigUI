@@ -22,7 +22,7 @@ interface DroConfig {
   z_b_pin: string;
   z_resolution: string;
   z_invert: boolean;
-  approach_feed: string;
+  x_approach_feed: string; z_approach_feed: string;
 }
 
 const DEFAULT_DRO: DroConfig = {
@@ -34,7 +34,7 @@ const DEFAULT_DRO: DroConfig = {
   z_b_pin: "gpio.38",
   z_resolution: "0.005",
   z_invert: false,
-  approach_feed: "50",
+  x_approach_feed: "30", z_approach_feed: "30",
 };
 function parseDroSection(yaml: string): DroConfig {
   const res: DroConfig = { ...DEFAULT_DRO };
@@ -60,8 +60,8 @@ function parseDroSection(yaml: string): DroConfig {
       if (key === "z_b_pin") res.z_b_pin = val;
       if (key === "z_resolution") res.z_resolution = val;
       if (key === "z_invert") res.z_invert = val === "true";
-      if (key === "approach_feed") res.approach_feed = val;
-      if (key === "approach_feed") res.approach_feed = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val;
     }
   }
   return res;
@@ -78,7 +78,7 @@ function upsertDroSection(yaml: string, cfg: DroConfig): string {
     `  z_b_pin: ${cfg.z_b_pin}`,
     `  z_resolution: ${cfg.z_resolution}`,
     `  z_invert: ${cfg.z_invert}`,
-    `  approach_feed: ${cfg.approach_feed || "50"}`,
+    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`,
   ];
   const lines = yaml.split("\n");
   const start = lines.findIndex((l) => l.trim().startsWith("dro_scales:"));
@@ -191,7 +191,7 @@ try {
           <span className="text-sm text-text-primary">Разрешение (мм/имп)</span>
           <input value={cfg.x_resolution} onChange={(e) => setCfg({ ...cfg, x_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
-        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.x_approach_feed} onChange={(e) => setCfg({ ...cfg, x_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
           <span className="text-sm text-text-primary">Реверс направления X</span>
           <input type="checkbox" checked={cfg.x_invert} onChange={(e) => setCfg({ ...cfg, x_invert: e.target.checked })} className="accent-[var(--accent)]" />
@@ -205,7 +205,7 @@ try {
           <span className="text-sm text-text-primary">Разрешение (мм/имп)</span>
           <input value={cfg.z_resolution} onChange={(e) => setCfg({ ...cfg, z_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
-        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.z_approach_feed} onChange={(e) => setCfg({ ...cfg, x_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
           <span className="text-sm text-text-primary">Реверс направления Z</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
