@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { RefreshCw, Save, Ruler, RotateCcw } from "lucide-react";
+import { RefreshCw, Save, Ruler } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
 import type { FluidNCSetting } from "../types";
 import { activeConfigFile } from "./SettingsPanel";
@@ -105,7 +105,7 @@ export function DroScalesTab({
   settings: FluidNCSetting[];
   onReload: () => void;
 }) {
-  const [cfg, setCfg] = useState<DroConfig>(DEFAULT_DRO); const [trimX, setTrimX] = useState("0.000 / 0.000"); const [trimZ, setTrimZ] = useState("0.000 / 0.000");
+  const [cfg, setCfg] = useState<DroConfig>(DEFAULT_DRO);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -143,7 +143,7 @@ try {
     setMsg("");
     setErr("");
     try {
-      const reply = await sendCommand("$DRO/Status"); const m = reply.match(/DRO X=[^\s]+\s*\(([^)]+)\)\s*Z=[^\s]+\s*\(([^)]+)\)/); if (m) { setTrimX(m[1]); setTrimZ(m[2]); }
+      const reply = await sendCommand("$DRO/Status");
       setMsg(reply.trim());
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Ошибка запроса статуса");
@@ -178,7 +178,7 @@ try {
       {err && <div className="p-3 rounded bg-danger/10 border border-danger/30 text-danger text-sm">{err}</div>}
       {msg && <div className="p-3 rounded bg-ok/10 border border-ok/30 text-ok text-sm font-mono">{msg}</div>}
       <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="flex items-center justify-between py-2"><span className="text-xs font-bold uppercase tracking-wider text-accent">Ось X (Поперечная)</span><span className="text-xs font-mono text-text-muted">Доводчик: <b className="text-text-primary">{trimX}</b> мм</span></div>
+        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Ось X (Поперечная)</div>
         {renderPinSelect("Фаза XA → GPIO", "x_a_pin")}
         {renderPinSelect("Фаза XB → GPIO", "x_b_pin")}
         <div className="flex items-center justify-between py-2 border-b border-border">
@@ -186,12 +186,14 @@ try {
           <input value={cfg.x_resolution} onChange={(e) => setCfg({ ...cfg, x_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
+<div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <label className="flex items-center justify-between py-2.5 cursor-pointer">
           <span className="text-sm text-text-primary">Реверс направления X</span>
           <input type="checkbox" checked={cfg.x_invert} onChange={(e) => setCfg({ ...cfg, x_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
       </div>
             <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="flex items-center justify-between py-2"><span className="text-xs font-bold uppercase tracking-wider text-accent">Ось Z (Продольная)</span><span className="text-xs font-mono text-text-muted">Доводчик: <b className="text-text-primary">{trimZ}</b> мм</span></div>
+        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Ось Z (Продольная)</div>
         {renderPinSelect("Фаза ZA → GPIO", "z_a_pin")}
         {renderPinSelect("Фаза ZB → GPIO", "z_b_pin")}
         <div className="flex items-center justify-between py-2 border-b border-border">
@@ -199,19 +201,20 @@ try {
           <input value={cfg.z_resolution} onChange={(e) => setCfg({ ...cfg, z_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
+<div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <label className="flex items-center justify-between py-2.5 cursor-pointer">
           <span className="text-sm text-text-primary">Реверс направления Z</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
       </div>
 
-      <div className="rounded border border-border bg-elevated/30 px-4 py-1.5 flex items-center justify-between"><span className="text-sm text-text-primary">Подача докатки X/Z (мм/мин)</span><input value={cfg.approach_feed} onChange={(e) => setCfg({ ...cfg, approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
       <div className="flex flex-wrap gap-2 pt-1">
         <button onClick={saveConfig} disabled={saving} className="btn btn-primary flex-1 py-2 text-sm">
           <Save size={14} /> Сохранить в config.yaml
         </button>
         <button onClick={checkStatus} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
-          <Ruler size={14} /> Статус
-        </button><button onClick={() => sendCommand("$DRO/ResetTrim").then(checkStatus)} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-muted hover:text-text-primary"><RotateCcw size={14} /> Сброс</button>
+          <Ruler size={14} /> Статус DRO
+        </button>
       </div>
     </div>
   );
