@@ -185,11 +185,6 @@ export function DRO({
     X: droRaw?.x ?? status.wpos.x, Y: status.wpos.y, Z: droRaw?.z ?? status.wpos.z,
     A: status.wpos.a ?? 0, B: status.wpos.b ?? 0, C: status.wpos.c ?? 0,
   }
-  const coordValues: Record<string, number> = {
-    X: pos.x, Y: pos.y, Z: pos.z,
-    A: pos.a ?? 0, B: pos.b ?? 0, C: pos.c ?? 0,
-  }
-
   const visibleAxes = AXES.slice(0, axes).filter(ax => ax !== 'Y')
   const isJobActive = useMotionControlLock(
     ((status.state === 'Run' && (trackedJob || senderBusy || !!status.sdFilename)) || status.state === 'Hold' || controllerJobStarting || controllerResetPending),
