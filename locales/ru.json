@@ -846,7 +846,7 @@
     "components.CodeEditor.coverage.2":  "Не сохранять",
     "components.GCodeViewer.coverage.1":  "Перезапустить L",
     "components.GCodeViewer.coverage.2":  "Перезапустить L",
-    "components.JogPad.coverage.1":  "РУЧНОЕ ПЕРЕМЕЩЕНИЕ",
+    "components.JogPad.coverage.1":  "ДЖОГ",
     "components.JogPad.coverage.2":  "Непрерывно",
     "components.ProbePanel.coverage.1":  "СТАРТ",
     "components.SettingsPanel.coverage.1":  "У вас последняя версия (",
