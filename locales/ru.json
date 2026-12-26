@@ -86,7 +86,7 @@
   "components.ConfigStudio.disabled.1": "Отключено",
   "components.DRO.position.1": "Позиция",
   "components.DRO.zero_all.1": "⊙ Обнулить всё",
-  "components.DRO.home_all.1": "Референцировать все оси",
+  "components.DRO.home_all.1": "Парковать все",
   "components.DRO.abort_homing.1": "Прервать возврат к нулю",
   "components.DRO.e_stop.1": "Аварийный останов",
   "components.DRO.alarm.1": "Авария",
