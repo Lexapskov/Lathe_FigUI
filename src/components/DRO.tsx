@@ -348,7 +348,7 @@ export function DRO({
                       {origin}
                     </button>
                   )
-                  )`r`n        })}
+                })}
               </div>
             )}
           </div>
@@ -391,7 +391,7 @@ export function DRO({
             {!shouldHideMotionControls && <div className={`shrink-0 invisible ${tabletBtnSize}`} />}
           </div>
         )}
-        {visibleAxes.map(ax => {
+        {visibleAxes.map(ax => (
           <div key={ax} className={`flex items-center ${topBandLayout ? 'gap-1' : 'gap-2'}`}>
             <span
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
@@ -513,7 +513,7 @@ export function DRO({
             )}
           </div>
           )
-          )`r`n        })}
+        })}
       </div>
 
       {/* Action buttons */}
