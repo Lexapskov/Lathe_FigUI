@@ -109,7 +109,7 @@ export function NCeditModal({
 
     const L = 4000;
     ctx.lineWidth = 1.5 / v.z;
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    const isLightTheme = document.documentElement.dataset.theme === "light"; ctx.strokeStyle = isLightTheme ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.45)";
     ctx.setLineDash([8 / v.z, 4 / v.z]);
     ctx.beginPath();
     ctx.moveTo(z.x - L, z.y);
@@ -119,7 +119,7 @@ export function NCeditModal({
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = "#98c379";
+    ctx.fillStyle = isLightTheme ? "#15803d" : "#98c379";
     ctx.font = `bold ${14 / v.z}px sans-serif`;
     ctx.fillText("Z0 X0", z.x + 6 / v.z, z.y - 6 / v.z);
     ctx.fillText("+X", z.x + 6 / v.z, z.y + 60 / v.z);
@@ -475,54 +475,54 @@ export function NCeditModal({
   };
 
   const cmdKeys = [
-    { label: "M3", sub: __uiText("components.NCeditModal.key_sp_on.1", "sp. on"), act: () => insCmd("M3", "spindle CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G90", sub: __uiText("components.NCeditModal.key_abs.1", "abs"), act: () => insCmd("G90", "abs"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G0", sub: __uiText("components.NCeditModal.key_rapid.1", "rapid"), act: () => insCmd("G0", "rapid"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G1", sub: __uiText("components.NCeditModal.key_linear.1", "feed"), act: () => insCmd("G1", "linear"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "M5", sub: __uiText("components.NCeditModal.key_sp_off.1", "sp. off"), act: () => insCmd("M5", "spindle stop"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G91", sub: __uiText("components.NCeditModal.key_inc.1", "inc"), act: () => insCmd("G91", "inc"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "I", sub: __uiText("components.NCeditModal.key_arc_x.1", "arc X"), act: () => insAx("I"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "X", sub: isDiamMode ? __uiText("components.NCeditModal.key_diam.1", "diam") : __uiText("components.NCeditModal.key_rad.1", "rad"), act: () => insAx("X"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "M30", sub: __uiText("components.NCeditModal.key_end.1", "end"), act: () => insCmd("M30", "end prog"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G2", sub: __uiText("components.NCeditModal.key_arc_cw.1", "arc CW"), act: () => insCmd("G2", "arc CW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "K", sub: __uiText("components.NCeditModal.key_arc_z.1", "arc Z"), act: () => insAx("K"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "Z", sub: __uiText("components.NCeditModal.key_length.1", "length"), act: () => insAx("Z"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "M0", sub: __uiText("components.NCeditModal.key_pause.1", "pause"), act: () => insCmd("M0", "pause"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "G3", sub: __uiText("components.NCeditModal.key_arc_ccw.1", "arc CCW"), act: () => insCmd("G3", "arc CCW"), cls: "bg-[#2b3847] border-[#3b4d63] text-white" },
-    { label: "F", sub: __uiText("components.NCeditModal.key_feed.1", "feed"), act: () => insAx("F"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
-    { label: "R", sub: __uiText("components.NCeditModal.key_radius.1", "radius"), act: () => insAx("R"), cls: "bg-[#363042] border-[#4f4661] text-[#c678dd]" },
+    { label: "M3", sub: __uiText("components.NCeditModal.key_sp_on.1", "sp. on"), act: () => insCmd("M3", "spindle CW"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G90", sub: __uiText("components.NCeditModal.key_abs.1", "abs"), act: () => insCmd("G90", "abs"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G0", sub: __uiText("components.NCeditModal.key_rapid.1", "rapid"), act: () => insCmd("G0", "rapid"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G1", sub: __uiText("components.NCeditModal.key_linear.1", "feed"), act: () => insCmd("G1", "linear"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "M5", sub: __uiText("components.NCeditModal.key_sp_off.1", "sp. off"), act: () => insCmd("M5", "spindle stop"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G91", sub: __uiText("components.NCeditModal.key_inc.1", "inc"), act: () => insCmd("G91", "inc"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "I", sub: __uiText("components.NCeditModal.key_arc_x.1", "arc X"), act: () => insAx("I"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
+    { label: "X", sub: isDiamMode ? __uiText("components.NCeditModal.key_diam.1", "diam") : __uiText("components.NCeditModal.key_rad.1", "rad"), act: () => insAx("X"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
+    { label: "M30", sub: __uiText("components.NCeditModal.key_end.1", "end"), act: () => insCmd("M30", "end prog"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G2", sub: __uiText("components.NCeditModal.key_arc_cw.1", "arc CW"), act: () => insCmd("G2", "arc CW"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "K", sub: __uiText("components.NCeditModal.key_arc_z.1", "arc Z"), act: () => insAx("K"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
+    { label: "Z", sub: __uiText("components.NCeditModal.key_length.1", "length"), act: () => insAx("Z"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
+    { label: "M0", sub: __uiText("components.NCeditModal.key_pause.1", "pause"), act: () => insCmd("M0", "pause"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G3", sub: __uiText("components.NCeditModal.key_arc_ccw.1", "arc CCW"), act: () => insCmd("G3", "arc CCW"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "F", sub: __uiText("components.NCeditModal.key_feed.1", "feed"), act: () => insAx("F"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
+    { label: "R", sub: __uiText("components.NCeditModal.key_radius.1", "radius"), act: () => insAx("R"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#181a1f] text-[#abb2bf] h-[100dvh] max-h-[100dvh] overflow-hidden select-none">
-      <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5 bg-[#21252b] border-b border-[#333842] text-xs shrink-0">
-        <label className="px-2 py-1 rounded bg-[#2c313a] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-bg text-text-primary h-[100dvh] max-h-[100dvh] overflow-hidden select-none">
+      <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5 bg-surface border-b border-border text-xs shrink-0">
+        <label className="px-2 py-1 rounded bg-elevated text-text-primary border border-border cursor-pointer hover:border-border-strong">
           {__uiText("components.NCeditModal.btn_photo.1", "[+] Photo")}
           <input type="file" accept="image/*" className="hidden" onClick={() => { wasFsRef.current = !!document.fullscreenElement; }} onChange={handleImgUpload} />
         </label>
         <button
           onClick={() => setMode("zero")}
-          className={`px-2 py-1 rounded border border-[#333842] ${mode === "zero" ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
+          className={`px-2 py-1 rounded border border-border ${mode === "zero" ? "bg-accent text-white font-bold border-accent" : "bg-elevated text-text-primary hover:border-border-strong"}`}
         >
           {__uiText("components.NCeditModal.btn_zero.1", "Set Z0 X0")}
         </button>
         <button
           onClick={() => setMode("pan")}
-          className={`px-2 py-1 rounded border border-[#333842] ${mode === "pan" ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-white"}`}
+          className={`px-2 py-1 rounded border border-border ${mode === "pan" ? "bg-accent text-white font-bold border-accent" : "bg-elevated text-text-primary hover:border-border-strong"}`}
         >
           {__uiText("components.NCeditModal.btn_pan.1", "Pan")}
         </button>
-        <div className="flex items-center gap-1 bg-[#181a1f] px-1.5 py-0.5 rounded border border-[#333842]">
+        <div className="flex items-center gap-1 bg-bg px-1.5 py-0.5 rounded border border-border">
           <span>{__uiText("components.NCeditModal.lbl_scale.1", "Scale:")}</span>
-          <input type="range" min="1" max="200" step="0.5" value={pxMm} onChange={(e) => setPxMm(parseFloat(e.target.value))} className="w-28 sm:w-44 accent-[#61afef]" />
+          <input type="range" min="1" max="200" step="0.5" value={pxMm} onChange={(e) => setPxMm(parseFloat(e.target.value))} className="w-28 sm:w-44 accent-accent" />
           <span className="w-8 text-right font-mono">{pxMm.toFixed(1)}</span>
         </div>
-        <div className="flex items-center gap-1 bg-[#181a1f] px-1.5 py-0.5 rounded border border-[#333842]">
+        <div className="flex items-center gap-1 bg-bg px-1.5 py-0.5 rounded border border-border">
           <span>{__uiText("components.NCeditModal.lbl_photo.1", "Photo:")}</span>
-          <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} className="w-16 sm:w-24 accent-[#61afef]" />
+          <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} className="w-16 sm:w-24 accent-accent" />
         </div>
         <div className="ml-auto flex items-center gap-1.5">
-          <label className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842] cursor-pointer hover:bg-[#3a404c]">
+          <label className="px-2 py-1 rounded bg-elevated text-text-primary border border-border cursor-pointer hover:border-border-strong">
             {__uiText("components.NCeditModal.btn_open.1", "Open .NC")}
             <input
               type="file"
@@ -545,18 +545,18 @@ export function NCeditModal({
               }}
             />
           </label>
-          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-[#2b3847] text-white border border-[#333842]">{__uiText("components.NCeditModal.btn_unload.1", "Unld .NC")}</button>
-          <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-[#2b4c3f] text-[#98c379] font-semibold border border-[#3d5c46]">
+          <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-elevated text-text-primary border border-border hover:border-border-strong">{__uiText("components.NCeditModal.btn_unload.1", "Unld .NC")}</button>
+          <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-ok/20 text-ok font-semibold border border-ok/40 hover:bg-ok/30">
             {saving ? __uiText("components.NCeditModal.btn_saving.1", "Saving...") : __uiText("components.NCeditModal.btn_save.1", "Save .NC")}
           </button>
           <button
             onClick={toggleFs}
-            className="p-1.5 rounded border border-[#333842] flex items-center justify-center bg-[#2c313a] text-white hover:bg-[#3a404c]"
+            className="p-1.5 rounded border border-border flex items-center justify-center bg-elevated text-text-primary hover:border-border-strong"
             title={isFs ? __uiText("components.NCeditModal.tip_exit_fs.1", "Exit fullscreen") : __uiText("components.NCeditModal.tip_enter_fs.1", "Enter fullscreen")}
           >
             {isFs ? <Minimize size={14} /> : <Maximize size={14} />}
           </button>
-          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-[#472b2b] text-[#e06c75] font-semibold border border-[#633b3b]" title={__uiText("components.NCeditModal.tip_close.1", "Close")}>X</button>
+          <button onClick={handleRequestClose} className="px-2.5 py-1 rounded bg-danger/20 text-danger font-semibold border border-danger/40 hover:bg-danger/30" title={__uiText("components.NCeditModal.tip_close.1", "Close")}>X</button>
         </div>
       </div>
 
@@ -565,36 +565,36 @@ export function NCeditModal({
           <canvas ref={cvRef} className="w-full h-full block cursor-crosshair" onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={() => (dragRef.current = false)} onMouseLeave={() => (dragRef.current = false)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} />
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col bg-[#21252b] p-1.5 gap-1.5 overflow-hidden">
-          <div className="flex justify-between items-center text-xs text-[#888] shrink-0">
+        <div className="flex-1 min-h-0 flex flex-col bg-surface p-1.5 gap-1.5 overflow-hidden">
+          <div className="flex justify-between items-center text-xs text-text-muted shrink-0">
             <div className="flex items-center gap-1.5">
-              <button onClick={toggleXMode} className={`px-2 py-0.5 rounded border border-[#333842] font-bold text-xs ${isDiamMode ? "bg-[#61afef] text-black" : "bg-[#2c313a] text-white"}`}>
+              <button onClick={toggleXMode} className={`px-2 py-0.5 rounded border border-border font-bold text-xs ${isDiamMode ? "bg-accent text-white border-accent" : "bg-elevated text-text-primary"}`}>
                 {isDiamMode ? "X Ø" : "X R"}
               </button>
-              <span>{__uiText("components.NCeditModal.lbl_mode.1", "Mode:")} <b className="text-[#abb2bf]">{isDiamMode ? __uiText("components.NCeditModal.mode_g7.1", "G7 (Diameter)") : __uiText("components.NCeditModal.mode_g8.1", "G8 (Radius)")}</b></span>
-              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-[#333842] text-[11px] ${sysKbd ? "bg-[#61afef] text-black font-bold" : "bg-[#2c313a] text-[#abb2bf]"}`}>{__uiText("components.NCeditModal.btn_kbd.1", "Keyboard")}</button>
+              <span>{__uiText("components.NCeditModal.lbl_mode.1", "Mode:")} <b className="text-text-primary">{isDiamMode ? __uiText("components.NCeditModal.mode_g7.1", "G7 (Diameter)") : __uiText("components.NCeditModal.mode_g8.1", "G8 (Radius)")}</b></span>
+              <button onClick={() => { const next = !sysKbd; setSysKbd(next); if (next) edRef.current?.focus(); }} className={`px-1.5 py-0.5 rounded border border-border text-[11px] ${sysKbd ? "bg-accent text-white font-bold border-accent" : "bg-elevated text-text-muted"}`}>{__uiText("components.NCeditModal.btn_kbd.1", "Keyboard")}</button>
             </div>
-            <span className={lineLen > 70 ? "text-[#e06c75] font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
+            <span className={lineLen > 70 ? "text-danger font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
           </div>
 
-          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_30%] min-h-[75px] bg-[#14161a] text-[#e5c07b] border border-[#333842] rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-[0_0_30%] min-h-[75px] bg-input text-text-primary border border-border rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
 
           <div className="grid grid-cols-[1.45fr_1fr] gap-1.5 flex-1 min-h-0">
             <div className="grid grid-cols-4 grid-rows-4 gap-1 h-full">
               {cmdKeys.map((k) => (
                 <button key={k.label} onClick={k.act} className={`rounded border flex flex-col items-center justify-center p-0.5 font-semibold text-sm active:scale-95 ${k.cls}`}>
                   <span>{k.label}</span>
-                  <span className="text-[9px] font-normal text-[#9da5b4] leading-none mt-0.5">{k.sub}</span>
+                  <span className="text-[9px] font-normal text-text-muted leading-none mt-0.5">{k.sub}</span>
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-3 grid-rows-5 gap-1 h-full">
               {["7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "."].map((ch) => (
-                <button key={ch} onClick={() => insRaw(ch)} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-sm flex items-center justify-center active:scale-95">{ch}</button>
+                <button key={ch} onClick={() => insRaw(ch)} className="rounded border border-border bg-elevated text-text-primary hover:border-border-strong font-semibold text-sm flex items-center justify-center active:scale-95">{ch}</button>
               ))}
-              <button onClick={() => insRaw(" ")} className="rounded border border-[#333842] bg-[#2c313a] text-white font-semibold text-xs flex items-center justify-center active:scale-95">{__uiText("components.NCeditModal.key_space.1", "Space")}</button>
-              <button onClick={bsCode} className="rounded border border-[#633b3b] bg-[#472b2b] text-[#e06c75] font-semibold text-xs flex items-center justify-center active:scale-95">DEL</button>
-              <button onClick={newLn} className="rounded border border-[#3d5c46] bg-[#2d4233] text-[#98c379] font-semibold text-xs flex items-center justify-center active:scale-95">ENT</button>
+              <button onClick={() => insRaw(" ")} className="rounded border border-border bg-elevated text-text-primary hover:border-border-strong font-semibold text-xs flex items-center justify-center active:scale-95">{__uiText("components.NCeditModal.key_space.1", "Space")}</button>
+              <button onClick={bsCode} className="rounded border border-danger/40 bg-danger/20 text-danger hover:bg-danger/30 font-semibold text-xs flex items-center justify-center active:scale-95">DEL</button>
+              <button onClick={newLn} className="rounded border border-ok/40 bg-ok/20 text-ok hover:bg-ok/30 font-semibold text-xs flex items-center justify-center active:scale-95">ENT</button>
             </div>
           </div>
         </div>
