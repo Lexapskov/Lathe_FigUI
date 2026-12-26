@@ -520,7 +520,7 @@ export function NCeditModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-bg text-text-primary h-[100dvh] max-h-[100dvh] overflow-hidden select-none">
+    <div style={{ backgroundColor: "var(--bg)" }} className="fixed inset-0 z-50 flex flex-col bg-surface text-text-primary h-[100dvh] max-h-[100dvh] overflow-hidden select-none">
       <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5 bg-surface border-b border-border text-xs shrink-0">
         <label className="px-2 py-1 rounded bg-elevated text-text-primary border border-border cursor-pointer hover:border-border-strong">
           {__uiText("components.NCeditModal.btn_photo.1", "[+] Photo")}
@@ -538,12 +538,12 @@ export function NCeditModal({
         >
           {__uiText("components.NCeditModal.btn_pan.1", "Pan")}
         </button>
-        <div className="flex items-center gap-1 bg-bg px-1.5 py-0.5 rounded border border-border">
+        <div className="flex items-center gap-1 bg-surface px-1.5 py-0.5 rounded border border-border">
           <span>{__uiText("components.NCeditModal.lbl_scale.1", "Scale:")}</span>
           <input type="range" min="1" max="200" step="0.5" value={pxMm} onChange={(e) => setPxMm(parseFloat(e.target.value))} className="w-28 sm:w-44 accent-accent" />
           <span className="w-8 text-right font-mono">{pxMm.toFixed(1)}</span>
         </div>
-        <div className="flex items-center gap-1 bg-bg px-1.5 py-0.5 rounded border border-border">
+        <div className="flex items-center gap-1 bg-surface px-1.5 py-0.5 rounded border border-border">
           <span>{__uiText("components.NCeditModal.lbl_photo.1", "Photo:")}</span>
           <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} className="w-16 sm:w-24 accent-accent" />
         </div>
@@ -587,7 +587,7 @@ export function NCeditModal({
       </div>
 
       <div className="flex-1 flex flex-col md:grid md:grid-cols-[0.85fr_1.15fr] md:grid-rows-[1fr_1fr] min-h-0 overflow-hidden">
-        <div className="flex-1 md:flex-none min-h-0 relative bg-bg border-b md:border-border overflow-hidden touch-none md:col-start-2 md:row-start-1">
+        <div style={{ backgroundColor: "var(--bg)" }} className="flex-1 md:flex-none min-h-0 relative bg-surface border-b md:border-border overflow-hidden touch-none md:col-start-2 md:row-start-1">
           <canvas ref={cvRef} className="w-full h-full block cursor-crosshair" onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={() => (dragRef.current = false)} onMouseLeave={() => (dragRef.current = false)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} />
         </div>
 
