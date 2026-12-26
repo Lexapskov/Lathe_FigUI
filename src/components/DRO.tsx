@@ -147,20 +147,8 @@ export function DRO({
       ? 'text-[3rem]'
       : 'text-[1.75rem]'
   const tabletAxisLabelSize = topBandLayout ? 'text-xl' : isTablet ? 'text-2xl' : 'text-base'
-  const tabletActionBtnClass = isTablet && isPortrait
-    ? 'min-h-20 text-xl'
-    : topBandLayout
-      ? 'min-h-11 text-base'
-      : isTablet
-        ? 'min-h-14 text-lg'
-        : 'min-h-7 text-base'
-  const tabletStopBtnClass = isTablet && isPortrait
-    ? 'min-h-20 text-xl'
-    : topBandLayout
-      ? 'min-h-11 text-sm'
-      : isTablet
-        ? 'min-h-14 text-lg'
-        : 'min-h-7 text-sm'
+  const tabletActionBtnClass = isTablet && isPortrait ? 'min-h-11 text-sm' : topBandLayout ? 'min-h-9 text-xs' : isTablet ? 'min-h-10 text-sm' : 'min-h-7 text-xs'
+  const tabletStopBtnClass = isTablet && isPortrait ? 'min-h-11 text-sm' : topBandLayout ? 'min-h-9 text-xs' : isTablet ? 'min-h-10 text-sm' : 'min-h-7 text-xs'
   const tabletFooterTextSize = topBandLayout
     ? 'text-sm'
     : isTablet
@@ -382,7 +370,7 @@ export function DRO({
       <div dir="ltr" className={`px-3 flex gap-2 shrink-0 ${topBandLayout ? 'py-1' : 'py-2'}`}>
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
-            className={`btn ${isLightTheme ? 'btn-accent-soft' : 'btn-warn'} min-w-0 flex-1 whitespace-normal py-1 leading-tight font-bold ${tabletActionBtnClass}`}
+            className={`btn ${isLightTheme ? 'btn-accent-soft' : 'btn-warn'} min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold ${tabletActionBtnClass}`}
             onClick={zeroAll}
             title={__uiText("components.DRO.set_current_position_as_work_zero_f.1", "Set current position as work zero for all axes")}
             disabled={areAxisButtonsDisabled}
@@ -392,33 +380,33 @@ export function DRO({
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
-            className={`btn btn-ghost min-w-0 flex-1 whitespace-normal py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
+            className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
             onClick={homeAll}
             title={__uiText("components.DRO.home_all_axes.1", "Home all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            <Home size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} />
+            <Home size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
             {__uiText("components.DRO.home_all.1", "Home All")}
           </button>
         )}
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
-            className={`btn btn-ghost min-w-0 flex-1 whitespace-normal py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
+            className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
             onClick={goToZeroAll}
             title="Return all axes to work zero (X0 Z0)"
             disabled={areAxisButtonsDisabled}
           >
-            <ArrowRightToLine size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} />
+            <ArrowRightToLine size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} />
             0 All
           </button>
         )}
         {!shouldHideMotionControls && isHomeAllPending && (
           <button
-            className={`btn btn-warn min-w-0 flex-1 whitespace-normal py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletStopBtnClass}`}
+            className={`btn btn-warn min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletStopBtnClass}`}
             onClick={cancelPendingAxisAction}
             title={__uiText("components.DRO.abort_homing_soft_reset_controller.1", "Abort homing (soft reset controller)")}
           >
-            <Square size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} className="fill-current" />
+            <Square size={isTablet && isPortrait ? 16 : topBandLayout ? 14 : isTablet ? 15 : 12} className="fill-current" />
             {__uiText("components.DRO.abort_homing.1", "Abort Homing")}
           </button>
         )}
