@@ -255,7 +255,7 @@ function useShallow<S, T extends object>(selector: (state: S) => T) {
   }
 }
 
-function getBedEnvelope(settings: ControllerSettings, status: MachineStatus): BedEnvelope | null {
+function getBedEnvelope(settings: ControllerSettings): BedEnvelope | null {
   const { maxTravelX, maxTravelZ } = settings
   if (maxTravelX == null || maxTravelZ == null) return null
 
@@ -780,7 +780,7 @@ function getClipBounds(modelBounds: GCodeModel['bounds'] | null) {
   let maxY = modelBounds ? modelBounds.maxY : -Infinity
   let maxZ = modelBounds ? modelBounds.maxZ : -Infinity
 
-  const bed = getBedEnvelope(store.controllerSettings, store.status)
+  const bed = getBedEnvelope(store.controllerSettings)
   if (bed) {
     const bedMaxX = bed.originX + bed.width
     const bedMaxY = bed.originY + bed.height
@@ -2794,7 +2794,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
           bMinX -= spanZ * 0.25
         }
       } else {
-        const bed = getBedEnvelope(machineStore.controllerSettings, machineStore.status)
+        const bed = getBedEnvelope(machineStore.controllerSettings)
         if (!bed) return
         bMinX = bed.originX
         bMinY = bed.originY
@@ -3051,7 +3051,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       const wpos3d = showToolRef.current ? (simulationRendering3d ? simulationToolPosRef.current : store.status.wpos) : null
       const staleModel = staleModelRef.current
       const markerGeometry = mdl && !staleModel ? ensureEntryExitMarkerGeometry(mdl) : { vertices: EMPTY_FLOAT32, colors: EMPTY_FLOAT32, triangleVertices: EMPTY_FLOAT32, triangleColors: EMPTY_FLOAT32 }
-      const bed3d = getBedEnvelope(store.controllerSettings, store.status)
+      const bed3d = getBedEnvelope(store.controllerSettings)
       const bedGeometry = bed3d ? buildBedLineGeometry(bed3d.width, bed3d.height, bed3d.originX, bed3d.originY) : null
 
       if (!mdl) {
@@ -3140,7 +3140,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
 
       const store2d = useMachineStore.getState()
       const bedSettings = store2d.controllerSettings
-      const bed2d = getBedEnvelope(bedSettings, store2d.status)
+      const bed2d = getBedEnvelope(bedSettings)
       if (bed2d) drawBedBoundary(ctx, t, bed2d.width, bed2d.height, bed2d.originX, bed2d.originY)
 
       const mdl = modelRef.current
