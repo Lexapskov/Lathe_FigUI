@@ -753,26 +753,34 @@ export function NCeditModal({
 
   const newLn = () => {
     const ed = edRef.current;
-    const t = ed ? ed.value : code;
-    const pos = ed ? ed.selectionStart : t.length;
-    const lineStart = t.lastIndexOf("\n", pos - 1) + 1;
-    let lineEnd = t.indexOf("\n", pos);
-    if (lineEnd === -1) lineEnd = t.length;
-    const line = t.substring(lineStart, lineEnd);
+    const t = (ed ? ed.value : code).replace(/\r\n/g, "\n");
+    const pos = Math.max(0, Math.min(ed ? ed.selectionStart : t.length, t.length));
+    const lines = t.split("\n");
+    let offset = 0;
+    let lineIdx = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const end = offset + lines[i].length;
+      if (pos <= end || i === lines.length - 1) {
+        lineIdx = i;
+        break;
+      }
+      offset = end + 1;
+    }
+    const line = lines[lineIdx] ?? "";
+    const col = Math.max(0, Math.min(pos - offset, line.length));
     const semiIdx = line.indexOf(";");
-    const semiAbs = semiIdx === -1 ? -1 : lineStart + semiIdx;
 
-    if (semiAbs !== -1 && pos >= semiAbs) {
-      const nextText = `${t.substring(0, lineEnd)}\n${t.substring(lineEnd)}`;
-      applyUpdatedCode(nextText, lineEnd + 1);
+    if (semiIdx !== -1 && col >= semiIdx) {
+      lines.splice(lineIdx + 1, 0, "");
+      const nextText = lines.join("\n");
+      const nextCursor = offset + line.length + 1;
+      applyUpdatedCode(nextText, nextCursor);
       return;
     }
 
-    const codeBefore = t.substring(lineStart, pos).replace(/\s+$/, "");
-    const codeAfter = semiAbs === -1
-      ? t.substring(pos, lineEnd).replace(/^\s+/, "")
-      : t.substring(pos, semiAbs).replace(/^\s+/, "").replace(/\s+$/, "");
-    const cmtPart = semiAbs === -1 ? "" : t.substring(semiAbs).trim();
+    const codeBefore = line.slice(0, col).replace(/\s+$/, "");
+    const codeAfter = (semiIdx === -1 ? line.slice(col) : line.slice(col, semiIdx)).trim();
+    const cmtPart = semiIdx === -1 ? "" : line.slice(semiIdx).trim();
 
     let firstLine = codeBefore;
     let secondLine = codeAfter;
@@ -781,8 +789,9 @@ export function NCeditModal({
       else secondLine = codeAfter.length > 0 ? `${codeAfter} ${cmtPart}` : cmtPart;
     }
 
-    const nextText = `${t.substring(0, lineStart)}${firstLine}\n${secondLine}${t.substring(lineEnd)}`;
-    const nextCursor = lineStart + firstLine.length + 1 + codeAfter.length;
+    lines.splice(lineIdx, 1, firstLine, secondLine);
+    const nextText = lines.join("\n");
+    const nextCursor = offset + firstLine.length + 1 + codeAfter.length;
     applyUpdatedCode(nextText, nextCursor);
   };
 
