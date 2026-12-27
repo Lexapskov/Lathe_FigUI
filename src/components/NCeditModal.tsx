@@ -570,7 +570,6 @@ export function NCeditModal({
     a.click();
     URL.revokeObjectURL(a.href);
   };
-
   const handleRequestClose = () => {
     if (dirty && !window.confirm(__uiText("components.NCeditModal.discard_confirm.1", "Discard unsaved changes in NCedit?"))) return;
     onClose();
