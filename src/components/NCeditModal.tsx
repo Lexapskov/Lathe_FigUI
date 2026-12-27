@@ -453,7 +453,7 @@ export function NCeditModal({
 
   const insCmd = (c: string, d: string) => {
     const i = getLnInfo();
-    if (/^G0?[0-3]$/i.test(c) && /\bG0?[0-3]\b/i.test(i.code)) {
+    if ((/^G0?[0-3]$/i.test(c) && /\bG0?[0-3]\b/i.test(i.code)) || (/^M0?([0-9]|[12][0-9]|30)$/i.test(c) && i.code.trim().length > 0)) {
       const newCode = `${c} `;
       const res = d ? `${newCode} ; ${d}` : newCode;
       const nextText = `${i.t.substring(0, i.e)}\n${res}${i.t.substring(i.e)}`;
