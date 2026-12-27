@@ -36,6 +36,8 @@ export function NCeditModal({
   const [opacity, setOpacity] = useState(0.65);
   const [sysKbd, setSysKbd] = useState(false);
   const [lineLen, setLineLen] = useState(0);
+  const [activeLine, setActiveLine] = useState(0);
+  const bgRef = useRef<HTMLDivElement | null>(null);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [isFs, setIsFs] = useState(() => !!document.fullscreenElement);
@@ -65,7 +67,7 @@ export function NCeditModal({
   const getCurLineIdx = useCallback(() => {
     const ed = edRef.current;
     if (!ed) return 0;
-    return ed.value.substring(0, ed.selectionStart).split("\n").length - 1;
+    const ln = ed.value.substring(0, ed.selectionStart).split("\n").length - 1; setActiveLine(ln); return ln;
   }, []);
 
   const drawSegPath = (ctx: CanvasRenderingContext2D, s: CamSegment) => {
@@ -383,6 +385,7 @@ export function NCeditModal({
     else if (m7 > m8) setIsDiamMode(true);
     const i = getLnInfo();
     setLineLen(val.substring(i.s, i.e).length);
+    getCurLineIdx();
   };
 
   const handleSaveCtrl = async () => {
@@ -422,6 +425,52 @@ export function NCeditModal({
     return { x: clientX - r.left, y: clientY - r.top };
   };
 
+  const selectSegmentAt = (clientX: number, clientY: number) => {
+    const p = getPt(clientX, clientY);
+    const v = viewRef.current;
+    const z = zeroRef.current;
+    const wx = (p.x - v.x) / v.z;
+    const wy = (p.y - v.y) / v.z;
+    const segs = parseSketchGcode(code, isDiamMode);
+    let bestLine = -1;
+    let bestDist = 14 / v.z;
+    for (const s of segs) {
+      const x1 = z.x + s.z1 * pxMm, y1 = z.y + s.x1 * pxMm;
+      const x2 = z.x + s.z2 * pxMm, y2 = z.y + s.x2 * pxMm;
+      const steps = s.arc ? 16 : 1;
+      let px = x1, py = y1;
+      for (let k = 1; k <= steps; k++) {
+        let nx = x2, ny = y2;
+        if (s.arc) {
+          const t = k / steps;
+          let da = s.arc.a2 - s.arc.a1;
+          if (s.arc.ccw && da > 0) da -= Math.PI * 2;
+          if (!s.arc.ccw && da < 0) da += Math.PI * 2;
+          const ang = s.arc.a1 + da * t;
+          nx = z.x + (s.arc.cz + s.arc.rad * Math.cos(ang)) * pxMm;
+          ny = z.y + (s.arc.cx + s.arc.rad * Math.sin(ang)) * pxMm;
+        }
+        const dx = nx - px, dy = ny - py;
+        const l2 = dx * dx + dy * dy;
+        const u = l2 > 0 ? Math.max(0, Math.min(1, ((wx - px) * dx + (wy - py) * dy) / l2)) : 0;
+        const dist = Math.hypot(wx - (px + u * dx), wy - (py + u * dy));
+        if (dist < bestDist) { bestDist = dist; bestLine = s.line; }
+        px = nx; py = ny;
+      }
+    }
+    if (bestLine >= 0 && edRef.current) {
+      const lines = code.split("\n");
+      let pos = 0;
+      for (let i = 0; i < bestLine && i < lines.length; i++) pos += lines[i].length + 1;
+      const endPos = pos + (lines[bestLine]?.length ?? 0);
+      edRef.current.focus();
+      edRef.current.setSelectionRange(endPos, endPos);
+      setActiveLine(bestLine);
+      setLineLen(lines[bestLine]?.length ?? 0);
+      draw();
+    }
+  };
+
   const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const p = getPt(e.clientX, e.clientY);
     const v = viewRef.current;
@@ -431,6 +480,7 @@ export function NCeditModal({
     } else {
       dragRef.current = true;
       dStartRef.current = { x: p.x - v.x, y: p.y - v.y };
+      selectSegmentAt(e.clientX, e.clientY);
     }
   };
 
@@ -470,6 +520,7 @@ export function NCeditModal({
       } else {
         dragRef.current = true;
         dStartRef.current = { x: p1.x - v.x, y: p1.y - v.y };
+        selectSegmentAt(touches[0].clientX, touches[0].clientY);
       }
     }
   };
@@ -603,7 +654,16 @@ export function NCeditModal({
             <span className={lineLen > 70 ? "text-danger font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
           </div>
 
-          <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="w-full flex-1 min-h-[75px] bg-input text-text-primary border border-border rounded px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+          <div className="relative w-full flex-1 min-h-[75px] bg-input border border-border rounded overflow-hidden">
+            <div ref={bgRef} aria-hidden="true" className="absolute inset-0 py-1.5 font-mono text-sm leading-snug pointer-events-none overflow-hidden">
+              {code.split("\n").map((lnText, idx) => (
+                <div key={idx} className={`px-2 whitespace-pre ${idx === activeLine ? "bg-accent/20 text-accent font-semibold border-l-2 border-accent" : "text-transparent"}`}>
+                  {lnText || " "}
+                </div>
+              ))}
+            </div>
+            <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onScroll={(e) => { if (bgRef.current) { bgRef.current.scrollTop = e.currentTarget.scrollTop; bgRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="relative z-10 w-full h-full bg-transparent text-text-primary px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+          </div>
         </div>
 
         <div className="flex-1 md:flex-none min-h-0 flex flex-col bg-surface p-1.5 overflow-hidden md:col-start-2 md:row-start-2">
