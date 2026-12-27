@@ -281,6 +281,25 @@ export function NCeditModal({
 
   const insCmd = (c: string, d: string) => {
     const i = getLnInfo();
+    if (/^G0?[0-3]$/i.test(c) && /\bG0?[0-3]\b/i.test(i.code)) {
+      const newCode = `${c} `;
+      const res = d ? `${newCode} ; ${d}` : newCode;
+      const nextText = `${i.t.substring(0, i.e)}\n${res}${i.t.substring(i.e)}`;
+      const cur = i.e + 1 + newCode.length;
+      setCode(nextText);
+      setDirty(true);
+      requestAnimationFrame(() => {
+        const ed = edRef.current;
+        if (ed) {
+          ed.setSelectionRange(cur, cur);
+          ed.focus();
+        }
+        syncFromText(nextText);
+        setLineLen(res.length);
+        draw();
+      });
+      return;
+    }
     const pre = i.code.length > 0 && !i.code.endsWith(" ") ? " " : "";
     const cmt = d ? (i.cmt.trim() ? `${i.cmt.trim()}, ${d}` : d) : i.cmt;
     setLnInfo(`${i.code}${pre}${c} `, cmt);
