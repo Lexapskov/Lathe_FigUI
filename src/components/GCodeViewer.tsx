@@ -2800,13 +2800,17 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       }
       const modelW = bMaxX - bMinX || 1
       const modelH = bMaxY - bMinY || 1
-      const pad = Math.min(40, w / 4, h / 4)
-      const scale = Math.min((w - pad * 2) / modelW, (h - pad * 2) / modelH)
+      const padX = Math.min(5, w / 8)
+      const topReserve = Math.min(54, h * 0.16)
+      const bottomReserve = Math.min(34, h * 0.1)
+      const availH = Math.max(40, h - topReserve - bottomReserve)
+      const scale = Math.min((w - padX * 2) / modelW, availH / modelH)
       const cx = (bMinX + bMaxX) / 2
       const cy = (bMinY + bMaxY) / 2
+      const centerY = topReserve + availH / 2
       transformRef.current = {
         ox: w / 2 - cx * scale,
-        oy: h / 2 - cy * scale,
+        oy: centerY - cy * scale,
         scale,
       }
     }
