@@ -4408,17 +4408,18 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
           </svg>
         ) : (
           <svg
-            className="absolute bottom-3 left-3 pointer-events-none select-none"
+            className="absolute top-3 left-3 pointer-events-none select-none"
             width="76"
             height="76"
             viewBox="0 0 76 76"
             aria-hidden="true"
           >
-            <line x1="20" y1="24" x2="50" y2="24" stroke={AXIS_Z_COLOR} strokeWidth="2.4" strokeLinecap="round" />
-            <polygon points={getArrowHeadPoints(20, 24, 50, 24, 6)} fill={AXIS_Z_COLOR} />
-            <line x1="20" y1="24" x2="20" y2="54" stroke={AXIS_X_COLOR} strokeWidth="2.4" strokeLinecap="round" />
-            <polygon points={getArrowHeadPoints(20, 24, 20, 54, 6)} fill={AXIS_X_COLOR} />
-            <text x="16" y="66" fontSize="10" fill={AXIS_X_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">X</text>
+            <line x1="16" y1="20" x2="46" y2="20" stroke={AXIS_Z_COLOR} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points={getArrowHeadPoints(16, 20, 46, 20, 6)} fill={AXIS_Z_COLOR} />
+            <text x="52" y="24" fontSize="10" fill={AXIS_Z_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">Z</text>
+            <line x1="16" y1="20" x2="16" y2="50" stroke={AXIS_X_COLOR} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points={getArrowHeadPoints(16, 20, 16, 50, 6)} fill={AXIS_X_COLOR} />
+            <text x="12" y="62" fontSize="10" fill={AXIS_X_COLOR} fontFamily="ui-monospace,monospace" fontWeight="700">X</text>
           </svg>
         )}
       </div>
