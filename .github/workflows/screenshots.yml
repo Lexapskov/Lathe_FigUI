@@ -2,6 +2,11 @@ name: Update NCedit Screenshot
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/components/NCeditModal.tsx'
+      - '.github/workflows/screenshots.yml'
 
 permissions:
   contents: write
@@ -29,7 +34,7 @@ jobs:
               await new Promise(r => setTimeout(r, 2500));
               const browser = await chromium.launch();
               const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
-              await page.goto("http://127.0.0", { waitUntil: "networkidle" });
+              await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
               await page.getByText("+NCedit").first().click();
               await page.waitForTimeout(400);
               const ta = page.locator("textarea").first();
