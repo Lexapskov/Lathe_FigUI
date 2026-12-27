@@ -686,13 +686,6 @@ export function NCeditModal({
     });
   };
 
-  const setLnInfo = (newCode: string, newCmt: string) => {
-    const i = getLnInfo();
-    const res = newCmt.trim().length > 0 ? `${newCode} ; ${newCmt.trim()}` : newCode;
-    const nextText = i.t.substring(0, i.s) + res + i.t.substring(i.e);
-    applyUpdatedCode(nextText, i.s + newCode.length);
-  };
-
   const insCmd = (c: string, d: string) => {
     const i = getLnInfo();
     if ((/^G0?[0-3]$/i.test(c) && /\bG0?[0-3]\b/i.test(i.code)) || (/^M0?([0-9]|[12][0-9]|30)$/i.test(c) && i.code.trim().length > 0)) {
@@ -702,9 +695,24 @@ export function NCeditModal({
       applyUpdatedCode(nextText, i.e + 1 + newCode.length);
       return;
     }
-    const pre = i.code.length > 0 && !i.code.endsWith(" ") ? " " : "";
+    const ed = edRef.current;
+    const codeEnd = i.s + i.code.length;
+    const rawStart = ed ? ed.selectionStart : codeEnd;
+    const rawEnd = ed ? ed.selectionEnd : codeEnd;
+    const curStart = Math.max(i.s, Math.min(rawStart, codeEnd));
+    const curEnd = Math.max(curStart, Math.min(rawEnd, codeEnd));
+
+    const before = i.t.substring(i.s, curStart);
+    const after = i.t.substring(curEnd, codeEnd);
+    const pre = before.length > 0 && !before.endsWith(" ") ? " " : "";
+    const hasTrailingSpace = after.startsWith(" ");
+    const post = hasTrailingSpace ? "" : " ";
+    const newCode = `${before}${pre}${c}${post}${after}`;
     const cmt = d ? (i.cmt.trim() ? `${i.cmt.trim()}, ${d}` : d) : i.cmt;
-    setLnInfo(`${i.code}${pre}${c} `, cmt);
+    const res = cmt.trim().length > 0 ? `${newCode} ; ${cmt.trim()}` : newCode;
+    const nextText = i.t.substring(0, i.s) + res + i.t.substring(i.e);
+    const nextCursor = i.s + before.length + pre.length + c.length + 1;
+    applyUpdatedCode(nextText, nextCursor);
   };
 
   const insAtCursor = (str: string, padSpace = false) => {
