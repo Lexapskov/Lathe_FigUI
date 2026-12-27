@@ -82,6 +82,165 @@ function updateModalFeedComments(text: string): string {
   return out.join("\n");
 }
 
+interface GcodeCheckError {
+  lineIdx: number;
+  message: string;
+}
+
+function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean): GcodeCheckError | null {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  let activeMotion: "G0" | "G1" | "G2" | "G3" | null = null;
+  let activeFeed = 0;
+  let curX = 0;
+  let curZ = 0;
+  let incremental = false;
+  let diamMode = isDiam;
+
+  for (let idx = 0; idx < lines.length; idx++) {
+    const rawLine = lines[idx];
+    if (/^;\s*NCEDIT:\s*\{/.test(rawLine)) continue;
+    if (rawLine.length > 70) {
+      return {
+        lineIdx: idx,
+        message: isRu
+          ? `Строка ${idx + 1}: превышена максимальная длина (${rawLine.length} > 70 символов).`
+          : `Line ${idx + 1}: exceeds 70-character controller limit (${rawLine.length} chars).`,
+      };
+    }
+
+    const semi = rawLine.indexOf(";");
+    const codePart = (semi === -1 ? rawLine : rawLine.slice(0, semi)).replace(/\([^)]*\)/g, "").trim();
+    if (!codePart) continue;
+
+    const compact = codePart.toUpperCase().replace(/\s+/g, "");
+    let pos = 0;
+    const words: Array<{ letter: string; val: number }> = [];
+
+    while (pos < compact.length) {
+      const ch = compact[pos];
+      if (!/[GMXYZIJKRFSPTLNQ]/.test(ch)) {
+        return {
+          lineIdx: idx,
+          message: isRu
+            ? `Строка ${idx + 1}: недопустимый символ или адрес «${ch}».`
+            : `Line ${idx + 1}: invalid character or G-code word "${ch}".`,
+        };
+      }
+      pos++;
+      const numMatch = compact.slice(pos).match(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)/);
+      if (!numMatch) {
+        return {
+          lineIdx: idx,
+          message: isRu
+            ? `Строка ${idx + 1}: после буквы «${ch}» отсутствует числовое значение.`
+            : `Line ${idx + 1}: missing numeric value after "${ch}".`,
+        };
+      }
+      const val = Number(numMatch[0]);
+      if (!Number.isFinite(val)) {
+        return {
+          lineIdx: idx,
+          message: isRu
+            ? `Строка ${idx + 1}: некорректное число «${numMatch[0]}» после «${ch}».`
+            : `Line ${idx + 1}: invalid number "${numMatch[0]}" after "${ch}".`,
+        };
+      }
+      words.push({ letter: ch, val });
+      pos += numMatch[0].length;
+    }
+
+    let lineMotion: "G0" | "G1" | "G2" | "G3" | null = null;
+    let motionCount = 0;
+    let xWord: number | null = null;
+    let zWord: number | null = null;
+    let iWord: number | null = null;
+    let kWord: number | null = null;
+    let rWord: number | null = null;
+
+    for (const w of words) {
+      if (w.letter === "G") {
+        if (w.val === 0 || w.val === 1 || w.val === 2 || w.val === 3) {
+          motionCount++;
+          lineMotion = (`G${w.val}`) as "G0" | "G1" | "G2" | "G3";
+          activeMotion = lineMotion;
+        } else if (w.val === 7) diamMode = true;
+        else if (w.val === 8) diamMode = false;
+        else if (w.val === 90) incremental = false;
+        else if (w.val === 91) incremental = true;
+      } else if (w.letter === "F") {
+        if (w.val <= 0) {
+          return {
+            lineIdx: idx,
+            message: isRu ? `Строка ${idx + 1}: подача F должна быть больше нуля.` : `Line ${idx + 1}: feed rate F must be > 0.`,
+          };
+        }
+        activeFeed = w.val;
+      } else if (w.letter === "X") xWord = w.val;
+      else if (w.letter === "Z") zWord = w.val;
+      else if (w.letter === "I") iWord = w.val;
+      else if (w.letter === "K") kWord = w.val;
+      else if (w.letter === "R") rWord = w.val;
+    }
+
+    if (motionCount > 1) {
+      return {
+        lineIdx: idx,
+        message: isRu ? `Строка ${idx + 1}: несколько команд движения (G0–G3) в одной строке.` : `Line ${idx + 1}: multiple G0–G3 motion commands on one line.`,
+      };
+    }
+
+    const hasTarget = xWord !== null || zWord !== null || iWord !== null || kWord !== null || rWord !== null;
+    if (hasTarget && activeMotion === null) {
+      return {
+        lineIdx: idx,
+        message: isRu ? `Строка ${idx + 1}: координаты заданы до команды движения (G0–G3).` : `Line ${idx + 1}: coordinates specified before motion command (G0–G3).`,
+      };
+    }
+
+    if ((activeMotion === "G1" || activeMotion === "G2" || activeMotion === "G3") && (hasTarget || lineMotion !== null) && activeFeed <= 0) {
+      return {
+        lineIdx: idx,
+        message: isRu ? `Строка ${idx + 1}: для ${activeMotion} не задана подача F > 0 (error:22).` : `Line ${idx + 1}: feed rate F > 0 not set for ${activeMotion} (error:22).`,
+      };
+    }
+
+    const nextX = xWord === null ? curX : incremental ? curX + (diamMode ? xWord / 2 : xWord) : (diamMode ? xWord / 2 : xWord);
+    const nextZ = zWord === null ? curZ : incremental ? curZ + zWord : zWord;
+
+    if (activeMotion === "G2" || activeMotion === "G3") {
+      const hasIK = iWord !== null || kWord !== null;
+      const hasR = rWord !== null;
+      if (!hasIK && !hasR) {
+        return {
+          lineIdx: idx,
+          message: isRu ? `Строка ${idx + 1}: для дуги ${activeMotion} не задан R или I/K.` : `Line ${idx + 1}: arc ${activeMotion} requires R or I/K.`,
+        };
+      }
+      if (hasIK && hasR) {
+        return {
+          lineIdx: idx,
+          message: isRu ? `Строка ${idx + 1}: нельзя одновременно указывать R и I/K в ${activeMotion}.` : `Line ${idx + 1}: cannot combine R and I/K in ${activeMotion}.`,
+        };
+      }
+      if (hasR) {
+        const rad = Math.abs(rWord!);
+        const chord = Math.hypot(nextX - curX, nextZ - curZ);
+        if (rad <= 0 || chord === 0 || rad + 1e-4 < chord / 2) {
+          return {
+            lineIdx: idx,
+            message: isRu ? `Строка ${idx + 1}: недопустимый радиус R${rWord} для дуги ${activeMotion} (error:33).` : `Line ${idx + 1}: invalid arc radius R${rWord} for ${activeMotion} (error:33).`,
+          };
+        }
+      }
+    }
+
+    curX = nextX;
+    curZ = nextZ;
+  }
+
+  return null;
+}
+
 function parseNcEditMeta(text: string): { cleanText: string; meta: NcEditMeta | null } {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let meta: NcEditMeta | null = null;
@@ -572,7 +731,30 @@ export function NCeditModal({
     return payload;
   };
 
+  const checkBeforeExport = (): boolean => {
+    const isRu = typeof __FIGUI_LOCALE__ !== "undefined" && __FIGUI_LOCALE__ === "ru";
+    const err = validateGcodeForController(code, isDiamMode, isRu);
+    if (!err) return true;
+    const lines = code.split("\n");
+    let pos = 0;
+    for (let i = 0; i < err.lineIdx && i < lines.length; i++) pos += lines[i].length + 1;
+    const endPos = pos + (lines[err.lineIdx]?.length ?? 0);
+    setActiveLine(err.lineIdx);
+    setLineLen(lines[err.lineIdx]?.length ?? 0);
+    requestAnimationFrame(() => {
+      const ed = edRef.current;
+      if (ed) {
+        ed.focus();
+        ed.setSelectionRange(endPos, endPos);
+      }
+      draw();
+    });
+    alert(err.message);
+    return false;
+  };
+
   const handleSaveCtrl = async () => {
+    if (!checkBeforeExport()) return;
     const raw = window.prompt(__uiText("components.NCeditModal.prompt_save.1", "Save to controller (.nc will be added):"), baseName);
     if (raw === null) return;
     const clean = raw.trim().replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
@@ -592,6 +774,7 @@ export function NCeditModal({
   };
 
   const handleDownloadLocal = async () => {
+    if (!checkBeforeExport()) return;
     const targetName = `${baseName}.nc`;
     const payload = await buildOutputWithMeta(baseName);
     const b = new Blob([payload], { type: "text/plain;charset=utf-8" });
