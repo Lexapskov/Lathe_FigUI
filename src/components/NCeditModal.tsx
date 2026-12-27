@@ -24,6 +24,64 @@ interface NcEditMeta {
   imgId?: string;
 }
 
+function updateModalFeedComments(text: string): string {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  let activeFeed: string | null = null;
+  let feedPerRev = false; // G94 = false (per min), G95 = true (per rev)
+  let inchMode = false;   // G21 = false (mm), G20 = true (in)
+  let activeMotion: "G0" | "G1" | "G2" | "G3" | null = null;
+
+  const out = lines.map((ln) => {
+    if (/^;\s*NCEDIT:\s*\{/.test(ln)) return ln;
+    const semiIdx = ln.indexOf(";");
+    const rawCode = semiIdx === -1 ? ln : ln.substring(0, semiIdx);
+    const code = semiIdx !== -1 && rawCode.endsWith(" ") ? rawCode.slice(0, -1) : rawCode;
+    const rawCmt = semiIdx === -1 ? "" : ln.substring(semiIdx + 1);
+    const upper = code.toUpperCase();
+
+    if (/\bG0*20\b/.test(upper)) inchMode = true;
+    if (/\bG0*21\b/.test(upper)) inchMode = false;
+    if (/\bG0*95\b/.test(upper)) feedPerRev = true;
+    if (/\bG0*94\b/.test(upper)) feedPerRev = false;
+
+    const mMatches = [...upper.matchAll(/\bG0*([0-3])\b/g)];
+    let lineMotion: "G0" | "G1" | "G2" | "G3" | null = null;
+    if (mMatches.length > 0) {
+      const last = mMatches[mMatches.length - 1][1];
+      activeMotion = (`G${last}`) as "G0" | "G1" | "G2" | "G3";
+      lineMotion = activeMotion;
+    }
+
+    const fMatches = [...upper.matchAll(/\bF\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))/g)];
+    const hasFeedWord = fMatches.length > 0;
+    if (hasFeedWord) {
+      activeFeed = fMatches[fMatches.length - 1][1];
+    }
+
+    const hasAxisMove = /\b[XZIKR]\s*[+-]?(?:\d|\.)/.test(upper);
+    const isFeedMove =
+      (lineMotion === "G1" || lineMotion === "G2" || lineMotion === "G3") ||
+      (lineMotion === null && hasAxisMove && (activeMotion === "G1" || activeMotion === "G2" || activeMotion === "G3"));
+
+    if (!isFeedMove && !hasFeedWord) return ln;
+
+    const parts = rawCmt
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0 && !/^F\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*(?:mm|in)\/(?:min|rev)\b/i.test(s));
+
+    if (activeFeed !== null && (isFeedMove || hasFeedWord)) {
+      const unit = `${inchMode ? "in" : "mm"}/${feedPerRev ? "rev" : "min"}`;
+      parts.push(`F${activeFeed} ${unit}`);
+    }
+
+    if (parts.length === 0) return code;
+    return `${code} ; ${parts.join(", ")}`;
+  });
+
+  return out.join("\n");
+}
+
 function parseNcEditMeta(text: string): { cleanText: string; meta: NcEditMeta | null } {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let meta: NcEditMeta | null = null;
@@ -370,22 +428,27 @@ export function NCeditModal({
     return { t, s, e, code: cPart, cmt: idx === -1 ? "" : ln.substring(idx + 1) };
   };
 
+  const applyUpdatedCode = (rawNext: string, nextCursor: number) => {
+    const updated = updateModalFeedComments(rawNext);
+    setCode(updated);
+    setDirty(true);
+    requestAnimationFrame(() => {
+      const ed = edRef.current;
+      if (ed) {
+        const clamped = Math.min(nextCursor, updated.length);
+        ed.setSelectionRange(clamped, clamped);
+        ed.focus();
+      }
+      syncFromText(updated);
+      draw();
+    });
+  };
+
   const setLnInfo = (newCode: string, newCmt: string) => {
     const i = getLnInfo();
     const res = newCmt.trim().length > 0 ? `${newCode} ; ${newCmt.trim()}` : newCode;
     const nextText = i.t.substring(0, i.s) + res + i.t.substring(i.e);
-    setCode(nextText);
-    setDirty(true);
-    const cur = i.s + newCode.length;
-    requestAnimationFrame(() => {
-      const ed = edRef.current;
-      if (ed) {
-        ed.setSelectionRange(cur, cur);
-        ed.focus();
-      }
-      setLineLen(res.length);
-      draw();
-    });
+    applyUpdatedCode(nextText, i.s + newCode.length);
   };
 
   const insCmd = (c: string, d: string) => {
@@ -394,19 +457,7 @@ export function NCeditModal({
       const newCode = `${c} `;
       const res = d ? `${newCode} ; ${d}` : newCode;
       const nextText = `${i.t.substring(0, i.e)}\n${res}${i.t.substring(i.e)}`;
-      const cur = i.e + 1 + newCode.length;
-      setCode(nextText);
-      setDirty(true);
-      requestAnimationFrame(() => {
-        const ed = edRef.current;
-        if (ed) {
-          ed.setSelectionRange(cur, cur);
-          ed.focus();
-        }
-        syncFromText(nextText);
-        setLineLen(res.length);
-        draw();
-      });
+      applyUpdatedCode(nextText, i.e + 1 + newCode.length);
       return;
     }
     const pre = i.code.length > 0 && !i.code.endsWith(" ") ? " " : "";
@@ -422,19 +473,7 @@ export function NCeditModal({
     const before = t.substring(0, start);
     const needSpace = padSpace && before.length > 0 && !before.endsWith(" ") && !before.endsWith("\n");
     const ins = (needSpace ? " " : "") + str;
-    const nextText = before + ins + t.substring(end);
-    const nextPos = start + ins.length;
-    setCode(nextText);
-    setDirty(true);
-    requestAnimationFrame(() => {
-      const el = edRef.current;
-      if (el) {
-        el.setSelectionRange(nextPos, nextPos);
-        el.focus();
-      }
-      syncFromText(nextText);
-      draw();
-    });
+    applyUpdatedCode(before + ins + t.substring(end), start + ins.length);
   };
 
   const insAx = (a: string) => insAtCursor(a, true);
@@ -459,17 +498,7 @@ export function NCeditModal({
       nextText = nextText.substring(0, lineStart) + nextText.substring(lineEnd);
       nextPos = lineStart;
     }
-    setCode(nextText);
-    setDirty(true);
-    requestAnimationFrame(() => {
-      const el = edRef.current;
-      if (el) {
-        el.setSelectionRange(nextPos, nextPos);
-        el.focus();
-      }
-      syncFromText(nextText);
-      draw();
-    });
+    applyUpdatedCode(nextText, nextPos);
   };
 
   const newLn = () => {
@@ -836,7 +865,7 @@ export function NCeditModal({
                 </div>
               ))}
             </div>
-            <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onScroll={(e) => { if (bgRef.current) { bgRef.current.scrollTop = e.currentTarget.scrollTop; bgRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={(e) => { setCode(e.target.value); setDirty(true); syncFromText(e.target.value); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="relative z-10 w-full h-full bg-transparent text-text-primary px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+            <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onScroll={(e) => { if (bgRef.current) { bgRef.current.scrollTop = e.currentTarget.scrollTop; bgRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={(e) => { const pos = e.target.selectionStart; const upd = updateModalFeedComments(e.target.value); setCode(upd); setDirty(true); syncFromText(upd); requestAnimationFrame(() => edRef.current?.setSelectionRange(Math.min(pos, upd.length), Math.min(pos, upd.length))); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="relative z-10 w-full h-full bg-transparent text-text-primary px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
           </div>
         </div>
 
