@@ -537,8 +537,10 @@ export function NCeditModal({
       vz: +viewRef.current.z.toFixed(4),
       ...(imgId ? { imgId } : {}),
     };
-    const body = code.replace(/\s+$/, "");
-    return `${body}\n; NCEDIT: ${JSON.stringify(meta)}\n`;
+    const body = parseNcEditMeta(code).cleanText.replace(/\s+$/, "");
+    const payload = `${body}\n; NCEDIT: ${JSON.stringify(meta)}\n`;
+    setCode(payload);
+    return payload;
   };
 
   const handleSaveCtrl = async () => {
