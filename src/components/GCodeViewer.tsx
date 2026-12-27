@@ -4194,24 +4194,16 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                   <Maximize size={14} />
                   {__uiText("components.GCodeViewer.frame.1", "Frame")}
                 </button>
-                {model && (() => {
-                  const hasG7 = !!sourceText && /\bG0*7\b/i.test(sourceText)
-                  return (
-                    <button
-                      type="button"
-                      className={`flex items-center gap-1.5 rounded border backdrop-blur-sm px-3 py-1.5 text-sm shadow-sm active:bg-elevated transition-colors ${
-                        hasG7
-                          ? 'border-warn/70 bg-warn/20 font-bold text-warn hover:bg-warn/30'
-                          : 'border-border bg-surface/80 font-semibold text-text-muted opacity-75 hover:border-accent/60 hover:text-accent'
-                      }`}
-                      onClick={handleG7ToG8}
-                      title={hasG7 ? "Обнаружен режим диаметров G7 — нажмите для конвертации в радиусы (G8_)" : "Режим диаметров G7 не найден (код в радиусах G8)"}
-                    >
-                      G7toG8
-                    </button>
-                  )
-                })()}
-                <button
+                {model && !!sourceText && /\bG0*7\b/i.test(sourceText) && (
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 rounded border border-warn/70 bg-warn/20 backdrop-blur-sm px-3 py-1.5 text-sm font-bold text-warn shadow-sm hover:bg-warn/30 active:bg-elevated transition-colors"
+                    onClick={handleG7ToG8}
+                    title="Обнаружен режим диаметров G7 — нажмите для конвертации в радиусы (G8_)"
+                  >
+                    G7toG8
+                  </button>
+                )}                <button
                   type="button"
                   className="flex items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-accent/60 hover:text-accent active:bg-elevated"
                   onClick={startSimulation}
