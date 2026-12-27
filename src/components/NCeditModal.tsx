@@ -241,6 +241,89 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
   return null;
 }
 
+function syncAllLineComments(text: string): string {
+  const autoTokens = new Set([
+    "diam", "diameter", "rad", "radius", "xz", "abs", "inc",
+    "rapid", "linear", "arc cw", "arc ccw",
+    "spindle cw", "spindle ccw", "spindle stop", "pause", "opt stop", "end prog",
+  ]);
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  let activeFeed: string | null = null;
+  let feedPerRev = false;
+  let inchMode = false;
+  let activeMotion: "G0" | "G1" | "G2" | "G3" | null = null;
+
+  const out = lines.map((ln) => {
+    if (/^;\s*NCEDIT:\s*\{/.test(ln)) return ln;
+    const semiIdx = ln.indexOf(";");
+    const rawCode = semiIdx === -1 ? ln : ln.substring(0, semiIdx);
+    const code = rawCode.replace(/\s+$/, "");
+    const rawCmt = semiIdx === -1 ? "" : ln.substring(semiIdx + 1);
+    const upper = code.toUpperCase();
+
+    if (!code.trim()) {
+      return rawCmt.trim().length > 0 ? `; ${rawCmt.trim()}` : "";
+    }
+
+    if (/\bG0*20\b/.test(upper)) inchMode = true;
+    if (/\bG0*21\b/.test(upper)) inchMode = false;
+    if (/\bG0*95\b/.test(upper)) feedPerRev = true;
+    if (/\bG0*94\b/.test(upper)) feedPerRev = false;
+
+    const fMatches = [...upper.matchAll(/\bF\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))/g)];
+    const hasFeedWord = fMatches.length > 0;
+    if (hasFeedWord) activeFeed = fMatches[fMatches.length - 1][1];
+
+    const mMatches = [...upper.matchAll(/\bG0*([0-3])\b/g)];
+    let lineMotion: "G0" | "G1" | "G2" | "G3" | null = null;
+    if (mMatches.length > 0) {
+      const last = mMatches[mMatches.length - 1][1];
+      activeMotion = (`G${last}`) as "G0" | "G1" | "G2" | "G3";
+      lineMotion = activeMotion;
+    }
+
+    const expected: string[] = [];
+    if (/\bG0*7\b/.test(upper)) expected.push("diam");
+    if (/\bG0*8\b/.test(upper)) expected.push("rad");
+    if (/\bG0*18\b/.test(upper)) expected.push("XZ");
+    if (/\bG0*90\b/.test(upper)) expected.push("abs");
+    if (/\bG0*91\b/.test(upper)) expected.push("inc");
+    if (/\bG0*0\b/.test(upper)) expected.push("rapid");
+    if (/\bG0*2\b/.test(upper)) expected.push("arc CW");
+    if (/\bG0*3\b/.test(upper)) expected.push("arc CCW");
+    if (/\bM0*3\b/.test(upper)) expected.push("spindle CW");
+    if (/\bM0*4\b/.test(upper)) expected.push("spindle CCW");
+    if (/\bM0*5\b/.test(upper)) expected.push("spindle stop");
+    if (/\bM0*0\b/.test(upper)) expected.push("pause");
+    if (/\bM0*1\b/.test(upper)) expected.push("opt stop");
+    if (/\bM0*(?:30|2)\b/.test(upper)) expected.push("end prog");
+
+    const hasAxisMove = /\b[XZIKR]\s*[+-]?(?:\d|\.)/.test(upper);
+    const isFeedMove =
+      (lineMotion === "G1" || lineMotion === "G2" || lineMotion === "G3") ||
+      (lineMotion === null && hasAxisMove && (activeMotion === "G1" || activeMotion === "G2" || activeMotion === "G3"));
+
+    if (activeFeed !== null && (isFeedMove || hasFeedWord)) {
+      const unit = `${inchMode ? "in" : "mm"}/${feedPerRev ? "rev" : "min"}`;
+      expected.push(`${activeFeed} ${unit}`);
+    }
+
+    const customParts = rawCmt
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) =>
+        s.length > 0 &&
+        !autoTokens.has(s.toLowerCase()) &&
+        !/^F?\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*(?:mm|in)\/(?:min|rev)\b/i.test(s)
+      );
+
+    const finalParts = [...expected, ...customParts];
+    return finalParts.length > 0 ? `${code} ; ${finalParts.join(", ")}` : code;
+  });
+
+  return out.join("\n");
+}
+
 function parseNcEditMeta(text: string): { cleanText: string; meta: NcEditMeta | null } {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let meta: NcEditMeta | null = null;
@@ -744,7 +827,8 @@ export function NCeditModal({
       vz: +viewRef.current.z.toFixed(4),
       ...(imgId ? { imgId } : {}),
     };
-    const body = parseNcEditMeta(code).cleanText.replace(/\s+$/, "");
+    const syncedCode = syncAllLineComments(code);
+    const body = parseNcEditMeta(syncedCode).cleanText.replace(/\s+$/, "");
     const payload = `${body}\n; NCEDIT: ${JSON.stringify(meta)}\n`;
     setCode(payload);
     return payload;
