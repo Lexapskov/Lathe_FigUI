@@ -2787,31 +2787,26 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       let bMinX: number, bMinY: number, bMaxX: number, bMaxY: number
       if (mdl) {
         bMinX = mdl.bounds.minZ
-        bMinY = -mdl.bounds.maxX
         bMaxX = mdl.bounds.maxZ
-        bMaxY = -mdl.bounds.minX
-        if (bMinX < 0 && bMaxX >= 0) {
-          const spanZ = Math.max(bMaxX - bMinX, 1)
-          bMinX -= spanZ * 0.25
-        }
+        bMinY = mdl.bounds.minX
+        bMaxY = mdl.bounds.maxX
       } else {
         const bed = getBedEnvelope(machineStore.controllerSettings)
         if (!bed) return
         bMinX = bed.originX
-        bMinY = bed.originY
         bMaxX = bed.originX + bed.width
+        bMinY = bed.originY
         bMaxY = bed.originY + bed.height
       }
       const modelW = bMaxX - bMinX || 1
       const modelH = bMaxY - bMinY || 1
-      // Shrink the margin on a very small viewer so the scale never goes to zero or negative.
       const pad = Math.min(40, w / 4, h / 4)
       const scale = Math.min((w - pad * 2) / modelW, (h - pad * 2) / modelH)
       const cx = (bMinX + bMaxX) / 2
       const cy = (bMinY + bMaxY) / 2
       transformRef.current = {
         ox: w / 2 - cx * scale,
-        oy: h / 2 + cy * scale,
+        oy: h / 2 - cy * scale,
         scale,
       }
     }
