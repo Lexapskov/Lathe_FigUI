@@ -4174,7 +4174,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
               <div className="pointer-events-auto flex items-center gap-1.5">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-info/60 hover:text-info active:bg-elevated disabled:opacity-50 disabled:hover:border-border disabled:hover:text-text-primary"
+                  className="hidden items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-info/60 hover:text-info active:bg-elevated disabled:opacity-50 disabled:hover:border-border disabled:hover:text-text-primary"
                   onClick={openFramingDialog}
                   disabled={!connected || status.state !== 'Idle' || controllerResetPending}
                   title={!connected || status.state !== 'Idle' || controllerResetPending ? __uiText("components.GCodeViewer.wait_for_the_controller_to_be_ready.1", "Wait for the controller to be ready before framing") : __uiText("components.GCodeViewer.frame_the_cutting_extents_at_cleara.1", "Frame the cutting extents at clearance height")}
