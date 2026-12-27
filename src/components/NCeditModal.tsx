@@ -657,7 +657,7 @@ export function NCeditModal({
           <div style={{ backgroundColor: "var(--bg)" }} className="relative w-full flex-1 min-h-[75px] border border-border rounded overflow-hidden">
             <div ref={bgRef} aria-hidden="true" className="absolute inset-0 py-1.5 font-mono text-sm leading-snug pointer-events-none overflow-hidden">
               {code.split("\n").map((lnText, idx) => (
-                <div key={idx} style={idx === activeLine ? { color: "var(--bg)", WebkitTextStroke: "2.5px var(--bg)" } : undefined} className={`px-2 whitespace-pre ${idx === activeLine ? "bg-accent/20 border-l-2 border-accent" : "text-transparent"}`}>
+                <div key={idx} className={`px-2 whitespace-pre text-transparent ${idx === activeLine ? "bg-accent/20 border-l-2 border-accent" : ""}`}>
                   {lnText || " "}
                 </div>
               ))}
