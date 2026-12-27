@@ -2800,7 +2800,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       }
       const modelW = bMaxX - bMinX || 1
       const modelH = bMaxY - bMinY || 1
-      const padX = Math.min(5, w / 8)
+      const padX = Math.min(3, w / 8)
       const topReserve = Math.min(54, h * 0.16)
       const bottomReserve = Math.min(34, h * 0.1)
       const availH = Math.max(40, h - topReserve - bottomReserve)
