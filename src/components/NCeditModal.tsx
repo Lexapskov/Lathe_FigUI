@@ -654,7 +654,7 @@ export function NCeditModal({
             <span className={lineLen > 70 ? "text-danger font-bold" : ""}>{__uiText("components.NCeditModal.lbl_line.1", "Line:")} {lineLen} / 70</span>
           </div>
 
-          <div className="relative w-full flex-1 min-h-[75px] bg-input border border-border rounded overflow-hidden">
+          <div style={{ backgroundColor: "var(--bg)" }} className="relative w-full flex-1 min-h-[75px] border border-border rounded overflow-hidden">
             <div ref={bgRef} aria-hidden="true" className="absolute inset-0 py-1.5 font-mono text-sm leading-snug pointer-events-none overflow-hidden">
               {code.split("\n").map((lnText, idx) => (
                 <div key={idx} className={`px-2 whitespace-pre ${idx === activeLine ? "bg-accent/20 text-accent font-semibold border-l-2 border-accent" : "text-transparent"}`}>
