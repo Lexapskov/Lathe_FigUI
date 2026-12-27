@@ -13,6 +13,91 @@ interface NCeditModalProps {
 const DEFAULT_TEMPLATE = `G7 G18 G90 ; diam, XZ, abs
 `;
 
+interface NcEditMeta {
+  zx: number;
+  zy: number;
+  pxMm: number;
+  op: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  imgId?: string;
+}
+
+function parseNcEditMeta(text: string): { cleanText: string; meta: NcEditMeta | null } {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  let meta: NcEditMeta | null = null;
+  const kept: string[] = [];
+  for (const ln of lines) {
+    const m = ln.match(/^;\s*NCEDIT:\s*(\{.*\})\s*$/);
+    if (m) {
+      try { meta = JSON.parse(m[1]) as NcEditMeta; } catch { /* ignore */ }
+    } else {
+      kept.push(ln);
+    }
+  }
+  while (kept.length > 1 && kept[kept.length - 1] === "" && kept[kept.length - 2] === "") kept.pop();
+  return { cleanText: kept.join("\n"), meta };
+}
+
+function openNcPhotoDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("lathe_ncedit_photos", 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("photos")) req.result.createObjectStore("photos");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function savePhotoToIdb(key: string, dataUrl: string): Promise<void> {
+  try {
+    const db = await openNcPhotoDb();
+    await new Promise<void>((res, rej) => {
+      const tx = db.transaction("photos", "readwrite");
+      tx.objectStore("photos").put(dataUrl, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch { /* ignore */ }
+}
+
+async function loadPhotoFromIdb(key: string): Promise<string | null> {
+  try {
+    const db = await openNcPhotoDb();
+    const val = await new Promise<string | null>((res, rej) => {
+      const tx = db.transaction("photos", "readonly");
+      const req = tx.objectStore("photos").get(key);
+      req.onsuccess = () => res((req.result as string) || null);
+      req.onerror = () => rej(req.error);
+    });
+    db.close();
+    return val;
+  } catch {
+    return null;
+  }
+}
+
+function compressImageToDataUrl(img: HTMLImageElement): string {
+  const maxSide = 1280;
+  let w = img.naturalWidth || img.width;
+  let h = img.naturalHeight || img.height;
+  if (w > maxSide || h > maxSide) {
+    const k = maxSide / Math.max(w, h);
+    w = Math.round(w * k);
+    h = Math.round(h * k);
+  }
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return img.src;
+  ctx.drawImage(img, 0, 0, w, h);
+  return cv.toDataURL("image/jpeg", 0.82);
+}
+
 export function NCeditModal({
   initialFilename,
   initialContent,
@@ -27,13 +112,14 @@ export function NCeditModal({
     .replace(/^(G7_|G8_)/i, "") || "part";
 
   const [baseName, setBaseName] = useState(cleanBase);
+  const initParsed = useRef(parseNcEditMeta(initialContent));
   const [code, setCode] = useState(() =>
-    initialContent.trim() ? initialContent.replace(/\r\n/g, "\n") : DEFAULT_TEMPLATE
+    initParsed.current.cleanText.trim() ? initParsed.current.cleanText : DEFAULT_TEMPLATE
   );
   const [isDiamMode, setIsDiamMode] = useState(() => !/\bG8\b/i.test(initialContent));
   const [mode, setMode] = useState<"zero" | "pan">("pan");
-  const [pxMm, setPxMm] = useState(25);
-  const [opacity, setOpacity] = useState(0.65);
+  const [pxMm, setPxMm] = useState(() => initParsed.current.meta?.pxMm ?? 25);
+  const [opacity, setOpacity] = useState(() => initParsed.current.meta?.op ?? 0.65);
   const [sysKbd, setSysKbd] = useState(false);
   const [lineLen, setLineLen] = useState(0);
   const [activeLine, setActiveLine] = useState(0);
@@ -58,8 +144,10 @@ export function NCeditModal({
   };
 
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const viewRef = useRef({ x: 0, y: 0, z: 1 });
-  const zeroRef = useRef({ x: 350, y: 200 });
+  const imgIdRef = useRef<string | undefined>(initParsed.current.meta?.imgId);
+  const hasMetaRef = useRef<boolean>(!!initParsed.current.meta);
+  const viewRef = useRef({ x: initParsed.current.meta?.vx ?? 0, y: initParsed.current.meta?.vy ?? 0, z: initParsed.current.meta?.vz ?? 1 });
+  const zeroRef = useRef({ x: initParsed.current.meta?.zx ?? 350, y: initParsed.current.meta?.zy ?? 200 });
   const dragRef = useRef(false);
   const dStartRef = useRef({ x: 0, y: 0 });
   const pinchRef = useRef({ dist: 0, mid: { x: 0, y: 0 } });
@@ -212,8 +300,10 @@ export function NCeditModal({
       const r = cv.parentElement.getBoundingClientRect();
       cv.width = r.width;
       cv.height = r.height;
-      if (imgRef.current) fitImage();
-      else zeroRef.current = { x: r.width * 0.7, y: r.height * 0.5 };
+      if (!hasMetaRef.current) {
+        if (imgRef.current) fitImage();
+        else zeroRef.current = { x: r.width * 0.7, y: r.height * 0.5 };
+      }
       draw();
     };
     resize();
@@ -225,6 +315,23 @@ export function NCeditModal({
     draw();
   }, [draw]);
 
+  useEffect(() => {
+    const key = imgIdRef.current || `part:${cleanBase}`;
+    void loadPhotoFromIdb(key).then((dataUrl) => {
+      if (!dataUrl) return;
+      const im = new Image();
+      im.onload = () => {
+        imgRef.current = im;
+        if (!hasMetaRef.current) {
+          fitImage();
+          zeroRef.current = { x: im.width * 0.75, y: im.height * 0.5 };
+        }
+        draw();
+      };
+      im.src = dataUrl;
+    });
+  }, [cleanBase, fitImage, draw]);
+
   const handleImgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -233,6 +340,8 @@ export function NCeditModal({
       const im = new Image();
       im.onload = () => {
         imgRef.current = im;
+        imgIdRef.current = `img_${Date.now()}`;
+        hasMetaRef.current = false;
         fitImage();
         zeroRef.current = { x: im.width * 0.75, y: im.height * 0.5 };
         setMode("zero");
@@ -407,6 +516,31 @@ export function NCeditModal({
     getCurLineIdx();
   };
 
+  const buildOutputWithMeta = async (partName: string): Promise<string> => {
+    let imgId = imgIdRef.current;
+    if (imgRef.current) {
+      if (!imgId) {
+        imgId = `part:${partName}`;
+        imgIdRef.current = imgId;
+      }
+      const compressed = compressImageToDataUrl(imgRef.current);
+      await savePhotoToIdb(imgId, compressed);
+      await savePhotoToIdb(`part:${partName}`, compressed);
+    }
+    const meta: NcEditMeta = {
+      zx: +zeroRef.current.x.toFixed(2),
+      zy: +zeroRef.current.y.toFixed(2),
+      pxMm: +pxMm.toFixed(2),
+      op: +opacity.toFixed(2),
+      vx: +viewRef.current.x.toFixed(2),
+      vy: +viewRef.current.y.toFixed(2),
+      vz: +viewRef.current.z.toFixed(4),
+      ...(imgId ? { imgId } : {}),
+    };
+    const body = code.replace(/\s+$/, "");
+    return `${body}\n; NCEDIT: ${JSON.stringify(meta)}\n`;
+  };
+
   const handleSaveCtrl = async () => {
     const raw = window.prompt(__uiText("components.NCeditModal.prompt_save.1", "Save to controller (.nc will be added):"), baseName);
     if (raw === null) return;
@@ -415,7 +549,9 @@ export function NCeditModal({
     const targetName = `${clean}.nc`;
     setSaving(true);
     try {
-      await onSaveToController(targetName, code);
+      const payload = await buildOutputWithMeta(clean);
+      await onSaveToController(targetName, payload);
+      hasMetaRef.current = true;
       setDirty(false);
     } catch (e) {
       alert(e instanceof Error ? e.message : __uiText("components.NCeditModal.save_failed.1", "Failed to save file"));
@@ -424,9 +560,10 @@ export function NCeditModal({
     }
   };
 
-  const handleDownloadLocal = () => {
+  const handleDownloadLocal = async () => {
     const targetName = `${baseName}.nc`;
-    const b = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const payload = await buildOutputWithMeta(baseName);
+    const b = new Blob([payload], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(b);
     a.download = targetName;
@@ -631,10 +768,27 @@ export function NCeditModal({
                 setBaseName(clean);
                 const rd = new FileReader();
                 rd.onload = (ev) => {
-                  const txt = String(ev.target?.result || "").replace(/\r\n/g, "\n");
-                  setCode(txt);
+                  const parsed = parseNcEditMeta(String(ev.target?.result || ""));
+                  if (parsed.meta) {
+                    hasMetaRef.current = true;
+                    imgIdRef.current = parsed.meta.imgId;
+                    setPxMm(parsed.meta.pxMm);
+                    setOpacity(parsed.meta.op);
+                    zeroRef.current = { x: parsed.meta.zx, y: parsed.meta.zy };
+                    viewRef.current = { x: parsed.meta.vx, y: parsed.meta.vy, z: parsed.meta.vz };
+                  } else {
+                    hasMetaRef.current = false;
+                  }
+                  setCode(parsed.cleanText);
                   setDirty(false);
-                  syncFromText(txt);
+                  syncFromText(parsed.cleanText);
+                  const photoKey = parsed.meta?.imgId || `part:${clean}`;
+                  void loadPhotoFromIdb(photoKey).then((dUrl) => {
+                    if (!dUrl) return;
+                    const im = new Image();
+                    im.onload = () => { imgRef.current = im; draw(); };
+                    im.src = dUrl;
+                  });
                 };
                 rd.readAsText(f);
                 e.target.value = "";
