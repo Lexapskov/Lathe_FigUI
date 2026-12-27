@@ -581,7 +581,7 @@ export function NCeditModal({
           onClick={() => setMode("zero")}
           className={`px-2 py-1 rounded border border-border ${mode === "zero" ? "bg-accent text-white font-bold border-accent" : "bg-elevated text-text-primary hover:border-border-strong"}`}
         >
-          {__uiText("components.NCeditModal.btn_zero.1", "Set Z0 X0")}
+          {__uiText("components.NCeditModal.btn_zero.1", "Set Z0X")}
         </button>
         <button
           onClick={() => setMode("pan")}

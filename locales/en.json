@@ -1531,7 +1531,6 @@
     "components.NCeditModal.key_feed.1":  "feed",
     "components.NCeditModal.key_radius.1":  "radius",
     "components.NCeditModal.btn_photo.1":  "[+] Photo",
-    "components.NCeditModal.btn_zero.1":  "Set Z0 X0",
     "components.NCeditModal.btn_pan.1":  "Pan",
     "components.NCeditModal.lbl_scale.1":  "Scale:",
     "components.NCeditModal.lbl_photo.1":  "Photo:",
@@ -1552,5 +1551,6 @@
     "components.FileManager.internal.1":  "Internal",
     "components.Macros.internal.2":  "Internal",
     "components.Macros.sd_card.2":  "SD Card",
-    "components.JogPad.step.2":  "Step"
+    "components.JogPad.step.2":  "Step",
+    "components.NCeditModal.btn_zero.1":  "Set Z0X"
 }

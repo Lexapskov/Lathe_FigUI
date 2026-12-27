@@ -1529,7 +1529,6 @@
     "components.NCeditModal.key_feed.1":  "подача",
     "components.NCeditModal.key_radius.1":  "радиус",
     "components.NCeditModal.btn_photo.1":  "[+] Фото",
-    "components.NCeditModal.btn_zero.1":  "Уст Z0 X0",
     "components.NCeditModal.btn_pan.1":  "Сдвиг",
     "components.NCeditModal.lbl_scale.1":  "Масштаб:",
     "components.NCeditModal.lbl_photo.1":  "Фото:",
@@ -1552,5 +1551,6 @@
     "components.Macros.sd_card.2":  "SD-карта",
     "components.JogPad.step.2":  "Шаг",
     "components.JogPad.coverage.2":  "Плавно",
-    "components.JogPad.continuous.1":  "Непрерывно"
+    "components.JogPad.continuous.1":  "Непрерывно",
+    "components.NCeditModal.btn_zero.1":  "УстZ0X"
 }
