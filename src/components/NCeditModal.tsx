@@ -68,11 +68,11 @@ function updateModalFeedComments(text: string): string {
     const parts = rawCmt
       .split(",")
       .map((s) => s.trim())
-      .filter((s) => s.length > 0 && !/^F\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*(?:mm|in)\/(?:min|rev)\b/i.test(s));
+      .filter((s) => s.length > 0 && !/^F?\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*(?:mm|in)\/(?:min|rev)\b/i.test(s));
 
     if (activeFeed !== null && (isFeedMove || hasFeedWord)) {
       const unit = `${inchMode ? "in" : "mm"}/${feedPerRev ? "rev" : "min"}`;
-      parts.push(`F${activeFeed} ${unit}`);
+      parts.push(`${activeFeed} ${unit}`);
     }
 
     if (parts.length === 0) return code;
@@ -859,13 +859,19 @@ export function NCeditModal({
 
           <div style={{ backgroundColor: "var(--bg)" }} className="relative w-full flex-1 min-h-[75px] border border-border rounded overflow-hidden">
             <div ref={bgRef} aria-hidden="true" className="absolute inset-0 py-1.5 font-mono text-sm leading-snug pointer-events-none overflow-hidden">
-              {code.split("\n").map((lnText, idx) => (
-                <div key={idx} className={`px-2 whitespace-pre text-transparent ${idx === activeLine ? "bg-accent/20 border-l-2 border-accent" : ""}`}>
-                  {lnText || " "}
-                </div>
-              ))}
+              {code.split("\n").map((lnText, idx) => {
+                const semi = lnText.indexOf(";");
+                const codePart = semi === -1 ? lnText : lnText.slice(0, semi);
+                const cmtPart = semi === -1 ? "" : lnText.slice(semi);
+                return (
+                  <div key={idx} className={`px-2 whitespace-pre ${idx === activeLine ? "bg-accent/20 border-l-2 border-accent" : ""}`}>
+                    <span className="text-text-primary">{codePart || (!cmtPart ? " " : "")}</span>
+                    {cmtPart && <span className="text-text-dim opacity-55">{cmtPart}</span>}
+                  </div>
+                );
+              })}
             </div>
-            <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} onScroll={(e) => { if (bgRef.current) { bgRef.current.scrollTop = e.currentTarget.scrollTop; bgRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={(e) => { const pos = e.target.selectionStart; const upd = updateModalFeedComments(e.target.value); setCode(upd); setDirty(true); syncFromText(upd); requestAnimationFrame(() => edRef.current?.setSelectionRange(Math.min(pos, upd.length), Math.min(pos, upd.length))); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="relative z-10 w-full h-full bg-transparent text-text-primary px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
+            <textarea ref={edRef} inputMode={sysKbd ? "text" : "none"} spellCheck={false} value={code} style={{ color: "transparent", caretColor: "var(--text-primary)" }} onScroll={(e) => { if (bgRef.current) { bgRef.current.scrollTop = e.currentTarget.scrollTop; bgRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={(e) => { const pos = e.target.selectionStart; const upd = updateModalFeedComments(e.target.value); setCode(upd); setDirty(true); syncFromText(upd); requestAnimationFrame(() => edRef.current?.setSelectionRange(Math.min(pos, upd.length), Math.min(pos, upd.length))); }} onClick={() => { syncFromText(code); draw(); }} onKeyUp={() => { syncFromText(code); draw(); }} className="relative z-10 w-full h-full bg-transparent selection:bg-accent/30 px-2 py-1.5 font-mono text-sm leading-snug resize-none outline-none whitespace-pre overflow-auto" />
           </div>
         </div>
 
