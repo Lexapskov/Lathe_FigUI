@@ -2790,6 +2790,19 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
         bMaxX = mdl.bounds.maxZ
         bMinY = mdl.bounds.minX
         bMaxY = mdl.bounds.maxX
+        let fMinZ = Infinity, fMaxZ = -Infinity, fMinX = Infinity, fMaxX = -Infinity
+        for (let i = 0; i < mdl.segments.length; i++) {
+          if (mdl.segments.moveCode(i) === MOVE_FEED) {
+            const z0 = mdl.segments.pz[i], z1 = mdl.segments.pz[i + 1]
+            const x0 = mdl.segments.px[i], x1 = mdl.segments.px[i + 1]
+            fMinZ = Math.min(fMinZ, z0, z1); fMaxZ = Math.max(fMaxZ, z0, z1)
+            fMinX = Math.min(fMinX, x0, x1); fMaxX = Math.max(fMaxX, x0, x1)
+          }
+        }
+        if (Number.isFinite(fMinZ) && Number.isFinite(fMinX)) {
+          bMinX = fMinZ; bMaxX = fMaxZ
+          bMinY = fMinX; bMaxY = fMaxX
+        }
       } else {
         const bed = getBedEnvelope(machineStore.controllerSettings)
         if (!bed) return
@@ -2800,14 +2813,14 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       }
       const modelW = bMaxX - bMinX || 1
       const modelH = bMaxY - bMinY || 1
-      const padX = Math.min(3, w / 8)
-      const topReserve = Math.min(54, h * 0.16)
-      const bottomReserve = Math.min(34, h * 0.1)
+      const padX = Math.min(8, w / 16)
+      const topReserve = Math.min(56, h * 0.18)
+      const bottomReserve = Math.min(36, h * 0.12)
       const availH = Math.max(40, h - topReserve - bottomReserve)
       const scale = Math.min((w - padX * 2) / modelW, availH / modelH)
       const cx = (bMinX + bMaxX) / 2
       const cy = (bMinY + bMaxY) / 2
-      const centerY = topReserve + availH / 2
+      const centerY = topReserve + availH * 0.56
       transformRef.current = {
         ox: w / 2 - cx * scale,
         oy: centerY - cy * scale,
