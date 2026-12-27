@@ -661,19 +661,38 @@ export function NCeditModal({
   };
 
   const newLn = () => {
-    const i = getLnInfo();
-    const nextText = i.t.substring(0, i.e) + "\n" + i.t.substring(i.e);
-    setCode(nextText);
-    setDirty(true);
-    requestAnimationFrame(() => {
-      const ed = edRef.current;
-      if (ed) {
-        ed.setSelectionRange(i.e + 1, i.e + 1);
-        ed.focus();
-      }
-      setLineLen(0);
-      draw();
-    });
+    const ed = edRef.current;
+    const t = ed ? ed.value : code;
+    const pos = ed ? ed.selectionStart : t.length;
+    const lineStart = t.lastIndexOf("\n", pos - 1) + 1;
+    let lineEnd = t.indexOf("\n", pos);
+    if (lineEnd === -1) lineEnd = t.length;
+    const line = t.substring(lineStart, lineEnd);
+    const semiIdx = line.indexOf(";");
+    const semiAbs = semiIdx === -1 ? -1 : lineStart + semiIdx;
+
+    if (semiAbs !== -1 && pos >= semiAbs) {
+      const nextText = `${t.substring(0, lineEnd)}\n${t.substring(lineEnd)}`;
+      applyUpdatedCode(nextText, lineEnd + 1);
+      return;
+    }
+
+    const codeBefore = t.substring(lineStart, pos).replace(/\s+$/, "");
+    const codeAfter = semiAbs === -1
+      ? t.substring(pos, lineEnd).replace(/^\s+/, "")
+      : t.substring(pos, semiAbs).replace(/^\s+/, "").replace(/\s+$/, "");
+    const cmtPart = semiAbs === -1 ? "" : t.substring(semiAbs).trim();
+
+    let firstLine = codeBefore;
+    let secondLine = codeAfter;
+    if (cmtPart) {
+      if (codeBefore.length > 0) firstLine = `${codeBefore} ${cmtPart}`;
+      else secondLine = codeAfter.length > 0 ? `${codeAfter} ${cmtPart}` : cmtPart;
+    }
+
+    const nextText = `${t.substring(0, lineStart)}${firstLine}\n${secondLine}${t.substring(lineEnd)}`;
+    const nextCursor = lineStart + firstLine.length + 1 + codeAfter.length;
+    applyUpdatedCode(nextText, nextCursor);
   };
 
   const toggleXMode = () => {
@@ -924,7 +943,7 @@ export function NCeditModal({
     { label: "M3", sub: __uiText("components.NCeditModal.key_sp_on.1", "sp. on"), act: () => insCmd("M3", "spindle CW"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
     { label: "G90", sub: __uiText("components.NCeditModal.key_abs.1", "abs"), act: () => insCmd("G90", "abs"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
     { label: "G0", sub: __uiText("components.NCeditModal.key_rapid.1", "rapid"), act: () => insCmd("G0", "rapid"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
-    { label: "G1", sub: __uiText("components.NCeditModal.key_linear.1", "feed"), act: () => insCmd("G1", "linear"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
+    { label: "G1", sub: __uiText("components.NCeditModal.key_linear.1", "feed"), act: () => insCmd("G1", ""), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
     { label: "M5", sub: __uiText("components.NCeditModal.key_sp_off.1", "sp. off"), act: () => insCmd("M5", "spindle stop"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
     { label: "G91", sub: __uiText("components.NCeditModal.key_inc.1", "inc"), act: () => insCmd("G91", "inc"), cls: "bg-elevated border-border text-text-primary hover:border-accent/50" },
     { label: "I", sub: __uiText("components.NCeditModal.key_arc_x.1", "arc X"), act: () => insAx("I"), cls: "bg-accent/10 border-accent/35 text-accent hover:bg-accent/20" },
