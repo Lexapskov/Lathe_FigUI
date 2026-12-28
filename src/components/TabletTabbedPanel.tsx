@@ -70,7 +70,7 @@ export function TabletTabbedPanel({
         {activeTab === 'viewer' && (
           <div className={`flex flex-col gap-3 p-3 ${fills ? 'h-full' : ''}`}>
             <GCodeViewer
-              className={fills ? 'flex-1 min-h-0' : 'min-h-[55vh]'}
+              className={fills ? 'flex-1 min-h-0' : 'h-[58vh] min-h-[400px]'}
               isTablet
               fitToViewSignal={fitToViewSignal}
             />
