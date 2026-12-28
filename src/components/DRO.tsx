@@ -88,6 +88,22 @@ export function DRO({
   const controllerJobStarting = useControllerJobStarting()
   const setPositionMode = useMachineStore(s => s.setPositionMode)
   const axes = useMachineStore(s => s.axes)
+  const [hasHoming, setHasHoming] = useState(false)
+  useEffect(() => {
+    if (!connected) return
+    let alive = true
+    fetch('/config.yaml')
+      .then(r => (r.ok ? r.text() : ''))
+      .then(txt => {
+        if (!alive || !txt) return
+        const pins = [...txt.matchAll(/limit_(?:neg|pos|all)_pin\s*:\s*([^\r\n#]+)/gi)]
+          .map(m => m[1].trim().toUpperCase())
+          .filter(v => v !== '' && v !== 'NO_PIN' && v !== 'VOID')
+        setHasHoming(pins.length > 0)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [connected])
   const units = useMachineStore(s => s.units)
   const atcBusy = useManualAtcStore(s => s.phase !== 'idle')
   const trackedJob = useGCodeStore(s => s.trackedJob !== null)
@@ -356,7 +372,7 @@ export function DRO({
 
       {/* Action buttons */}
       <div dir="ltr" className={`px-3 flex gap-2 shrink-0 ${topBandLayout ? 'py-1' : 'py-2'}`}>
-        {!shouldHideMotionControls && !isHomeAllPending && (
+        {hasHoming && !shouldHideMotionControls && !isHomeAllPending && (
           <button
             className={`btn btn-ghost min-w-0 flex-1 whitespace-nowrap py-1 leading-tight font-bold flex items-center justify-center gap-1.5 ${tabletActionBtnClass}`}
             onClick={homeAll}
@@ -499,7 +515,7 @@ export function DRO({
                 </button>
               )
             )}
-{!shouldHideMotionControls && (
+{hasHoming && !shouldHideMotionControls && (
               pendingAxisAction?.axis === ax && pendingAxisAction.kind === 'home' ? (
                 <button
                   className={`shrink-0 flex items-center justify-center rounded-sm
