@@ -1589,16 +1589,13 @@
     "components.DroScalesTab.btn_reset.1":  "Сбросить люфты",
     "components.DroScalesTab.resolution_z.1":  "Разрешение (мм/имп)",
     "components.DroScalesTab.approach_feed_z.1":  "Скорость докатки (мм/мин)",
-    "components.WearCorrection.open.1":  "Коррекция размера",
     "components.WearCorrection.title_diameter.1":  "Коррекция X, диаметры (мм)",
     "components.WearCorrection.title_radius.1":  "Коррекция X, значения по радиусу (мм)",
     "components.WearCorrection.target.1":  "Заданный размер",
     "components.WearCorrection.actual.1":  "Фактический размер",
     "components.WearCorrection.shift.1":  "Сдвиг инструмента (радиус):",
-    "components.WearCorrection.total.1":  "Накоплено:",
     "components.WearCorrection.hint.1":  "Заданный размер взят с экрана; если X двигали, впишите нужный. Сейчас ничего не движется. Повторите чистовой проход. Предел: 0,5 мм.",
     "components.WearCorrection.error.1":  "Контроллер не принял команду",
-    "components.WearCorrection.undo.1":  "Отменить всё",
     "components.WearCorrection.close.1":  "Закрыть",
     "components.WearCorrection.apply.1":  "Применить"
 }

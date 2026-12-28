@@ -308,6 +308,9 @@ export function DRO({
     sendRealtime(0x18)
   }
 
+  const [wearOpen, setWearOpen] = useState(false)
+  useEffect(() => { if (status.state !== 'Hold') setWearOpen(false) }, [status.state])
+
   function openAxisEditor(axis: string, mode: AxisPositionMode, value: number) {
     if (!axisEntryDisabled) setAxisEditor({ axis, mode, value: displayCoord(axis, value), units })
   }
@@ -351,7 +354,6 @@ export function DRO({
           <span className="text-text-primary">{formatFeedRate(status.feed, units)}</span>
           <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>{droFeedUnitLabel(units)}</span>
         </div>
-        <WearCorrection />
         <button
           type="button"
           onClick={toggleXDiameterMode}
@@ -485,8 +487,8 @@ export function DRO({
           return (
           <div key={ax} className={`flex items-center ${topBandLayout ? 'gap-1' : 'gap-2'}`}>
             <span className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`} style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}>{ax === "X" && xDiameterMode ? "XØ" : ax}</span>           <div className={`flex-1 grid ${visibleCols.length === 1 ? 'grid-cols-1' : visibleCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 min-w-0`}>
-              {visibleCols.includes('DPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])} title={formatUi(__uiText("components.DRO.dynamic.4", "Edit {v0} {v1} position"), { v0: ax, v1: __uiText("components.DRO.work_position_kind.1", "work") + "/" + __uiText("components.DRO.machine_position_kind.1", "machine") })} aria-label={formatUi(__uiText("components.DRO.dynamic.5", "Set or go to {v0} work position"), { v0: ax }) + formatUi(__uiText("components.DRO.dynamic.11", "Go to {v0} machine position"), { v0: ax })} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: singleCol ? 300 : 400, lineHeight: 1.2, color: 'var(--accent)' }}>{formatAxisCoord(displayCoord(ax, dCoords[ax]), ax, units)}</button>}
-              {visibleCols.includes('WPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'WPos', wCoords[ax])} aria-label={formatUi(__uiText("components.DRO.dynamic.1", "Edit {v0} work position"), { v0: ax })} title={formatUi(__uiText("components.DRO.dynamic.2", "Set or go to {v0} work position"), { v0: ax })} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}>{formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}</button>}
+              {visibleCols.includes('DPos') && <button disabled={axisEntryDisabled && !(ax === 'X' && status.state === 'Hold')} onClick={() => ax === 'X' && status.state === 'Hold' ? setWearOpen(true) : openAxisEditor(ax, 'WPos', wCoords[ax])} title={formatUi(__uiText("components.DRO.dynamic.4", "Edit {v0} {v1} position"), { v0: ax, v1: __uiText("components.DRO.work_position_kind.1", "work") + "/" + __uiText("components.DRO.machine_position_kind.1", "machine") })} aria-label={formatUi(__uiText("components.DRO.dynamic.5", "Set or go to {v0} work position"), { v0: ax }) + formatUi(__uiText("components.DRO.dynamic.11", "Go to {v0} machine position"), { v0: ax })} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: singleCol ? 300 : 400, lineHeight: 1.2, color: 'var(--accent)' }}>{formatAxisCoord(displayCoord(ax, dCoords[ax]), ax, units)}</button>}
+              {visibleCols.includes('WPos') && <button disabled={axisEntryDisabled && !(ax === 'X' && status.state === 'Hold')} onClick={() => ax === 'X' && status.state === 'Hold' ? setWearOpen(true) : openAxisEditor(ax, 'WPos', wCoords[ax])} aria-label={formatUi(__uiText("components.DRO.dynamic.1", "Edit {v0} work position"), { v0: ax })} title={formatUi(__uiText("components.DRO.dynamic.2", "Set or go to {v0} work position"), { v0: ax })} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}>{formatAxisCoord(displayCoord(ax, wCoords[ax]), ax, units)}</button>}
               {visibleCols.includes('MPos') && <button disabled={axisEntryDisabled} onClick={() => openAxisEditor(ax, 'MPos', mCoords[ax])} aria-label={formatUi(__uiText("components.DRO.dynamic.3", "Edit {v0} machine position"), { v0: ax })} title={formatUi(__uiText("components.DRO.dynamic.10", "Go to {v0} machine position"), { v0: ax })} className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${colSize}`} style={{ fontWeight: 300, lineHeight: 1.2, color: singleCol ? 'var(--text-primary)' : 'var(--text-muted)' }}>{formatAxisCoord(displayCoord(ax, mCoords[ax]), ax, units)}</button>}
             </div>
             {!shouldHideMotionControls && (
@@ -638,6 +640,7 @@ export function DRO({
         </div>
       )}
 
+      {wearOpen && status.state === 'Hold' && <WearCorrection onClose={() => setWearOpen(false)} />}
       {axisEditor && <AxisPositionDialog {...axisEditor} isTablet={isTablet} disabled={axisEntryDisabled} onAction={applyAxisPosition} onClose={() => setAxisEditor(null)} />}
     </div>
   )
