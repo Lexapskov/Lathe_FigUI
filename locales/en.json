@@ -1552,5 +1552,12 @@
     "components.Macros.internal.2":  "Internal",
     "components.Macros.sd_card.2":  "SD Card",
     "components.JogPad.step.2":  "Step",
-    "components.NCeditModal.btn_zero.1":  "Set Z0X"
+    "components.NCeditModal.btn_zero.1":  "Set Z0X",
+    "components.DRO.settle_label.1":  "Settle",
+    "components.DRO.settle_all.1":  "All",
+    "components.DRO.settle_feed.1":  "G1",
+    "components.DRO.settle_g1_1ax.1":  "G1 1-ax",
+    "components.DRO.settle_off.1":  "Off",
+    "components.DRO.settle_persist_tip.1":  "Save settle mode and learned backlash to controller NVS",
+    "components.DRO.settle_save.1":  "Save"
 }

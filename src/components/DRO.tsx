@@ -1,6 +1,6 @@
 import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRightToLine, Home, Power, Square, TriangleAlert } from 'lucide-react'
+import { ArrowRightToLine, Home, Power, Save, Square, TriangleAlert } from 'lucide-react'
 import { useMachineStore } from '../store'
 import { sendRaw, sendRealtime, sendSilentAlarmQuery, sendStreamRaw } from '../lib/ws'
 import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
@@ -114,6 +114,24 @@ export function DRO({
     })
   }
   const [xDiameterMode, setXDiameterMode] = useState(() => localStorage.getItem("lathe.xDiameterMode") === "true")
+  const [settleMode, setSettleMode] = useState<'ALL' | 'FEED' | 'G1_1AX' | 'OFF'>(() => {
+    const v = localStorage.getItem('lathe.droSettleMode')
+    return (v === 'FEED' || v === 'G1_1AX' || v === 'OFF') ? v : 'ALL'
+  })
+  const [persistTrim, setPersistTrim] = useState<boolean>(() => localStorage.getItem('lathe.droPersistTrim') !== 'false')
+
+  function changeSettleMode(next: 'ALL' | 'FEED' | 'G1_1AX' | 'OFF') {
+    setSettleMode(next)
+    localStorage.setItem('lathe.droSettleMode', next)
+    sendRaw(`$DRO/Settle=${next}`)
+  }
+
+  function togglePersistTrim() {
+    const next = !persistTrim
+    setPersistTrim(next)
+    localStorage.setItem('lathe.droPersistTrim', String(next))
+    sendRaw(`$DRO/Persist=${next ? 1 : 0}`)
+  }
   function toggleXDiameterMode() {
     setXDiameterMode(prev => {
       const next = !prev
@@ -510,6 +528,45 @@ export function DRO({
                                   </div>
           )
         })}
+      </div>
+
+      <div dir="ltr" className={`border-t border-border px-3 flex items-center justify-between gap-1.5 shrink-0 ${topBandLayout ? 'py-1' : 'py-1.5'}`}>
+        <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wide shrink-0">
+          {__uiText("components.DRO.settle_label.1", "Settle")}
+        </span>
+        <div className="segmented-control min-w-0 flex-1">
+          {([
+            ['ALL', __uiText("components.DRO.settle_all.1", "All")],
+            ['FEED', __uiText("components.DRO.settle_feed.1", "G1")],
+            ['G1_1AX', __uiText("components.DRO.settle_g1_1ax.1", "G1 1-ax")],
+            ['OFF', __uiText("components.DRO.settle_off.1", "Off")],
+          ] as const).map(([modeKey, label]) => (
+            <button
+              key={modeKey}
+              type="button"
+              disabled={!connected}
+              aria-pressed={settleMode === modeKey}
+              onClick={() => changeSettleMode(modeKey)}
+              className="min-w-0 flex-1 px-1.5 py-0.5 text-xs whitespace-nowrap"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={!connected}
+          onClick={togglePersistTrim}
+          title={__uiText("components.DRO.settle_persist_tip.1", "Save settle mode and learned backlash to controller NVS")}
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border text-xs font-semibold shrink-0 transition-colors ${
+            persistTrim
+              ? 'bg-accent/20 border-accent text-accent'
+              : 'bg-elevated border-border text-text-muted hover:text-text-primary'
+          }`}
+        >
+          <Save size={12} />
+          <span>{__uiText("components.DRO.settle_save.1", "Save")}</span>
+        </button>
       </div>
 
       {status.state === 'Alarm' && (

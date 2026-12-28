@@ -1552,5 +1552,12 @@
     "components.JogPad.step.2":  "Шаг",
     "components.JogPad.coverage.2":  "Плавно",
     "components.JogPad.continuous.1":  "Непрерывно",
-    "components.NCeditModal.btn_zero.1":  "УстZ0X"
+    "components.NCeditModal.btn_zero.1":  "УстZ0X",
+    "components.DRO.settle_label.1":  "Докатка",
+    "components.DRO.settle_all.1":  "Все",
+    "components.DRO.settle_feed.1":  "G1",
+    "components.DRO.settle_g1_1ax.1":  "G1 1-ось",
+    "components.DRO.settle_off.1":  "Выкл",
+    "components.DRO.settle_persist_tip.1":  "Сохранять режим докатки и выученные люфты в память NVS контроллера",
+    "components.DRO.settle_save.1":  "Сохр."
 }
