@@ -640,7 +640,7 @@ export function DRO({
         </div>
       )}
 
-      {wearOpen && status.state === 'Hold' && <WearCorrection onClose={() => setWearOpen(false)} />}
+      {wearOpen && status.state === 'Hold' && <WearCorrection isTablet={isTablet} onClose={() => setWearOpen(false)} />}
       {axisEditor && <AxisPositionDialog {...axisEditor} isTablet={isTablet} disabled={axisEntryDisabled} onAction={applyAxisPosition} onClose={() => setAxisEditor(null)} />}
     </div>
   )
