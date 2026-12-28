@@ -2,7 +2,7 @@ import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightToLine, Home, Power, Save, Square, TriangleAlert } from 'lucide-react'
 import { useMachineStore } from '../store'
-import { sendRaw, sendRealtime, sendSilentAlarmQuery, sendStreamRaw } from '../lib/ws'
+import { onLine, sendRaw, sendRealtime, sendSilentAlarmQuery, sendStreamRaw } from '../lib/ws'
 import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
 import { clearMachineAlarm } from '../lib/alarm'
 import { droFeedUnitLabel, formatAxisCoord, formatFeedRate } from '../lib/units'
@@ -114,22 +114,37 @@ export function DRO({
     })
   }
   const [xDiameterMode, setXDiameterMode] = useState(() => localStorage.getItem("lathe.xDiameterMode") === "true")
-  const [settleMode, setSettleMode] = useState<'ALL' | 'FEED' | 'G1_1AX' | 'OFF'>(() => {
-    const v = localStorage.getItem('lathe.droSettleMode')
-    return (v === 'FEED' || v === 'G1_1AX' || v === 'OFF') ? v : 'ALL'
-  })
-  const [persistTrim, setPersistTrim] = useState<boolean>(() => localStorage.getItem('lathe.droPersistTrim') !== 'false')
+  const [settleMode, setSettleMode] = useState<'ALL' | 'FEED' | 'G1_1AX' | 'OFF'>('OFF')
+  const [persistTrim, setPersistTrim] = useState<boolean>(true)
+
+  useEffect(() => {
+    const off = onLine((line) => {
+      const mSettle = line.match(/\bSettle\s*=\s*(ALL|FEED|G1_1AX|OFF)\b/i)
+      if (mSettle) {
+        setSettleMode(mSettle[1].toUpperCase() as 'ALL' | 'FEED' | 'G1_1AX' | 'OFF')
+      }
+      const mPersist = line.match(/\bPersist\s*=\s*([01])\b/i)
+      if (mPersist) {
+        setPersistTrim(mPersist[1] === '1')
+      }
+    })
+    return off
+  }, [])
+
+  useEffect(() => {
+    if (!connected) return
+    const t = window.setTimeout(() => { sendRaw('$DRO/Status') }, 350)
+    return () => window.clearTimeout(t)
+  }, [connected])
 
   function changeSettleMode(next: 'ALL' | 'FEED' | 'G1_1AX' | 'OFF') {
     setSettleMode(next)
-    localStorage.setItem('lathe.droSettleMode', next)
     sendRaw(`$DRO/Settle=${next}`)
   }
 
   function togglePersistTrim() {
     const next = !persistTrim
     setPersistTrim(next)
-    localStorage.setItem('lathe.droPersistTrim', String(next))
     sendRaw(`$DRO/Persist=${next ? 1 : 0}`)
   }
   function toggleXDiameterMode() {
