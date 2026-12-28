@@ -12,6 +12,7 @@ import { useGCodeStore } from '../store/gcode'
 import { useGCodeSenderStore } from '../store/gcodeSender'
 import { sendAxisPosition, type AxisPositionAction, type AxisPositionMode } from '../lib/axisPosition'
 import { AxisPositionDialog } from './AxisPositionDialog'
+import { WearCorrection } from './WearCorrection'
 import type { Units } from '../types'
 import { useIsPortrait } from '../lib/viewport'
 
@@ -350,6 +351,7 @@ export function DRO({
           <span className="text-text-primary">{formatFeedRate(status.feed, units)}</span>
           <span className={`text-text-dim ${isTablet ? 'text-base' : 'text-sm'}`}>{droFeedUnitLabel(units)}</span>
         </div>
+        <WearCorrection />
         <button
           type="button"
           onClick={toggleXDiameterMode}

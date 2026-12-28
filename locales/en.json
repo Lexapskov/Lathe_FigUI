@@ -1588,5 +1588,17 @@
     "components.DroScalesTab.preload_factor_desc.1":  "Fraction of learned backlash taken up at move start on reversal ($DRO/Preload)",
     "components.DroScalesTab.preload_feed_desc.1":  "Preload feed rate at move start on reversal ($DRO/PreloadFeed)",
     "components.DroScalesTab.settle_iters_desc.1":  "Fine micro-step iterations to reach target scale position ($DRO/SettleIters)",
-    "components.DroScalesTab.btn_reset_tip.1":  "Reset learned backlash values in NVS ($DRO/ResetTrim)"
+    "components.DroScalesTab.btn_reset_tip.1":  "Reset learned backlash values in NVS ($DRO/ResetTrim)",
+    "components.WearCorrection.open.1":  "Size correction",
+    "components.WearCorrection.title_diameter.1":  "X correction, diameters (mm)",
+    "components.WearCorrection.title_radius.1":  "X correction, radius values (mm)",
+    "components.WearCorrection.target.1":  "Required size",
+    "components.WearCorrection.actual.1":  "Measured size",
+    "components.WearCorrection.shift.1":  "Tool shift (radius):",
+    "components.WearCorrection.total.1":  "Accumulated:",
+    "components.WearCorrection.hint.1":  "Nothing moves now. After resume the program must position X again. Limit: 0.5 mm.",
+    "components.WearCorrection.error.1":  "The controller did not accept the command",
+    "components.WearCorrection.undo.1":  "Undo all",
+    "components.WearCorrection.close.1":  "Close",
+    "components.WearCorrection.apply.1":  "Apply"
 }
