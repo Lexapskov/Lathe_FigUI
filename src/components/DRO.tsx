@@ -273,8 +273,8 @@ export function DRO({
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [workOriginOpen])
-  function zeroAxis(axis: string) { sendRaw('G10 L20 P0 ' + axis + '0') }
-  function zeroAll() { sendRaw('G10 L20 P0 X0 Z0') }
+  function zeroAxis(axis: string) { sendRaw('G10 L20 P0 ' + axis + '0'); sendRaw('$DRO/Zero=' + axis + '=0') }
+  function zeroAll() { sendRaw('G10 L20 P0 X0 Z0'); sendRaw('$DRO/Zero=ALL') }
   function goToZeroAll() {
     const [kx, dx] = jogFeedKeyForAxis('X'); const fx = loadPersistedJogFeed(kx, dx)
     const [kz, dz] = jogFeedKeyForAxis('Z'); const fz = loadPersistedJogFeed(kz, dz)
@@ -319,13 +319,14 @@ export function DRO({
       const parsed = Number.parseFloat(input.replace(",", "."))
       if (Number.isFinite(parsed)) effectiveInput = String(parsed / 2)
     }
+    if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'set' && (axis === 'X' || axis === 'Z')) {
-      const valRad = Number.parseFloat(effectiveInput)
-      if (Number.isFinite(valRad)) {
-        
+      const parsedVal = Number.parseFloat(effectiveInput.replace(',', '.'))
+      if (Number.isFinite(parsedVal)) {
+        const valMm = entryUnits === 'in' ? parsedVal * 25.4 : parsedVal
+        sendRaw('$DRO/Zero=' + axis + '=' + valMm.toFixed(4))
       }
     }
-    if (!sendAxisPosition(action, axis, mode, effectiveInput, entryUnits)) return false
     if (action === 'go') {
       setPendingAxisAction({ kind: 'move', axis })
       setPendingAxisActionStarted(false)
