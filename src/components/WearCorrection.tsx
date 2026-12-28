@@ -8,6 +8,7 @@ export function WearCorrection() {
   const state = useMachineStore(s => s.status.state)
   const screenX = useMachineStore(s => (s.status as { dro?: { x?: number } }).dro?.x ?? s.status.wpos.x)
   const [open, setOpen] = useState(false)
+  const [target, setTarget] = useState('')
   const [actual, setActual] = useState('')
   const [total, setTotal] = useState<number | null>(null)
   const [error, setError] = useState(false)
@@ -16,9 +17,9 @@ export function WearCorrection() {
 
   const diameter = localStorage.getItem('lathe.xDiameterMode') === 'true'
   const num = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))
-  // The tool has not left X since the pass, so the screen value is the size it was cut at.
+  // The required size starts as the screen value: after a Z-only retract it is the size just cut.
   // FluidNC works in radius: a diameter is halved
-  const delta = screenX - num(actual) / (diameter ? 2 : 1)
+  const delta = (num(target) - num(actual)) / (diameter ? 2 : 1)
   const shown = diameter ? screenX * 2 : screenX
   const valid = Number.isFinite(delta) && Math.abs(delta) <= 0.5 && delta !== 0
 
@@ -40,7 +41,7 @@ export function WearCorrection() {
   const button = 'px-3 py-2 rounded text-sm border border-border bg-surface text-text-primary disabled:opacity-40'
   return (
     <>
-      <button type="button" className={button} onClick={() => { setOpen(true); void send('') }}>
+      <button type="button" className={button} onClick={() => { setTarget(shown.toFixed(3)); setActual(''); setOpen(true); void send('') }}>
         {__uiText("components.WearCorrection.open.1", "Size correction")}
       </button>
       {open && (
@@ -49,10 +50,10 @@ export function WearCorrection() {
             <div className="font-bold">{diameter
               ? __uiText("components.WearCorrection.title_diameter.1", "X correction, diameters (mm)")
               : __uiText("components.WearCorrection.title_radius.1", "X correction, radius values (mm)")}</div>
-            <div className="flex justify-between text-sm">
-              {__uiText("components.WearCorrection.screen.1", "X on screen now")}
-              <span className="font-mono">{shown.toFixed(3)}</span>
-            </div>
+            <label className="flex justify-between items-center gap-2 text-sm">
+              {__uiText("components.WearCorrection.target.1", "Required size")}
+              <input inputMode="decimal" className="input-field py-1 w-32 font-mono" value={target} onChange={e => setTarget(e.target.value)} />
+            </label>
             <label className="flex justify-between items-center gap-2 text-sm">
               {__uiText("components.WearCorrection.actual.1", "Measured size")}
               <input inputMode="decimal" className="input-field py-1 w-32 font-mono" value={actual} onChange={e => setActual(e.target.value)} />
@@ -64,7 +65,7 @@ export function WearCorrection() {
               {__uiText("components.WearCorrection.total.1", "Accumulated:")} {total === null ? '—' : total.toFixed(3)}
             </div>
             <div className="text-xs text-text-muted">
-              {__uiText("components.WearCorrection.hint.1", "Retract along Z only, do not move X. Nothing moves now. Run the finishing pass again. Limit: 0.5 mm.")}
+              {__uiText("components.WearCorrection.hint.1", "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit: 0.5 mm.")}
             </div>
             {error && <div className="text-sm text-red-500">{__uiText("components.WearCorrection.error.1", "The controller did not accept the command")}</div>}
             <div className="flex gap-2 justify-end flex-wrap">
