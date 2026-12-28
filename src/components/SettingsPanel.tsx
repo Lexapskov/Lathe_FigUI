@@ -1872,7 +1872,7 @@ export function SettingsPanel({
     );
   }
 
-  const filterOutAxisY = (arr: Setting[]) => arr.filter(s => !/^\/?axes\/y(?:\/|$)/i.test(s.P));
+  const filterOutAxisY = (arr: Setting[]) => arr.filter(s => !/^\/?axes\/y(?:\/|$)/i.test(s.P) && !/^\/?dro_scales(?:\/|$)/i.test(s.P));
   async function load(force = false) {
     if (!force && cachedSettings) {
       setSettings(filterOutAxisY(cachedSettings));
@@ -2016,7 +2016,7 @@ export function SettingsPanel({
   );
 
   const visibleSettings = useMemo(() => {
-    const baseSettings = settings.filter(s => !/^\/?axes\/y(?:\/|$)/i.test(s.P));
+    const baseSettings = settings.filter(s => !/^\/?axes\/y(?:\/|$)/i.test(s.P) && !/^\/?dro_scales(?:\/|$)/i.test(s.P));
     if (filter.trim()) {
       const tokens = filter.toLowerCase().trim().split(/\s+/).filter(Boolean);
       return baseSettings.filter((s) => {

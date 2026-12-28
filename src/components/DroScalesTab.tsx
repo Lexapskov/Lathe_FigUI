@@ -1,3 +1,4 @@
+import { uiText as __uiText, formatUi } from "../lib/i18n";
 import { sendRaw } from "../lib/ws";
 import { useState, useEffect } from "react";
 import { RefreshCw, Save, Ruler, RotateCcw } from "lucide-react";
@@ -119,7 +120,7 @@ export function DroScalesTab({
     setLoading(true);
     fetchFileContent(`${file.dir}${file.name}`, file.fs)
       .then((text) => setCfg(parseDroSection(text)))
-      .catch((e) => setErr(e instanceof Error ? e.message : "Ошибка чтения config.yaml"))
+      .catch((e) => setErr(e instanceof Error ? e.message : __uiText("components.DroScalesTab.read_err.1", "Failed to read config.yaml")))
       .finally(() => setLoading(false));
   }, [settings]);
 
@@ -133,10 +134,10 @@ export function DroScalesTab({
 try {
       const text = await fetchFileContent(`${file.dir}${file.name}`, file.fs);
       await replaceFileContent(file.dir, file.name, upsertDroSection(text, cfg), file.fs);
-      setMsg("Сохранено в " + file.name + ". Перезагрузите контроллер для применения пинов.");
+      setMsg(formatUi(__uiText("components.DroScalesTab.saved_msg.1", "Saved to {file}. Restart controller to apply pin changes."), { file: file.name }));
       onReload();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Ошибка сохранения");
+      setErr(e instanceof Error ? e.message : __uiText("components.DroScalesTab.save_err.1", "Failed to save"));
     } finally {
       setSaving(false);
     }
@@ -146,9 +147,9 @@ try {
     setMsg(""); setErr("");
     try {
       const reply = await sendCommand("$DRO/ResetTrim");
-      setMsg(reply.trim() || "Кэш выученных люфтов сброшен");
+      setMsg(reply.trim() || __uiText("components.DroScalesTab.reset_ok.1", "Learned backlash cache reset"));
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Ошибка сброса кэша");
+      setErr(e instanceof Error ? e.message : __uiText("components.DroScalesTab.reset_err.1", "Failed to reset backlash cache"));
     }
   }
 
@@ -159,7 +160,7 @@ try {
       const reply = await sendCommand("$DRO/Status");
       setMsg(reply.trim());
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Ошибка запроса статуса");
+      setErr(e instanceof Error ? e.message : __uiText("components.DroScalesTab.status_err.1", "Failed to query DRO status"));
     }
   }
 
@@ -167,7 +168,7 @@ try {
     return (
       <div className="flex items-center justify-center h-32 gap-2 text-text-muted text-sm">
         <RefreshCw size={14} className="animate-spin" />
-        Загрузка конфигурации линеек…
+        {__uiText("components.DroScalesTab.loading.1", "Loading DRO scales configuration…")}
       </div>
     );
   }
@@ -191,30 +192,30 @@ try {
       {err && <div className="p-3 rounded bg-danger/10 border border-danger/30 text-danger text-sm">{err}</div>}
       {msg && <div className="p-3 rounded bg-ok/10 border border-ok/30 text-ok text-sm font-mono">{msg}</div>}
       <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Ось X (Поперечная)</div>
-        {renderPinSelect("Фаза XA → GPIO", "x_a_pin")}
-        {renderPinSelect("Фаза XB → GPIO", "x_b_pin")}
+        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">{__uiText("components.DroScalesTab.axis_x_title.1", "Axis X (Cross)")}</div>
+        {renderPinSelect(__uiText("components.DroScalesTab.phase_xa.1", "Phase XA → GPIO"), "x_a_pin")}
+        {renderPinSelect(__uiText("components.DroScalesTab.phase_xb.1", "Phase XB → GPIO"), "x_b_pin")}
         <div className="flex items-center justify-between py-2 border-b border-border">
-          <span className="text-sm text-text-primary">Разрешение (мм/имп)</span>
+          <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.resolution.1", "Resolution (mm/pulse)")}</span>
           <input value={cfg.x_resolution} onChange={(e) => setCfg({ ...cfg, x_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
-        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.x_approach_feed} onChange={(e) => setCfg({ ...cfg, x_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.approach_feed.1", "Settling feed (mm/min)")}</span><input value={cfg.x_approach_feed} onChange={(e) => setCfg({ ...cfg, x_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
-          <span className="text-sm text-text-primary">Реверс направления X</span>
+          <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.invert_x.1", "Invert X direction")}</span>
           <input type="checkbox" checked={cfg.x_invert} onChange={(e) => setCfg({ ...cfg, x_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
       </div>
             <div className="rounded border border-border bg-elevated/30 px-4 py-2">
-        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">Ось Z (Продольная)</div>
-        {renderPinSelect("Фаза ZA → GPIO", "z_a_pin")}
-        {renderPinSelect("Фаза ZB → GPIO", "z_b_pin")}
+        <div className="text-xs font-bold uppercase tracking-wider text-accent py-2">{__uiText("components.DroScalesTab.axis_z_title.1", "Axis Z (Longitudinal)")}</div>
+        {renderPinSelect(__uiText("components.DroScalesTab.phase_za.1", "Phase ZA → GPIO"), "z_a_pin")}
+        {renderPinSelect(__uiText("components.DroScalesTab.phase_zb.1", "Phase ZB → GPIO"), "z_b_pin")}
         <div className="flex items-center justify-between py-2 border-b border-border">
-          <span className="text-sm text-text-primary">Разрешение (мм/имп)</span>
+          <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.resolution_z.1", "Resolution (mm/pulse)")}</span>
           <input value={cfg.z_resolution} onChange={(e) => setCfg({ ...cfg, z_resolution: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" />
         </div>
-        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">Скорость докатки (мм/мин)</span><input value={cfg.z_approach_feed} onChange={(e) => setCfg({ ...cfg, z_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
+        <div className="flex items-center justify-between py-2 border-b border-border"><span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.approach_feed_z.1", "Settling feed (mm/min)")}</span><input value={cfg.z_approach_feed} onChange={(e) => setCfg({ ...cfg, z_approach_feed: e.target.value })} className="input-field py-1 text-sm w-32 font-mono" /></div>
         <label className="flex items-center justify-between py-2.5 cursor-pointer">
-          <span className="text-sm text-text-primary">Реверс направления Z</span>
+          <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.invert_z.1", "Invert Z direction")}</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
       </div>
@@ -222,8 +223,8 @@ try {
       <div className="rounded border border-border bg-elevated/30 px-4 py-2">
         <div className="flex items-center justify-between py-2 gap-3">
           <div className="flex flex-col">
-            <span className="text-sm text-text-primary">Компенсация люфта при реверсе (0.60 – 1.00)</span>
-            <span className="text-xs text-text-muted">Доля выученного люфта, выбираемая в начале хода при смене направления ($DRO/Preload)</span>
+            <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.preload_factor_title.1", "Reversal backlash compensation (0.60 – 1.00)")}</span>
+            <span className="text-xs text-text-muted">{__uiText("components.DroScalesTab.preload_factor_desc.1", "Fraction of learned backlash taken up at move start on reversal ($DRO/Preload)")}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <input
@@ -266,8 +267,8 @@ try {
         </div>
         <div className="flex items-center justify-between py-2 border-t border-border/50 gap-3">
           <div className="flex flex-col">
-            <span className="text-sm text-text-primary">Скорость выборки люфта в начале хода (мм/мин)</span>
-            <span className="text-xs text-text-muted">Подача предварительного натяга при реверсе ($DRO/PreloadFeed)</span>
+            <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.preload_feed_title.1", "Initial backlash take-up feed (mm/min)")}</span>
+            <span className="text-xs text-text-muted">{__uiText("components.DroScalesTab.preload_feed_desc.1", "Preload feed rate at move start on reversal ($DRO/PreloadFeed)")}</span>
           </div>
           <input
             type="number"
@@ -288,8 +289,8 @@ try {
         </div>
         <div className="flex items-center justify-between py-2 border-t border-border/50 gap-3">
           <div className="flex flex-col">
-            <span className="text-sm text-text-primary">Макс. итераций докатки в конце хода (1 – 5)</span>
-            <span className="text-xs text-text-muted">Число микрошагов доводки по линейке после остановки ($DRO/SettleIters)</span>
+            <span className="text-sm text-text-primary">{__uiText("components.DroScalesTab.settle_iters_title.1", "Max settling iterations at move end (1 – 5)")}</span>
+            <span className="text-xs text-text-muted">{__uiText("components.DroScalesTab.settle_iters_desc.1", "Fine micro-step iterations to reach target scale position ($DRO/SettleIters)")}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <input
@@ -331,13 +332,13 @@ try {
 
       <div className="flex flex-wrap gap-2 pt-1">
         <button onClick={saveConfig} disabled={saving} className="btn btn-primary flex-1 py-2 text-sm">
-          <Save size={14} /> Сохранить в config.yaml
+          <Save size={14} /> {__uiText("components.DroScalesTab.btn_save.1", "Save to config.yaml")}
         </button>
         <button onClick={checkStatus} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
-          <Ruler size={14} /> Статус DRO
+          <Ruler size={14} /> {__uiText("components.DroScalesTab.btn_status.1", "DRO Status")}
         </button>
-        <button onClick={resetTrim} title="Сбросить выученные значения люфтов в NVS ($DRO/ResetTrim)" className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
-          <RotateCcw size={14} /> Сбросить люфты
+        <button onClick={resetTrim} title={__uiText("components.DroScalesTab.btn_reset_tip.1", "Reset learned backlash values in NVS ($DRO/ResetTrim)")} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm border border-border bg-surface hover:bg-elevated text-text-primary">
+          <RotateCcw size={14} /> {__uiText("components.DroScalesTab.btn_reset.1", "Reset Backlash")}
         </button>
       </div>
     </div>
