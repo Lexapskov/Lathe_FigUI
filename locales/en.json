@@ -1597,5 +1597,8 @@
     "components.WearCorrection.hint.1":  "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit: 0.5 mm.",
     "components.WearCorrection.error.1":  "The controller did not accept the command",
     "components.WearCorrection.close.1":  "Close",
-    "components.WearCorrection.apply.1":  "Apply"
+    "components.WearCorrection.apply.1":  "Apply",
+    "components.WearCorrection.applied.1":  "Applied, shift:",
+    "components.WearCorrection.spindle.1":  "Turn the spindle on before resuming.",
+    "components.WearCorrection.resume.1":  "Resume G-code"
 }

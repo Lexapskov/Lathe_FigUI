@@ -1597,5 +1597,8 @@
     "components.WearCorrection.hint.1":  "Заданный размер взят с экрана; если X двигали, впишите нужный. Сейчас ничего не движется. Повторите чистовой проход. Предел: 0,5 мм.",
     "components.WearCorrection.error.1":  "Контроллер не принял команду",
     "components.WearCorrection.close.1":  "Закрыть",
-    "components.WearCorrection.apply.1":  "Применить"
+    "components.WearCorrection.apply.1":  "Применить",
+    "components.WearCorrection.applied.1":  "Применено, сдвиг:",
+    "components.WearCorrection.spindle.1":  "Перед продолжением включите шпиндель.",
+    "components.WearCorrection.resume.1":  "Продолжить G-код"
 }

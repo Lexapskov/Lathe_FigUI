@@ -1,6 +1,7 @@
 import { uiText as __uiText } from '../lib/i18n'
 import { useState } from 'react'
 import { useMachineStore } from '../store'
+import { useJobResume } from '../lib/jobResume'
 import { sendCommand } from '../lib/http'
 
 /** Size correction at an M0 pause: shifts the work offset in X, nothing moves. */
@@ -12,6 +13,8 @@ export function WearCorrection({ onClose }: { onClose: () => void }) {
   const [actual, setActual] = useState('')
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [applied, setApplied] = useState<string | null>(null)
+  const job = useJobResume()
 
   const num = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))
   // FluidNC works in radius: a diameter difference is halved
@@ -21,10 +24,13 @@ export function WearCorrection({ onClose }: { onClose: () => void }) {
   async function apply() {
     setBusy(true)
     setError(false)
+    setApplied(null)
     try {
       const reply = await sendCommand('$DRO/Wear=X' + delta.toFixed(3), 5000)
       if (!/DRO wear X=/.test(String(reply))) throw new Error('rejected')
-      onClose()
+      setApplied(delta.toFixed(3))
+      setActual('')
+      setBusy(false)
     } catch {
       setError(true)
       setBusy(false)
@@ -53,12 +59,17 @@ export function WearCorrection({ onClose }: { onClose: () => void }) {
               {__uiText("components.WearCorrection.hint.1", "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit: 0.5 mm.")}
             </div>
             {error && <div className="text-sm text-red-500">{__uiText("components.WearCorrection.error.1", "The controller did not accept the command")}</div>}
+            {applied !== null && <div className="text-sm font-mono">{__uiText("components.WearCorrection.applied.1", "Applied, shift:")} {applied}</div>}
+            <div className="text-sm font-bold">{__uiText("components.WearCorrection.spindle.1", "Turn the spindle on before resuming.")}</div>
             <div className="flex gap-2 justify-end flex-wrap">
               <button type="button" className={button} onClick={onClose}>
                 {__uiText("components.WearCorrection.close.1", "Close")}
               </button>
               <button type="button" className={button} disabled={busy || !valid} onClick={() => void apply()}>
                 {__uiText("components.WearCorrection.apply.1", "Apply")}
+              </button>
+              <button type="button" className={button} disabled={job.disabled || busy || actual !== ''} onClick={() => { if (job.resume()) onClose() }}>
+                {__uiText("components.WearCorrection.resume.1", "Resume G-code")}
               </button>
             </div>
           </div>
