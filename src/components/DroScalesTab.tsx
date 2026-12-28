@@ -23,6 +23,7 @@ interface DroConfig {
   z_resolution: string;
   z_invert: boolean;
   x_approach_feed: string; z_approach_feed: string;
+  preload_factor: string;
 }
 
 const DEFAULT_DRO: DroConfig = {
@@ -35,6 +36,7 @@ const DEFAULT_DRO: DroConfig = {
   z_resolution: "0.005",
   z_invert: false,
   x_approach_feed: "30", z_approach_feed: "30",
+  preload_factor: "0.75",
 };
 function parseDroSection(yaml: string): DroConfig {
   const res: DroConfig = { ...DEFAULT_DRO };
@@ -60,8 +62,8 @@ function parseDroSection(yaml: string): DroConfig {
       if (key === "z_b_pin") res.z_b_pin = val;
       if (key === "z_resolution") res.z_resolution = val;
       if (key === "z_invert") res.z_invert = val === "true";
-      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val;
-      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val;
     }
   }
   return res;
@@ -78,7 +80,7 @@ function upsertDroSection(yaml: string, cfg: DroConfig): string {
     `  z_b_pin: ${cfg.z_b_pin}`,
     `  z_resolution: ${cfg.z_resolution}`,
     `  z_invert: ${cfg.z_invert}`,
-    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`,
+    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`, `  preload_factor: ${cfg.preload_factor || "0.75"}`,
   ];
   const lines = yaml.split("\n");
   const start = lines.findIndex((l) => l.trim().startsWith("dro_scales:"));
@@ -210,6 +212,46 @@ try {
           <span className="text-sm text-text-primary">Реверс направления Z</span>
           <input type="checkbox" checked={cfg.z_invert} onChange={(e) => setCfg({ ...cfg, z_invert: e.target.checked })} className="accent-[var(--accent)]" />
         </label>
+      </div>
+
+      <div className="rounded border border-border bg-elevated/30 px-4 py-2">
+        <div className="flex items-center justify-between py-2 gap-3">
+          <div className="flex flex-col">
+            <span className="text-sm text-text-primary">Коэффициент преднатяга люфта (0.60 – 1.00)</span>
+            <span className="text-xs text-text-muted">Доля выученного люфта на первой итерации при реверсе ($DRO/Preload)</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <input
+              type="range"
+              min="0.60"
+              max="1.00"
+              step="0.05"
+              value={cfg.preload_factor || "0.75"}
+              onChange={(e) => {
+                const v = Number(e.target.value).toFixed(2);
+                setCfg({ ...cfg, preload_factor: v });
+                void sendCommand(`$DRO/Preload=${v}`).catch(() => {});
+              }}
+              className="w-28 accent-[var(--accent)]"
+            />
+            <input
+              type="number"
+              min="0.60"
+              max="1.00"
+              step="0.05"
+              value={cfg.preload_factor || "0.75"}
+              onChange={(e) => {
+                const v = e.target.value;
+                setCfg({ ...cfg, preload_factor: v });
+                const n = Number(v);
+                if (Number.isFinite(n) && n >= 0.6 && n <= 1.0) {
+                  void sendCommand(`$DRO/Preload=${n.toFixed(2)}`).catch(() => {});
+                }
+              }}
+              className="input-field py-1 text-sm w-20 font-mono text-right"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 pt-1">
