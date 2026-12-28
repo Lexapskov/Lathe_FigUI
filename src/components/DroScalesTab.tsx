@@ -1,3 +1,4 @@
+import { sendRaw } from "../lib/ws";
 import { useState, useEffect } from "react";
 import { RefreshCw, Save, Ruler, RotateCcw } from "lucide-react";
 import { sendCommand, fetchFileContent, replaceFileContent } from "../lib/http";
@@ -230,7 +231,14 @@ try {
               onChange={(e) => {
                 const v = Number(e.target.value).toFixed(2);
                 setCfg({ ...cfg, preload_factor: v });
-                void sendCommand(`$DRO/Preload=${v}`).catch(() => {});
+              }}
+              onPointerUp={(e) => {
+                const v = Number((e.target as HTMLInputElement).value).toFixed(2);
+                sendRaw(`$DRO/Preload=${v}`);
+              }}
+              onKeyUp={(e) => {
+                const v = Number((e.target as HTMLInputElement).value).toFixed(2);
+                sendRaw(`$DRO/Preload=${v}`);
               }}
               className="w-28 accent-[var(--accent)]"
             />
@@ -245,7 +253,7 @@ try {
                 setCfg({ ...cfg, preload_factor: v });
                 const n = Number(v);
                 if (Number.isFinite(n) && n >= 0.6 && n <= 1.0) {
-                  void sendCommand(`$DRO/Preload=${n.toFixed(2)}`).catch(() => {});
+                  sendRaw(`$DRO/Preload=${n.toFixed(2)}`);
                 }
               }}
               className="input-field py-1 text-sm w-20 font-mono text-right"
