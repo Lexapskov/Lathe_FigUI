@@ -26,6 +26,7 @@ interface DroConfig {
   x_approach_feed: string; z_approach_feed: string;
   preload_factor: string;
   preload_feed: string;
+  settle_iters: string;
 }
 
 const DEFAULT_DRO: DroConfig = {
@@ -40,6 +41,7 @@ const DEFAULT_DRO: DroConfig = {
   x_approach_feed: "30", z_approach_feed: "30",
   preload_factor: "0.75",
   preload_feed: "150",
+  settle_iters: "3",
 };
 function parseDroSection(yaml: string): DroConfig {
   const res: DroConfig = { ...DEFAULT_DRO };
@@ -65,8 +67,8 @@ function parseDroSection(yaml: string): DroConfig {
       if (key === "z_b_pin") res.z_b_pin = val;
       if (key === "z_resolution") res.z_resolution = val;
       if (key === "z_invert") res.z_invert = val === "true";
-      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val; if (key === "preload_feed") res.preload_feed = val;
-      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val; if (key === "preload_feed") res.preload_feed = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val; if (key === "preload_feed") res.preload_feed = val; if (key === "settle_iters") res.settle_iters = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val; if (key === "preload_feed") res.preload_feed = val; if (key === "settle_iters") res.settle_iters = val;
     }
   }
   return res;
@@ -83,7 +85,7 @@ function upsertDroSection(yaml: string, cfg: DroConfig): string {
     `  z_b_pin: ${cfg.z_b_pin}`,
     `  z_resolution: ${cfg.z_resolution}`,
     `  z_invert: ${cfg.z_invert}`,
-    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`, `  preload_factor: ${cfg.preload_factor || "0.75"}`, `  preload_feed: ${cfg.preload_feed || "150"}`,
+    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`, `  preload_factor: ${cfg.preload_factor || "0.75"}`, `  preload_feed: ${cfg.preload_feed || "150"}`, `  settle_iters: ${cfg.settle_iters || "3"}`,
   ];
   const lines = yaml.split("\n");
   const start = lines.findIndex((l) => l.trim().startsWith("dro_scales:"));
@@ -220,8 +222,8 @@ try {
       <div className="rounded border border-border bg-elevated/30 px-4 py-2">
         <div className="flex items-center justify-between py-2 gap-3">
           <div className="flex flex-col">
-            <span className="text-sm text-text-primary">Коэффициент преднатяга люфта (0.60 – 1.00)</span>
-            <span className="text-xs text-text-muted">Доля выученного люфта на первой итерации при реверсе ($DRO/Preload)</span>
+            <span className="text-sm text-text-primary">Компенсация люфта при реверсе (0.60 – 1.00)</span>
+            <span className="text-xs text-text-muted">Доля выученного люфта, выбираемая в начале хода при смене направления ($DRO/Preload)</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <input
@@ -283,6 +285,47 @@ try {
             }}
             className="input-field py-1 text-sm w-24 font-mono text-right"
           />
+        </div>
+        <div className="flex items-center justify-between py-2 border-t border-border/50 gap-3">
+          <div className="flex flex-col">
+            <span className="text-sm text-text-primary">Макс. итераций докатки в конце хода (1 – 5)</span>
+            <span className="text-xs text-text-muted">Число микрошагов доводки по линейке после остановки ($DRO/SettleIters)</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <input
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value={cfg.settle_iters || "3"}
+              onChange={(e) => {
+                setCfg({ ...cfg, settle_iters: e.target.value });
+              }}
+              onPointerUp={(e) => {
+                sendRaw(`$DRO/SettleIters=${(e.target as HTMLInputElement).value}`);
+              }}
+              onKeyUp={(e) => {
+                sendRaw(`$DRO/SettleIters=${(e.target as HTMLInputElement).value}`);
+              }}
+              className="w-28 accent-[var(--accent)]"
+            />
+            <input
+              type="number"
+              min="1"
+              max="5"
+              step="1"
+              value={cfg.settle_iters || "3"}
+              onChange={(e) => {
+                const v = e.target.value;
+                setCfg({ ...cfg, settle_iters: v });
+                const n = Math.round(Number(v));
+                if (Number.isFinite(n) && n >= 1 && n <= 5) {
+                  sendRaw(`$DRO/SettleIters=${n}`);
+                }
+              }}
+              className="input-field py-1 text-sm w-20 font-mono text-right"
+            />
+          </div>
         </div>
       </div>
 
