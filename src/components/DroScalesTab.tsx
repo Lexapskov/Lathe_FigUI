@@ -25,6 +25,7 @@ interface DroConfig {
   z_invert: boolean;
   x_approach_feed: string; z_approach_feed: string;
   preload_factor: string;
+  preload_feed: string;
 }
 
 const DEFAULT_DRO: DroConfig = {
@@ -38,6 +39,7 @@ const DEFAULT_DRO: DroConfig = {
   z_invert: false,
   x_approach_feed: "30", z_approach_feed: "30",
   preload_factor: "0.75",
+  preload_feed: "150",
 };
 function parseDroSection(yaml: string): DroConfig {
   const res: DroConfig = { ...DEFAULT_DRO };
@@ -63,8 +65,8 @@ function parseDroSection(yaml: string): DroConfig {
       if (key === "z_b_pin") res.z_b_pin = val;
       if (key === "z_resolution") res.z_resolution = val;
       if (key === "z_invert") res.z_invert = val === "true";
-      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val;
-      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val; if (key === "preload_feed") res.preload_feed = val;
+      if (key === "approach_feed") { res.x_approach_feed = val; res.z_approach_feed = val; } if (key === "x_approach_feed") res.x_approach_feed = val; if (key === "z_approach_feed") res.z_approach_feed = val; if (key === "preload_factor") res.preload_factor = val; if (key === "preload_feed") res.preload_feed = val;
     }
   }
   return res;
@@ -81,7 +83,7 @@ function upsertDroSection(yaml: string, cfg: DroConfig): string {
     `  z_b_pin: ${cfg.z_b_pin}`,
     `  z_resolution: ${cfg.z_resolution}`,
     `  z_invert: ${cfg.z_invert}`,
-    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`, `  preload_factor: ${cfg.preload_factor || "0.75"}`,
+    `  x_approach_feed: ${cfg.x_approach_feed || "30"}`, `  z_approach_feed: ${cfg.z_approach_feed || "30"}`, `  preload_factor: ${cfg.preload_factor || "0.75"}`, `  preload_feed: ${cfg.preload_feed || "150"}`,
   ];
   const lines = yaml.split("\n");
   const start = lines.findIndex((l) => l.trim().startsWith("dro_scales:"));
@@ -259,6 +261,28 @@ try {
               className="input-field py-1 text-sm w-20 font-mono text-right"
             />
           </div>
+        </div>
+        <div className="flex items-center justify-between py-2 border-t border-border/50 gap-3">
+          <div className="flex flex-col">
+            <span className="text-sm text-text-primary">Скорость выборки люфта в начале хода (мм/мин)</span>
+            <span className="text-xs text-text-muted">Подача предварительного натяга при реверсе ($DRO/PreloadFeed)</span>
+          </div>
+          <input
+            type="number"
+            min="10"
+            max="2000"
+            step="10"
+            value={cfg.preload_feed || "150"}
+            onChange={(e) => {
+              const v = e.target.value;
+              setCfg({ ...cfg, preload_feed: v });
+              const n = Number(v);
+              if (Number.isFinite(n) && n >= 10 && n <= 2000) {
+                sendRaw(`$DRO/PreloadFeed=${n.toFixed(0)}`);
+              }
+            }}
+            className="input-field py-1 text-sm w-24 font-mono text-right"
+          />
         </div>
       </div>
 
