@@ -112,7 +112,7 @@ export function TabletMainShell({
   return (
     <div dir="ltr" className={shellClass}>
       <TabletLeftColumn jogPlugin={jogPlugin} onCloseJogPlugin={onCloseJogPlugin} />
-      <TabletAccordion tabletTab={tabletTab} setTabletTab={setTabletTab} onLaunchPanel={onLaunchPanel} />
+      <div className="flex flex-col flex-1 min-h-0 portrait:min-h-[58vh] portrait:shrink-0"><TabletAccordion tabletTab={tabletTab} setTabletTab={setTabletTab} onLaunchPanel={onLaunchPanel} /></div>
     </div>
   )
 }
