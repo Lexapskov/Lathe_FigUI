@@ -809,8 +809,21 @@ textarea {
     touch-action: pan-y;
   }
 
+  .jog-controls-layout:not(.jog-controls-layout--top-band) .jog-controls-area {
+    container-type: inline-size;
+    flex: none;
+    min-height: 0;
+  }
+
+  .jog-controls-layout:not(.jog-controls-layout--top-band) .jog-cluster--default {
+    width: min(100%, 340px);
+    height: auto;
+    aspect-ratio: 3 / 2.05;
+    max-height: none;
+  }
+
   @supports (height: 1cqh) {
-    .jog-cluster {
+    .jog-cluster--top-band {
       width: min(100cqw, calc(100cqh * 3 / 2.1));
       height: min(100cqh, 58cqw);
       max-height: 100cqh;
