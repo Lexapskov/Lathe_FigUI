@@ -103,7 +103,7 @@ export function TabletAccordion({
   }
 
   return (
-    <div dir={typeof document === 'undefined' ? 'ltr' : (document.documentElement.dir || 'ltr')} className="portrait:shrink-0 landscape:flex-1 landscape:basis-1/2 landscape:min-h-0 landscape:overflow-hidden flex flex-col">
+    <div dir={typeof document === 'undefined' ? 'ltr' : (document.documentElement.dir || 'ltr')} className="portrait:shrink-0 landscape:flex-1 landscape:min-w-0 landscape:min-h-0 landscape:overflow-hidden flex flex-col">
 
       <div className="portrait:flex landscape:hidden flex-col gap-3">
         {isProgramRunning && <ProgramExecutionPanel isTablet />}
