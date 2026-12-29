@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Maximize, Minimize } from "lucide-react";
 import { uiText as __uiText, formatUi } from "../lib/i18n";
 import { parseSketchGcode, CamSegment } from "../lib/sketchCamParser";
+import { convertLatheProgramText } from "../lib/latheGcode";
+import { saveFileContent } from "../lib/http";
+import { useGCodeStore } from "../store/gcode";
 
 interface NCeditModalProps {
   initialFilename: string;
@@ -875,26 +878,56 @@ export function NCeditModal({
     return false;
   };
 
-  const handleSaveCtrl = async () => {
-    if (!checkBeforeExport()) return;
-    const raw = window.prompt(__uiText("components.NCeditModal.prompt_save.1", "Save to controller (.nc will be added):"), baseName);
-    if (raw === null) return;
-    const clean = raw.trim().replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
-    setBaseName(clean);
-    const targetName = `${clean}.nc`;
+  const saveCurrentFile = async (alwaysPrompt: boolean): Promise<{ clean: string; payload: string } | null> => {
+    if (!checkBeforeExport()) return null;
+    let clean = baseName;
+    if (alwaysPrompt || dirty || !hasMetaRef.current) {
+      const raw = window.prompt(__uiText("components.NCeditModal.prompt_save.1", "Save to controller (.nc will be added):"), baseName);
+      if (raw === null) return null;
+      clean = raw.trim().replace(/\.(nc|gcode|txt)$/i, "").replace(/^(G7_|G8_)/i, "") || "part";
+      setBaseName(clean);
+    }
     setSaving(true);
     try {
       const payload = await buildOutputWithMeta(clean);
-      await onSaveToController(targetName, payload);
-      hasMetaRef.current = true;
-      setDirty(false);
+      if (alwaysPrompt || dirty || !hasMetaRef.current) {
+        await onSaveToController(`${clean}.nc`, payload);
+        hasMetaRef.current = true;
+        setDirty(false);
+      }
+      return { clean, payload };
     } catch (e) {
       alert(e instanceof Error ? e.message : __uiText("components.NCeditModal.save_failed.1", "Failed to save file"));
+      return null;
     } finally {
       setSaving(false);
     }
   };
 
+  const handleSaveCtrl = async () => {
+    await saveCurrentFile(true);
+  };
+
+  const handleG7ToViewer = async () => {
+    const saved = await saveCurrentFile(false);
+    if (!saved) return;
+    setSaving(true);
+    try {
+      const isG7 = hasG7Header(saved.payload);
+      const viewerText = isG7 ? convertLatheProgramText(saved.payload) : saved.payload;
+      const viewerFileName = isG7 ? `G8_${saved.clean}.nc` : `${saved.clean}.nc`;
+      if (isG7) {
+        await saveFileContent("/", viewerFileName, viewerText, "local");
+        window.dispatchEvent(new Event("files:refresh-local"));
+      }
+      onClose();
+      await useGCodeStore.getState().loadFile(`/littlefs/${viewerFileName}`);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
   const handleDownloadLocal = async () => {
     if (!checkBeforeExport()) return;
     const targetName = `${baseName}.nc`;
@@ -1133,6 +1166,13 @@ export function NCeditModal({
           <button onClick={handleDownloadLocal} className="px-2 py-1 rounded bg-elevated text-text-primary border border-border hover:border-border-strong">{__uiText("components.NCeditModal.btn_unload.1", "Unld .NC")}</button>
           <button onClick={handleSaveCtrl} disabled={saving} className="px-2.5 py-1 rounded bg-ok/20 text-ok font-semibold border border-ok/40 hover:bg-ok/30">
             {saving ? __uiText("components.NCeditModal.btn_saving.1", "Saving...") : __uiText("components.NCeditModal.btn_save.1", "Save .NC")}
+          </button>
+          <button
+            onClick={handleG7ToViewer}
+            disabled={saving}
+            className={`px-2.5 py-1 rounded font-bold border transition-colors ${isDiamMode ? "bg-warn/20 text-warn border-warn/60 hover:bg-warn/30" : "bg-accent/20 text-accent border-accent/50 hover:bg-accent/30"}`}
+          >
+            {isDiamMode ? "G7toViewer" : "toViewer"}
           </button>
           <button
             onClick={toggleFs}
