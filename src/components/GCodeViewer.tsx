@@ -13,6 +13,7 @@ import { buildJobTimingEstimate, formatJobProgress, formatRuntime, useJobRuntime
 import { createRenderer, renderLines, setStaticLineData, type WebGLRenderer, type Camera, type Vector3 } from '../lib/webgl'
 import { addSegmentToPath, buildRenderLines, buildStatic2DPaths, buildStatic3DGeometry, clamp01, completedPlungeCount, EMPTY_UINT8, findPlungePoints, getArcGeometry, getArcPoint, normalizeAngle, type PlungePoints, type RenderLines } from '../lib/gcodeBuild'
 import { RestartFromLineDialog } from './RestartFromLineDialog'
+import { NcFileDialog } from './NcFileDialog'
 import { TerminalCommandInput } from './Terminal'
 import { useGCodeSenderStore } from '../store/gcodeSender'
 import { useSingleBlockStore } from '../store/singleBlock'
@@ -2621,6 +2622,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   const [followMode, setFollowMode] = useState<FollowMode>(() => getStoredFollowMode())
   const [coolantState, setCoolantState] = useState<'off' | 'mist' | 'flood'>('off')
   const [showRestartFromLine, setShowRestartFromLine] = useState(false)
+  const [showNcFiles, setShowNcFiles] = useState(false)
   const [showLocalSenderWarning, setShowLocalSenderWarning] = useState(false)
   const [showFramingDialog, setShowFramingDialog] = useState(false)
   const [framingMode, setFramingMode] = useState<FramingMode>(() => getStoredFramingMode())
@@ -4272,6 +4274,8 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
           </div>
         )}
 
+        {showNcFiles && <NcFileDialog onClose={() => setShowNcFiles(false)} />}
+
         {!model && !loading && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
             {loadError ? (
@@ -4281,9 +4285,16 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
               </>
             ) : (
               <>
-                <span className="viewer-empty-icon grid h-11 w-11 place-items-center rounded-lg border border-border">
-                  <Eye size={20} />
-                </span>
+                <button
+                  type="button"
+                  className="viewer-empty-icon pointer-events-auto grid h-14 w-14 cursor-pointer place-items-center rounded-lg border border-border hover:border-accent/60 disabled:cursor-default"
+                  onClick={() => setShowNcFiles(true)}
+                  disabled={!showOpenFile}
+                  title={__uiText("components.GCodeViewer.choose_nc_file.1", "Choose a .nc file")}
+                  aria-label={__uiText("components.GCodeViewer.choose_nc_file_label.1", "Choose a .nc file")}
+                >
+                  <Eye size={24} />
+                </button>
                 <div className="space-y-1">
                   <div className="text-base font-semibold text-text-primary">{__uiText("components.GCodeViewer.no_file_loaded.1", "No file loaded")}</div>
                   <p className="text-sm text-text-muted">{__uiText("components.GCodeViewer.click_a_g_code_file_to_preview.1", "Click a G-code file to preview")}</p>

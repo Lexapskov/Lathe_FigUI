@@ -1630,5 +1630,12 @@
     "components.NCeditModal.no_feed.1":  "Строка {line}: для {motion} не задана подача F > 0 (error:22).",
     "components.NCeditModal.arc_no_r.1":  "Строка {line}: для дуги {motion} не задан R или I/K.",
     "components.NCeditModal.arc_both.1":  "Строка {line}: нельзя одновременно указывать R и I/K в {motion}.",
-    "components.NCeditModal.arc_radius.1":  "Строка {line}: недопустимый радиус R{r} для дуги {motion} (error:33)."
+    "components.NCeditModal.arc_radius.1":  "Строка {line}: недопустимый радиус R{r} для дуги {motion} (error:33).",
+    "components.GCodeViewer.choose_nc_file.1":  "Выбрать файл .nc",
+    "components.GCodeViewer.choose_nc_file_label.1":  "Выбрать файл .nc",
+    "components.NcFileDialog.title.1":  "Открыть файл .nc",
+    "components.NcFileDialog.close.1":  "Закрыть",
+    "components.NcFileDialog.loading.1":  "Читаю список файлов…",
+    "components.NcFileDialog.error.1":  "Не удалось прочитать список файлов",
+    "components.NcFileDialog.empty.1":  "Файлы .nc не найдены"
 }

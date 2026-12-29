@@ -1630,5 +1630,12 @@
     "components.NCeditModal.no_feed.1":  "Line {line}: feed rate F > 0 not set for {motion} (error:22).",
     "components.NCeditModal.arc_no_r.1":  "Line {line}: arc {motion} requires R or I/K.",
     "components.NCeditModal.arc_both.1":  "Line {line}: cannot combine R and I/K in {motion}.",
-    "components.NCeditModal.arc_radius.1":  "Line {line}: invalid arc radius R{r} for {motion} (error:33)."
+    "components.NCeditModal.arc_radius.1":  "Line {line}: invalid arc radius R{r} for {motion} (error:33).",
+    "components.GCodeViewer.choose_nc_file.1":  "Choose a .nc file",
+    "components.GCodeViewer.choose_nc_file_label.1":  "Choose a .nc file",
+    "components.NcFileDialog.title.1":  "Open a .nc file",
+    "components.NcFileDialog.close.1":  "Close",
+    "components.NcFileDialog.loading.1":  "Reading the file list…",
+    "components.NcFileDialog.error.1":  "Failed to read the file list",
+    "components.NcFileDialog.empty.1":  "No .nc files found"
 }
