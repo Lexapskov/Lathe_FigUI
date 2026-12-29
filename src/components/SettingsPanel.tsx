@@ -979,7 +979,7 @@ async function fetchFirmwareBin(
   } catch {
     const dlUrl = asset.browser_download_url || asset.url;
     window.open(dlUrl, "_blank");
-    throw new Error("CORS: файл скачан в Загрузки — выберите его в MANUAL FLASH ниже");
+    throw new Error(__uiText("components.SettingsPanel.ui_cors.1", "CORS: the file was saved to Downloads. Select it in MANUAL FLASH below"));
   }
   if (!binRes.ok) throw new Error(`Download failed (${binRes.status})`);
   const blob = await binRes.blob();
@@ -1201,13 +1201,13 @@ function FirmwareTab() {
       setUiReleaseTag(remoteVer);
       if (remoteVer === currentVer) {
         setUiAssetId(null);
-        setUiMsg(`Установлена актуальная версия (${currentVer})`);
+        setUiMsg(formatUi(__uiText("components.SettingsPanel.ui_latest.1", "You have the latest version ({v0})"), { v0: currentVer }));
       } else {
         setUiAssetId(1);
-        setUiMsg(`Доступно обновление: ${remoteVer} (текущая: ${currentVer})`);
+        setUiMsg(formatUi(__uiText("components.SettingsPanel.ui_available.1", "Update available: {v0} (current: {v1})"), { v0: remoteVer, v1: currentVer }));
       }
     } catch (e) {
-      setUiMsg(e instanceof Error ? e.message : "Ошибка проверки обновлений");
+      setUiMsg(e instanceof Error ? e.message : __uiText("components.SettingsPanel.ui_check_failed.1", "Update check failed"));
     } finally {
       setUiChecking(false);
     }
@@ -1216,18 +1216,18 @@ function FirmwareTab() {
   async function installLatheUiRelease() {
     if (!uiAssetId || jobRunning) return;
     setUiUpdating(true);
-    setUiMsg("Скачивание index.html.gz...");
+    setUiMsg(__uiText("components.SettingsPanel.ui_downloading.1", "Downloading index.html.gz..."));
     try {
       const res = await fetch("https://lexapskov.github.io/Lathe_FigUI/index.html.gz?t=" + Date.now());
-      if (!res.ok) throw new Error("Ошибка загрузки: " + res.status);
+      if (!res.ok) throw new Error(formatUi(__uiText("components.SettingsPanel.ui_download_error.1", "Download error: {v0}"), { v0: res.status }));
       const buf = await res.arrayBuffer();
       const file = new File([buf], "index.html.gz", { type: "application/gzip" });
-      setUiMsg("Загрузка в память ESP32...");
+      setUiMsg(__uiText("components.SettingsPanel.ui_uploading.1", "Uploading to ESP32 storage..."));
       const { uploadFile } = await import("../lib/http");
       await uploadFile("/", file, "local");
-      setUiMsg("Готово! Установлена сборка " + uiReleaseTag + ". Обновите страницу (F5).");
+      setUiMsg(formatUi(__uiText("components.SettingsPanel.ui_done.1", "Done! Build {v0} installed. Reload the page (F5)."), { v0: uiReleaseTag }));
     } catch (e) {
-      setUiMsg(e instanceof Error ? e.message : "Не удалось обновить интерфейс");
+      setUiMsg(e instanceof Error ? e.message : __uiText("components.SettingsPanel.ui_update_failed.1", "Failed to update the interface"));
     } finally {
       setUiUpdating(false);
     }
@@ -1263,7 +1263,7 @@ function FirmwareTab() {
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium border border-border bg-surface hover:border-accent/60 text-text-primary transition-colors disabled:opacity-40"
           >
             <RefreshCw size={14} className={uiChecking ? "animate-spin" : ""} />
-            Проверить релиз
+            {__uiText("components.SettingsPanel.ui_check_btn.1", "Check release")}
           </button>
           <button
             type="button"
@@ -1272,7 +1272,7 @@ function FirmwareTab() {
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded text-sm font-medium bg-accent text-white hover:bg-accent/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Upload size={14} />
-            Обновить UI
+            {__uiText("components.SettingsPanel.ui_update_btn.1", "Update UI")}
           </button>
         </div>
       </div>

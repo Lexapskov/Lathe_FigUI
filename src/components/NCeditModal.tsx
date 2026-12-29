@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Maximize, Minimize } from "lucide-react";
-import { uiText as __uiText } from "../lib/i18n";
+import { uiText as __uiText, formatUi } from "../lib/i18n";
 import { parseSketchGcode, CamSegment } from "../lib/sketchCamParser";
 
 interface NCeditModalProps {
@@ -87,7 +87,7 @@ interface GcodeCheckError {
   message: string;
 }
 
-function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean): GcodeCheckError | null {
+function validateGcodeForController(text: string, isDiam: boolean): GcodeCheckError | null {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let activeMotion: "G0" | "G1" | "G2" | "G3" | null = null;
   let activeFeed = 0;
@@ -102,9 +102,7 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
     if (rawLine.length > 70) {
       return {
         lineIdx: idx,
-        message: isRu
-          ? `Строка ${idx + 1}: превышена максимальная длина (${rawLine.length} > 70 символов).`
-          : `Line ${idx + 1}: exceeds 70-character controller limit (${rawLine.length} chars).`,
+        message: formatUi(__uiText("components.NCeditModal.line_too_long.1", "Line {line}: exceeds 70-character controller limit ({len} chars)."), { line: idx + 1, len: rawLine.length }),
       };
     }
 
@@ -121,9 +119,7 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
       if (!/[GMXYZIJKRFSPTLNQ]/.test(ch)) {
         return {
           lineIdx: idx,
-          message: isRu
-            ? `Строка ${idx + 1}: недопустимый символ или адрес «${ch}».`
-            : `Line ${idx + 1}: invalid character or G-code word "${ch}".`,
+          message: formatUi(__uiText("components.NCeditModal.bad_word.1", "Line {line}: invalid character or G-code word \"{ch}\"."), { line: idx + 1, ch: ch }),
         };
       }
       pos++;
@@ -131,18 +127,14 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
       if (!numMatch) {
         return {
           lineIdx: idx,
-          message: isRu
-            ? `Строка ${idx + 1}: после буквы «${ch}» отсутствует числовое значение.`
-            : `Line ${idx + 1}: missing numeric value after "${ch}".`,
+          message: formatUi(__uiText("components.NCeditModal.no_value.1", "Line {line}: missing numeric value after \"{ch}\"."), { line: idx + 1, ch: ch }),
         };
       }
       const val = Number(numMatch[0]);
       if (!Number.isFinite(val)) {
         return {
           lineIdx: idx,
-          message: isRu
-            ? `Строка ${idx + 1}: некорректное число «${numMatch[0]}» после «${ch}».`
-            : `Line ${idx + 1}: invalid number "${numMatch[0]}" after "${ch}".`,
+          message: formatUi(__uiText("components.NCeditModal.bad_number.1", "Line {line}: invalid number \"{num}\" after \"{ch}\"."), { line: idx + 1, num: numMatch[0], ch: ch }),
         };
       }
       words.push({ letter: ch, val });
@@ -171,7 +163,7 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
         if (w.val <= 0) {
           return {
             lineIdx: idx,
-            message: isRu ? `Строка ${idx + 1}: подача F должна быть больше нуля.` : `Line ${idx + 1}: feed rate F must be > 0.`,
+            message: formatUi(__uiText("components.NCeditModal.feed_zero.1", "Line {line}: feed rate F must be > 0."), { line: idx + 1 }),
           };
         }
         activeFeed = w.val;
@@ -185,7 +177,7 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
     if (motionCount > 1) {
       return {
         lineIdx: idx,
-        message: isRu ? `Строка ${idx + 1}: несколько команд движения (G0–G3) в одной строке.` : `Line ${idx + 1}: multiple G0–G3 motion commands on one line.`,
+        message: formatUi(__uiText("components.NCeditModal.two_motions.1", "Line {line}: multiple G0–G3 motion commands on one line."), { line: idx + 1 }),
       };
     }
 
@@ -193,14 +185,14 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
     if (hasTarget && activeMotion === null) {
       return {
         lineIdx: idx,
-        message: isRu ? `Строка ${idx + 1}: координаты заданы до команды движения (G0–G3).` : `Line ${idx + 1}: coordinates specified before motion command (G0–G3).`,
+        message: formatUi(__uiText("components.NCeditModal.no_motion.1", "Line {line}: coordinates specified before motion command (G0–G3)."), { line: idx + 1 }),
       };
     }
 
     if ((activeMotion === "G1" || activeMotion === "G2" || activeMotion === "G3") && (hasTarget || lineMotion !== null) && activeFeed <= 0) {
       return {
         lineIdx: idx,
-        message: isRu ? `Строка ${idx + 1}: для ${activeMotion} не задана подача F > 0 (error:22).` : `Line ${idx + 1}: feed rate F > 0 not set for ${activeMotion} (error:22).`,
+        message: formatUi(__uiText("components.NCeditModal.no_feed.1", "Line {line}: feed rate F > 0 not set for {motion} (error:22)."), { line: idx + 1, motion: activeMotion ?? '' }),
       };
     }
 
@@ -213,13 +205,13 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
       if (!hasIK && !hasR) {
         return {
           lineIdx: idx,
-          message: isRu ? `Строка ${idx + 1}: для дуги ${activeMotion} не задан R или I/K.` : `Line ${idx + 1}: arc ${activeMotion} requires R or I/K.`,
+          message: formatUi(__uiText("components.NCeditModal.arc_no_r.1", "Line {line}: arc {motion} requires R or I/K."), { line: idx + 1, motion: activeMotion ?? '' }),
         };
       }
       if (hasIK && hasR) {
         return {
           lineIdx: idx,
-          message: isRu ? `Строка ${idx + 1}: нельзя одновременно указывать R и I/K в ${activeMotion}.` : `Line ${idx + 1}: cannot combine R and I/K in ${activeMotion}.`,
+          message: formatUi(__uiText("components.NCeditModal.arc_both.1", "Line {line}: cannot combine R and I/K in {motion}."), { line: idx + 1, motion: activeMotion ?? '' }),
         };
       }
       if (hasR) {
@@ -228,7 +220,7 @@ function validateGcodeForController(text: string, isDiam: boolean, isRu: boolean
         if (rad <= 0 || chord === 0 || rad + 1e-4 < chord / 2) {
           return {
             lineIdx: idx,
-            message: isRu ? `Строка ${idx + 1}: недопустимый радиус R${rWord} для дуги ${activeMotion} (error:33).` : `Line ${idx + 1}: invalid arc radius R${rWord} for ${activeMotion} (error:33).`,
+            message: formatUi(__uiText("components.NCeditModal.arc_radius.1", "Line {line}: invalid arc radius R{r} for {motion} (error:33)."), { line: idx + 1, r: rWord, motion: activeMotion ?? '' }),
           };
         }
       }
@@ -852,8 +844,7 @@ export function NCeditModal({
   };
 
   const checkBeforeExport = (): boolean => {
-    const isRu = typeof __FIGUI_LOCALE__ !== "undefined" && __FIGUI_LOCALE__ === "ru";
-    const err = validateGcodeForController(code, isDiamMode, isRu);
+    const err = validateGcodeForController(code, isDiamMode);
     if (!err) return true;
     const lines = code.split("\n");
     let pos = 0;

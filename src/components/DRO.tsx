@@ -357,7 +357,7 @@ export function DRO({
         <button
           type="button"
           onClick={toggleXDiameterMode}
-          title={xDiameterMode ? "Режим диаметра (X × 2). Нажмите для переключения на радиус" : "Режим радиуса (X × 1). Нажмите для переключения на диаметр"}
+          title={xDiameterMode ? __uiText("components.DRO.diameter_mode_tip.1", "Diameter mode (X × 2). Tap to switch to radius") : __uiText("components.DRO.radius_mode_tip.1", "Radius mode (X × 1). Tap to switch to diameter")}
           className={`px-2 py-0.5 rounded-sm border font-bold transition-colors ${
             xDiameterMode
               ? "bg-accent/20 border-accent text-accent"

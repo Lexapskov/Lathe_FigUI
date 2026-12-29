@@ -2975,11 +2975,11 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     const text = store.sourceText
     const origName = store.fileName
     if (!text || !origName) {
-      alert("Сначала откройте файл G-code")
+      alert(__uiText("components.GCodeViewer.g7_open_first.1", "Open a G-code file first"))
       return
     }
     if (!/\bG0*7\b/i.test(text)) {
-      alert("В открытом файле не найдена команда G7 (режим диаметров)")
+      alert(__uiText("components.GCodeViewer.g7_not_found.1", "No G7 command (diameter mode) found in the open file"))
       return
     }
     const converted = convertLatheProgramText(text)
@@ -2990,7 +2990,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
       window.dispatchEvent(new Event("files:refresh-local"))
       await store.loadFile(`/littlefs/${newName}`)
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Не удалось сохранить файл " + newName)
+      alert(e instanceof Error ? e.message : formatUi(__uiText("components.GCodeViewer.g7_save_failed.1", "Failed to save file {v0}"), { v0: newName }))
     }
   }
 
@@ -4199,7 +4199,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                     type="button"
                     className="flex items-center gap-1.5 rounded border border-warn/70 bg-warn/20 backdrop-blur-sm px-3 py-1.5 text-sm font-bold text-warn shadow-sm hover:bg-warn/30 active:bg-elevated transition-colors"
                     onClick={handleG7ToG8}
-                    title="Обнаружен режим диаметров G7 — нажмите для конвертации в радиусы (G8_)"
+                    title={__uiText("components.GCodeViewer.g7_convert_tip.1", "G7 diameter mode detected. Tap to convert to radius (G8_)")}
                   >
                     G7toG8
                   </button>
