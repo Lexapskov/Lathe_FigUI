@@ -3,7 +3,7 @@ import { Maximize, Minimize } from "lucide-react";
 import { uiText as __uiText, formatUi } from "../lib/i18n";
 import { parseSketchGcode, CamSegment } from "../lib/sketchCamParser";
 import { convertLatheProgramText } from "../lib/latheGcode";
-import { saveFileContent } from "../lib/http";
+import { saveFileContent, deleteFile } from "../lib/http";
 import { useGCodeStore } from "../store/gcode";
 
 interface NCeditModalProps {
@@ -892,6 +892,9 @@ export function NCeditModal({
       const payload = await buildOutputWithMeta(clean);
       if (alwaysPrompt || dirty || !hasMetaRef.current) {
         await onSaveToController(`${clean}.nc`, payload);
+        if (/\.(gcode|txt)$/i.test(initialFilename) && initialFilename.toLowerCase() !== `${clean}.nc`.toLowerCase()) {
+          await deleteFile(`/${initialFilename}`, "local").catch(() => {});
+        }
         hasMetaRef.current = true;
         setDirty(false);
       }
@@ -920,8 +923,10 @@ export function NCeditModal({
         await saveFileContent("/", viewerFileName, viewerText, "local");
         window.dispatchEvent(new Event("files:refresh-local"));
       }
+      const targetPath = `/littlefs/${viewerFileName}`;
       onClose();
-      await useGCodeStore.getState().loadFile(`/littlefs/${viewerFileName}`);
+      window.dispatchEvent(new CustomEvent("gcode:load", { detail: targetPath }));
+      await useGCodeStore.getState().loadFile(targetPath);
     } catch (e) {
       alert(e instanceof Error ? e.message : String(e));
     } finally {
