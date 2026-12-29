@@ -78,7 +78,7 @@ function TabletLeftColumn({
         <div className="shrink-0 min-w-0">
           <DRO isTablet />
         </div>
-        <div className="flex-1 flex flex-col min-w-0 min-h-[340px]">
+        <div className="shrink-0 flex flex-col min-w-0">
           {jogPlugin ? (
             <div className="panel flex flex-col h-full min-h-0 overflow-hidden">
               <PluginFrame plugin={jogPlugin} onClose={onCloseJogPlugin} inline />
