@@ -23,8 +23,8 @@ interface TabletMainShellProps {
 }
 
 const STORAGE_KEY = 'fluidui-tablet-left-pct'
-const DEFAULT_LEFT_PCT = 30
-const MIN_LEFT_PCT = 20
+const DEFAULT_LEFT_PCT = 36
+const MIN_LEFT_PCT = 28
 const MAX_LEFT_PCT = 65
 
 function loadLeftPct(): number {
@@ -57,7 +57,7 @@ function TabletLeftColumn({
   const widthVal = collapsed ? '0%' : `${leftPct}%`
   return (
     <div
-      className="portrait:w-full portrait:shrink-0 landscape:shrink-0 landscape:min-h-0 landscape:overflow-hidden"
+      className="tablet-left-col-shell portrait:w-full portrait:shrink-0 landscape:shrink-0 landscape:min-h-0 landscape:overflow-hidden"
       style={{
         ['--tablet-left-w' as string]: widthVal,
         transition: dragging ? 'none' : 'width 180ms ease, flex-basis 180ms ease',
@@ -73,7 +73,7 @@ function TabletLeftColumn({
       `}</style>
       <div
         dir={contentDirection}
-        className="tablet-left-col-shell flex flex-col gap-2 portrait:w-full landscape:h-full landscape:overflow-y-auto pr-0.5"
+        className="w-full flex flex-col gap-2 portrait:w-full landscape:h-full landscape:overflow-y-auto pr-0.5"
       >
         <div className="shrink-0 min-w-0">
           <DRO isTablet />
