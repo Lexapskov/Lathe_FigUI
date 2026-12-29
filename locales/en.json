@@ -1637,5 +1637,6 @@
     "components.NcFileDialog.close.1":  "Close",
     "components.NcFileDialog.loading.1":  "Reading the file list…",
     "components.NcFileDialog.error.1":  "Failed to read the file list",
-    "components.NcFileDialog.empty.1":  "No .nc files found"
+    "components.NcFileDialog.empty.1":  "No .nc files found",
+    "components.GCodeViewer.open_in_ncedit_tip.1":  "Open this file in NCedit"
 }

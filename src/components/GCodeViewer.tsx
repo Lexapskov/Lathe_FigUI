@@ -19,7 +19,7 @@ import { useGCodeSenderStore } from '../store/gcodeSender'
 import { useSingleBlockStore } from '../store/singleBlock'
 import { SingleBlockNotice, SingleBlockToggle } from './SingleBlockControl'
 import { GCODE_ACCEPT_ATTRIBUTE, isGCodeFileName } from '../lib/gcodeFiles'
-import { controllerRunCommand, isRunningFile } from '../lib/controllerFiles'
+import { controllerFilesystem, controllerRunCommand, isRunningFile } from '../lib/controllerFiles'
 import { saveFileContent } from '../lib/http'
 import { convertLatheProgramText } from '../lib/latheGcode'
 import { buildFramingGCode, getFramingRequiredTravelZ, programMovesZ, type FramingMode } from '../lib/gcodeOutline'
@@ -2972,6 +2972,15 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     })
   }
 
+  function openInNCedit() {
+    const { sourceText: content, fileName: name, loadedPath: path } = useGCodeStore.getState()
+    if (!content || !name) return
+    // A file opened from this device has no controller path: NCedit saves it to controller memory
+    const fs = path ? controllerFilesystem(path) : 'local'
+    const dir = path ? path.slice(0, path.lastIndexOf('/') + 1).replace(/^\/(?:littlefs|localfs|spiffs)\//i, '/') : '/'
+    window.dispatchEvent(new CustomEvent('ncedit:open', { detail: { fs, path: dir || '/', filename: name, content } }))
+  }
+
   async function handleG7ToG8() {
     const store = useGCodeStore.getState()
     const text = store.sourceText
@@ -4205,7 +4214,21 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                   >
                     G7toG8
                   </button>
-                )}                <button
+                )}
+                {model && !!sourceText && (
+                  <button
+                    type="button"
+                    className={`flex items-center gap-1.5 rounded border backdrop-blur-sm px-3 py-1.5 text-sm shadow-sm active:bg-elevated transition-colors disabled:opacity-40 ${/\bG0*7\b/i.test(sourceText)
+                      ? 'border-warn/70 bg-warn/20 font-bold text-warn hover:bg-warn/30'
+                      : 'border-border bg-surface/80 font-semibold text-text-primary hover:border-accent/60 hover:text-accent'}`}
+                    onClick={openInNCedit}
+                    disabled={!showOpenFile}
+                    title={__uiText("components.GCodeViewer.open_in_ncedit_tip.1", "Open this file in NCedit")}
+                  >
+                    {/\bG0*7\b/i.test(sourceText) ? 'G7toNCe' : 'G8toNCe'}
+                  </button>
+                )}
+                <button
                   type="button"
                   className="flex items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-accent/60 hover:text-accent active:bg-elevated"
                   onClick={startSimulation}
