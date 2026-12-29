@@ -63,7 +63,7 @@ export function convertManualCommandForLathe(cmd: string): string {
 export function convertRadiusToDiameterText(text: string): string {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let hasG7 = false;
-  let firstCodeIdx = -1;
+  let firstExecIdx = -1;
 
   const converted = lines.map((ln, idx) => {
     if (/^;\s*NCEDIT:\s*\{/.test(ln)) return ln;
@@ -71,13 +71,17 @@ export function convertRadiusToDiameterText(text: string): string {
     const rawCode = semiIdx === -1 ? ln : ln.slice(0, semiIdx);
     const comment = semiIdx === -1 ? "" : ln.slice(semiIdx);
 
-    if (!rawCode.trim()) return ln;
-    if (firstCodeIdx === -1) firstCodeIdx = idx;
+    const strippedForCheck = rawCode.replace(/\([^)]*\)/g, "").trim();
+    if (!strippedForCheck) return ln;
+
+    if (firstExecIdx === -1 && /[GMXYZ]/i.test(strippedForCheck)) {
+      firstExecIdx = idx;
+    }
 
     let code = rawCode.replace(/\bG0*8\b/gi, "").replace(/\s{2,}/g, " ").trim();
-    if (/\bG0*7\b/i.test(code)) hasG7 = true;
+    const codeNoParens = code.replace(/\([^)]*\)/g, "");
+    if (/\bG0*7\b/i.test(codeNoParens)) hasG7 = true;
 
-    // Умножаем координаты X и смещения дуг I на 2 (не трогая Z, K, R и слова внутри скобок)
     const parts = code.split(/(\([^)]*\))/g);
     code = parts
       .map((part) => {
@@ -95,13 +99,12 @@ export function convertRadiusToDiameterText(text: string): string {
   });
 
   if (!hasG7) {
-    if (firstCodeIdx >= 0) {
-      const ln = converted[firstCodeIdx];
+    if (firstExecIdx >= 0) {
+      const ln = converted[firstExecIdx];
       const semiIdx = ln.indexOf(";");
       const c = (semiIdx === -1 ? ln : ln.slice(0, semiIdx)).trim();
       const cmt = semiIdx === -1 ? "" : ln.slice(semiIdx).trim();
-      const updated = cmt ? `G7 ${c} ${cmt}` : `G7 ${c}`;
-      converted[firstCodeIdx] = updated;
+      converted[firstExecIdx] = cmt ? `G7 ${c} ${cmt}` : `G7 ${c}`;
     } else {
       converted.unshift("G7 G18 G90 ; diam, XZ, abs");
     }
