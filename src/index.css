@@ -809,6 +809,23 @@ textarea {
     touch-action: pan-y;
   }
 
+  @media (orientation: portrait) {
+    .tablet-control-slot > .tablet-jog-pad.panel {
+      height: auto;
+      overflow: visible;
+    }
+
+    .tablet-jog-pad .jog-controls-layout:not(.jog-controls-layout--top-band) {
+      flex-direction: column;
+      align-items: center;
+      overflow: visible;
+    }
+
+    .tablet-jog-pad .jog-controls-layout:not(.jog-controls-layout--top-band) .jog-controls-area {
+      width: 100%;
+    }
+  }
+
   .jog-controls-layout:not(.jog-controls-layout--top-band) .jog-controls-area {
     container-type: inline-size;
     flex: none;
