@@ -10,6 +10,17 @@ interface NCeditModalProps {
   onClose: () => void;
 }
 
+function hasG7Header(text: string): boolean {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  for (const ln of lines) {
+    if (/^;\s*NCEDIT:\s*\{/.test(ln)) continue;
+    const code = (ln.indexOf(";") === -1 ? ln : ln.slice(0, ln.indexOf(";"))).toUpperCase();
+    if (!code.trim()) continue;
+    if (/\bG0*8\b/.test(code)) return false;
+    if (/\bG0*7\b/.test(code)) return true;
+  }
+  return false;
+}
 const DEFAULT_TEMPLATE = `G7 G18 G90 ; diam, XZ, abs
 `;
 
@@ -408,7 +419,7 @@ export function NCeditModal({
   const [code, setCode] = useState(() =>
     initParsed.current.cleanText.trim() ? initParsed.current.cleanText : DEFAULT_TEMPLATE
   );
-  const [isDiamMode, setIsDiamMode] = useState(() => !/\bG8\b/i.test(initialContent));
+  const [isDiamMode, setIsDiamMode] = useState(() => { const clean = initParsed.current.cleanText.trim(); return clean ? hasG7Header(clean) : true; });
   const [mode, setMode] = useState<"zero" | "pan">("pan");
   const [pxMm, setPxMm] = useState(() => initParsed.current.meta?.pxMm ?? 25);
   const [opacity, setOpacity] = useState(() => initParsed.current.meta?.op ?? 0.65);
