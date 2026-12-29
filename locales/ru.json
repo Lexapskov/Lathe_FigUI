@@ -1594,7 +1594,7 @@
     "components.WearCorrection.target.1":  "Заданный размер",
     "components.WearCorrection.actual.1":  "Фактический размер",
     "components.WearCorrection.shift.1":  "Сдвиг инструмента (радиус):",
-    "components.WearCorrection.hint.1":  "Заданный размер взят с экрана; если X двигали, впишите нужный. Сейчас ничего не движется. Повторите чистовой проход. Предел: 0,5 мм.",
+    "components.WearCorrection.hint.1":  "Заданный размер взят с экрана; если X двигали, впишите нужный. Сейчас ничего не движется. Повторите чистовой проход. Предел за одно нажатие: 0,5 мм по радиусу (1,0 мм на диаметр).",
     "components.WearCorrection.error.1":  "Контроллер не принял команду",
     "components.WearCorrection.close.1":  "Закрыть",
     "components.WearCorrection.apply.1":  "Применить",

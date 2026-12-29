@@ -1594,7 +1594,7 @@
     "components.WearCorrection.target.1":  "Required size",
     "components.WearCorrection.actual.1":  "Measured size",
     "components.WearCorrection.shift.1":  "Tool shift (radius):",
-    "components.WearCorrection.hint.1":  "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit: 0.5 mm.",
+    "components.WearCorrection.hint.1":  "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit per apply: 0.5 mm on radius (1.0 mm on diameter).",
     "components.WearCorrection.error.1":  "The controller did not accept the command",
     "components.WearCorrection.close.1":  "Close",
     "components.WearCorrection.apply.1":  "Apply",

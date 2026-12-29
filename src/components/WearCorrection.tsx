@@ -99,7 +99,7 @@ export function WearCorrection({ isTablet = false, onClose }: { isTablet?: boole
           </div>
           {applied !== null && <div className="text-sm font-mono text-accent">{__uiText("components.WearCorrection.applied.1", "Applied, shift:")} {applied}</div>}
           {error && <div role="alert" className="text-sm text-danger">{__uiText("components.WearCorrection.error.1", "The controller did not accept the command")}</div>}
-          <p className="flex-1 text-xs leading-relaxed text-text-muted">{__uiText("components.WearCorrection.hint.1", "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit: 0.5 mm.")}</p>
+          <p className="flex-1 text-xs leading-relaxed text-text-muted">{__uiText("components.WearCorrection.hint.1", "Required size is filled from the screen; change it if X has moved. Nothing moves now. Run the finishing pass again. Limit per apply: 0.5 mm on radius (1.0 mm on diameter).")}</p>
           <div className="text-sm font-bold">{__uiText("components.WearCorrection.spindle.1", "Turn the spindle on before resuming.")}</div>
           <div className="flex gap-2">
             <button type="button" className={`btn btn-ghost ${action}`} disabled={busy || !valid} onClick={() => void apply()}>
