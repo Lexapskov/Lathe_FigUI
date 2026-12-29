@@ -954,16 +954,30 @@ async function fetchFirmwareBin(
   radio: Radio,
   onProgress: (pct: number) => void,
 ): Promise<File> {
-  const res = await fetch(`${LATHUID_API}/tags/${encodeURIComponent(releaseName)}`);
   void __uiText("components.SettingsPanel.template_coverage.2", "Manifest not found for {v0} (HTTP {v1})");
   void __uiText("components.SettingsPanel.template_coverage.3", "Download failed (HTTP {v0})");
-  if (!res.ok) throw new Error(`Release not found (${res.status})`);
-  const rel = await res.json();
 
   const targetName =
     chip === "esp32s3_octal"
       ? `esp32s3-${radio}-octalpsram-firmware.bin`
       : `${chip}-${radio}-firmware.bin`;
+
+  // 1) Прямая загрузка с GitHub Pages (поддерживает CORS, без редиректов и лимитов API)
+  const pagesUrl = `https://github.io{encodeURIComponent(releaseName)}/${targetName}?t=${Date.now()}`;
+  try {
+    const pagesRes = await fetch(pagesUrl);
+    if (pagesRes.ok) {
+      onProgress(70);
+      const blob = await pagesRes.blob();
+      onProgress(100);
+      return new File([blob], targetName, { type: "application/octet-stream" });
+    }
+  } catch { /* fallback to GitHub Releases API */ }
+
+  // 2) Резервный канал через GitHub Releases API для старых релизов
+  const res = await fetch(`${LATHUID_API}/tags/${encodeURIComponent(releaseName)}`);
+  if (!res.ok) throw new Error(`Release not found (${res.status})`);
+  const rel = await res.json();
 
   const asset = (rel.assets ?? []).find((a: { name?: string }) => a.name === targetName);
   if (!asset || !asset.url) {
@@ -987,7 +1001,6 @@ async function fetchFirmwareBin(
 
   return new File([blob], targetName, { type: "application/octet-stream" });
 }
-
 function ProgressBar({
   value,
   color = "accent",
