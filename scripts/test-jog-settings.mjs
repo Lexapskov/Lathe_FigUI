@@ -119,7 +119,7 @@ for (const axes of [3, 4, 5, 6]) {
     Object.assign(renderState, store.getState())
     const html = renderToStaticMarkup(createElement(TabletJogPad, { layout }))
     // The step is kept as a list position, so the default second step is 0.01 in, not 1 in.
-    assert.equal(/shadow-inner">([^<]+)</.exec(html)?.[1], '0.01')
+    assert.equal(/!text-accent">([^<]+)<\/button>/.exec(html)?.[1], '0.01')
     assert.doesNotMatch(html, /disabled="" aria-label="Jog/)
     for (const [index, axis] of ['A', 'B', 'C'].entries()) {
       for (const direction of ['negative', 'positive']) {
@@ -129,10 +129,14 @@ for (const axes of [3, 4, 5, 6]) {
     assert.equal(html.includes('aria-label="Set ABC feedrate"'), axes > 3)
     assert.equal(html.includes('class="jog-rotary-controls"'), axes > 3)
     assert.ok(!html.split('class="jog-rotary-controls"')[0].includes('aria-label="Jog A'))
-    if (axes > 3) assert.match(html, />350<\/span><span[^>]*>mm\/min/)
+    if (axes > 3) assert.match(html, />350<\/span><\/button>/)
   }
 }
-store.setState({ axes: 6, status: { ...store.getState().status, state: 'Run' } })
+// Run without a file is a jog step still moving, so more taps are accepted; a running file locks the pad
+store.setState({ axes: 6, status: { ...store.getState().status, state: 'Run', sdFilename: undefined } })
+Object.assign(renderState, store.getState())
+assert.doesNotMatch(renderToStaticMarkup(createElement(TabletJogPad)), /disabled="" aria-label="Jog A positive"/)
+store.setState({ status: { ...store.getState().status, state: 'Run', sdFilename: '/sd/job.nc' } })
 Object.assign(renderState, store.getState())
 const busyHtml = renderToStaticMarkup(createElement(TabletJogPad))
 assert.match(busyHtml, /disabled="" aria-label="Jog A positive"/)

@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const source = `const command = 'Stop'; const view = <button onClick={() => send('Stop')}>{__uiText('components.CodeEditor.cancel.1', 'Cancel')}</button>`
-const plugin = translateJsx('es')
+const plugin = translateJsx('ru')
 // The selected key comes from the actual catalog rather than English text.
 const result = plugin.transform(source, '/project/src/App.tsx').code
-assert.match(result, /"Cancelar"/)
+assert.match(result, /"Отмена"/)
 assert.match(result, /send\('Stop'\)/)
 assert.match(result, /command = 'Stop'/)
 assert.throws(() => plugin.transform(`__uiText('missing.key', 'Cancel')`, '/project/src/App.tsx'), /unknown translation key/)
@@ -17,8 +17,8 @@ assert.throws(() => validateCatalogs({ a: 'Hello {name}' }, { a: 'Hola' }), /pla
 assert.throws(() => validateCatalogs({ a: 'Hello' }, {}), /Missing translation/)
 assert.throws(() => validateCatalogs({}, { a: 'Hola' }), /Unknown translation/)
 assert.throws(() => translateJsx('zz-ZZ'), /Unsupported UI locale/)
-assert.throws(() => parseCatalog('es', '{"key":"uno","key":"dos"}'), /duplicate translation key/)
-assert.throws(() => parseCatalog('es', '{"key":""}'), /invalid translation/)
+assert.throws(() => parseCatalog('ru', '{"key":"uno","key":"dos"}'), /duplicate translation key/)
+assert.throws(() => parseCatalog('ru', '{"key":""}'), /invalid translation/)
 const temporary = mkdtempSync(join(tmpdir(), 'figui-i18n-test-'))
 try {
   writeFileSync(join(temporary, 'example.ts'), `__uiText('screen.key.1', 'Save'); __uiText('screen.key.1', 'Save')`)
@@ -26,5 +26,5 @@ try {
   writeFileSync(join(temporary, 'example.ts'), '')
   assert.throws(() => validateMessageUsage({ 'screen.key.1': 'Save' }, temporary), /Unused translation/)
 } finally { rmSync(temporary, { recursive: true, force: true }) }
-assert.match(plugin.transformIndexHtml('<html lang="en">'), /lang="es"/)
+assert.match(plugin.transformIndexHtml('<html lang="en">'), /lang="ru"/)
 console.log('Translation build checks passed')

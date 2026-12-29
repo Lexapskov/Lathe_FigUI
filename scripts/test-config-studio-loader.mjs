@@ -255,7 +255,7 @@ try {
   await prepareStudioPages({ outDir: folder, buildIds: [buildId, secondId] });
   const both = parseArchive(await readFile(join(folder, "archive.json.gz")));
   assert.deepEqual(Object.keys(both).sort(), [buildId, secondId]);
-  assert.notEqual(configStudioBuildId("en"), configStudioBuildId("es"));
+  assert.notEqual(configStudioBuildId("en"), configStudioBuildId("ru"));
 } finally {
   globalThis.fetch = originalFetch;
   await rm(folder, { recursive: true, force: true });

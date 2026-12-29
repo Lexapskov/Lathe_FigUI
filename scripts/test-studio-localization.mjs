@@ -18,16 +18,16 @@ async function studio(locale) {
   })
   return import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`)
 }
-const english = await studio('en'), spanish = await studio('es')
+const english = await studio('en'), russian = await studio('ru')
 const nodes = [
   { id: 'inputs', kind: 'io', title: 'User inputs', fields: { button: 'gpio.1' } },
   { id: 'outputs', kind: 'io', title: 'User outputs', fields: { relay: 'gpio.2' } },
   { id: 'axis', kind: 'axis', title: 'X Axis', yamlKey: 'x', fields: { axis: 'x' } },
 ]
 for (const node of nodes) {
-  assert.equal(spanish.yamlPathForNode(node, nodes), english.yamlPathForNode(node, nodes))
-  for (const key of Object.keys(node.fields)) assert.equal(spanish.yamlPathForField(node, key, nodes), english.yamlPathForField(node, key, nodes))
+  assert.equal(russian.yamlPathForNode(node, nodes), english.yamlPathForNode(node, nodes))
+  for (const key of Object.keys(node.fields)) assert.equal(russian.yamlPathForField(node, key, nodes), english.yamlPathForField(node, key, nodes))
 }
-assert.equal(spanish.yamlPathForNode(nodes[0], nodes), 'user_inputs')
-assert.equal(spanish.yamlPathForNode(nodes[1], nodes), 'user_outputs')
+assert.equal(russian.yamlPathForNode(nodes[0], nodes), 'user_inputs')
+assert.equal(russian.yamlPathForNode(nodes[1], nodes), 'user_outputs')
 console.log('Studio localization preserves configuration paths')

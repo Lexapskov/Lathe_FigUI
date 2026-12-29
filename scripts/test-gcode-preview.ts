@@ -104,9 +104,10 @@ const near = (actual: number | undefined, expected: number, message: string) =>
     sourceName: 'laser.nc', sourcePath: '/sd/laser.nc', safeMachineZMm: NaN, clearanceMm: NaN, approachFeedMmPerMin: NaN,
   })
   assert.ok(!/^[^(]*Z/m.test(program), program)
-  assert.ok(program.includes('G0 X2 Y1\nS500 M4\n'), program)
+  assert.ok(program.includes('G0 X2\nS500 M4\n'), program)
 
-  // Programs that do move Z keep the retract and controlled re-entry.
+  // Programs that do move Z keep the controlled re-entry. The lathe build has no
+  // G53 retract: the operator positions the tool before running the restart.
   const milled = ['G21', 'G90', 'G0 Z5', 'G0 X1 Y1', 'M3 S10000', 'G1 Z-1 F100', 'G1 X2 Y1 F500', 'G1 X2 Y2'].join('\n')
   const milledAnalysis = analyzeRestart(milled, 8)
   assert.equal(milledAnalysis.movesZ, true)
@@ -114,7 +115,7 @@ const near = (actual: number | undefined, expected: number, message: string) =>
   const milledProgram = buildRestartProgram(milled, milledAnalysis, {
     sourceName: 'milled.nc', sourcePath: '/sd/milled.nc', safeMachineZMm: -1, clearanceMm: 2, approachFeedMmPerMin: 100,
   })
-  assert.ok(['G53 G0 Z-1', 'G0 Z1', 'G94 G1 Z-1 F100'].every(line => milledProgram.includes(`${line}\n`)), milledProgram)
+  assert.ok(['G0 Z1', 'G94 G1 Z-1 F100'].every(line => milledProgram.includes(`${line}\n`)), milledProgram)
 }
 
 console.log('G-code preview tests passed')

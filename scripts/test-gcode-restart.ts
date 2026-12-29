@@ -42,7 +42,7 @@ const options = { sourceName: 'job.nc', sourcePath: '/sd/job.nc', safeMachineZMm
   assert.ok(program.includes('\nG55\n') && program.includes('\nG43 H2\n'), program)
   // The offset is set once, before the positioning moves that depend on it.
   assert.equal(program.match(/^G43 H2$/gm)?.length, 1, program)
-  assert.ok(program.indexOf('\nG43 H2\n') < program.indexOf('\nG0 X2 Y1\n'), program)
+  assert.ok(program.indexOf('\nG43 H2\n') < program.indexOf('\nG0 X2\n'), program)
 
   const cancelled = ['G21 G90', 'G43 H2', 'G49', 'G0 Z5', 'G0 X1 Y1', 'G1 Z-1 F100', 'G1 X2 Y1'].join('\n')
   const cancelledProgram = buildRestartProgram(cancelled, analyzeRestart(cancelled, 7), options)
