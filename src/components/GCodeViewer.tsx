@@ -21,7 +21,7 @@ import { SingleBlockNotice, SingleBlockToggle } from './SingleBlockControl'
 import { GCODE_ACCEPT_ATTRIBUTE, isGCodeFileName } from '../lib/gcodeFiles'
 import { controllerFilesystem, controllerRunCommand, isRunningFile } from '../lib/controllerFiles'
 import { saveFileContent } from '../lib/http'
-import { convertLatheProgramText } from '../lib/latheGcode'
+import { convertLatheProgramText, convertRadiusToDiameterText } from '../lib/latheGcode'
 import { buildFramingGCode, getFramingRequiredTravelZ, programMovesZ, type FramingMode } from '../lib/gcodeOutline'
 import { parseDecimalInput } from '../lib/numberInput'
 
@@ -2972,15 +2972,31 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     })
   }
 
-  function openInNCedit() {
+  async function openInNCedit() {
     const { sourceText: content, fileName: name, loadedPath: path } = useGCodeStore.getState()
     if (!content || !name) return
-    // A file opened from this device has no controller path: NCedit saves it to controller memory
     const fs = path ? controllerFilesystem(path) : 'local'
     const dir = path ? path.slice(0, path.lastIndexOf('/') + 1).replace(/^\/(?:littlefs|localfs|spiffs)\//i, '/') : '/'
-    window.dispatchEvent(new CustomEvent('ncedit:open', { detail: { fs, path: dir || '/', filename: name, content } }))
-  }
+    const isAlreadyG7 = /\bG0*7\b/i.test(content)
 
+    if (isAlreadyG7) {
+      window.dispatchEvent(new CustomEvent('ncedit:open', { detail: { fs, path: dir || '/', filename: name, content } }))
+      return
+    }
+
+    // Конвертируем радиусный файл в диаметры (G7), отрезаем префикс G7_/G8_ в начале имени и сохраняем
+    const convertedContent = convertRadiusToDiameterText(content)
+    const strippedName = name.replace(/^(?:G7_|G8_)+/i, '') || 'part.nc'
+    const targetName = strippedName.replace(/\.(?:gcode|txt)$/i, '.nc')
+
+    try {
+      await saveFileContent(dir || '/', targetName, convertedContent, fs)
+      window.dispatchEvent(new Event(fs === 'sd' ? 'files:refresh-sd' : 'files:refresh-local'))
+      window.dispatchEvent(new CustomEvent('ncedit:open', { detail: { fs, path: dir || '/', filename: targetName, content: convertedContent } }))
+    } catch (e) {
+      alert(e instanceof Error ? e.message : String(e))
+    }
+  }
   async function handleG7ToG8() {
     const store = useGCodeStore.getState()
     const text = store.sourceText
