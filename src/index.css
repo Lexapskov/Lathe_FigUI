@@ -821,14 +821,17 @@ textarea {
       overflow: visible;
     }
 
-    .tablet-jog-pad .jog-controls-layout:not(.jog-controls-layout--top-band) .jog-controls-area {
-      width: 100%;
+  }
+  @container jog-pad (min-width: 520px) {
+    .jog-controls-layout:not(.jog-controls-layout--top-band) {
+      justify-content: center;
     }
   }
 
   .jog-controls-layout:not(.jog-controls-layout--top-band) .jog-controls-area {
     container-type: inline-size;
     flex: none;
+    width: 100%;
     min-height: 0;
   }
 
