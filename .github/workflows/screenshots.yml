@@ -3,78 +3,45 @@ name: Update NCedit Screenshot
 on:
   workflow_dispatch:
   push:
+    tags: ['v*']
     branches: [main]
     paths:
       - 'src/components/NCeditModal.tsx'
+      - 'scripts/screenshot-ncedit.mjs'
       - '.github/workflows/screenshots.yml'
 
 permissions:
   contents: write
 
+concurrency:
+  group: ncedit-screenshot
+
 jobs:
   screenshot:
     runs-on: ubuntu-latest
     steps:
+      # main, not the tag: the new picture is committed to the branch
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: npm ci
       - name: Install Playwright Chromium
-        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+        run: npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - name: Build demo UI
-        run: npx vite build --mode demo
+        run: VITE_FIGUI_LOCALE=ru npx vite build --mode demo
+      - name: Install fonts
+        run: sudo apt-get install -y fonts-dejavu fonts-liberation
       - name: Capture NCedit screenshot
-        run: |
-          node -e '
-            const { spawn } = require("child_process");
-            const { chromium } = require("playwright");
-            (async () => {
-              const srv = spawn("npx", ["vite", "preview", "--port", "4173", "--host", "127.0.0.1"], { stdio: "ignore" });
-              await new Promise(r => setTimeout(r, 2500));
-              const browser = await chromium.launch();
-              const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
-              await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
-              await page.waitForTimeout(800);
-              await page.keyboard.press("Escape");
-              await page.waitForTimeout(300);
-              const filesTab = page.getByText("Files", { exact: false }).first();
-              if (await filesTab.isVisible().catch(() => false)) await filesTab.click();
-              await page.waitForTimeout(300);
-              const internalTab = page.getByText("Internal", { exact: false }).first();
-              if (await internalTab.isVisible().catch(() => false)) await internalTab.click();
-              await page.waitForTimeout(300);
-              await page.getByText("+NCedit", { exact: false }).first().click();
-              await page.waitForTimeout(400);
-              const ta = page.locator("textarea").first();
-              await ta.fill([
-                "G7 G18 G90 ; diam, XZ, abs",
-                "M3 S1200 ; spindle CW",
-                "G0 X26 Z2 ; rapid",
-                "G0 Z0 ; rapid",
-                "G1 X14 F120 ; linear",
-                "G3 X18 Z-2 R2 F80 ; arc CCW",
-                "G1 Z-18 F120 ; linear",
-                "G1 X24 Z-24 F100 ; linear",
-                "G1 Z-36 F120 ; linear",
-                "G0 X28 Z5 ; rapid",
-                "M5 ; spindle stop",
-                "M30 ; end prog"
-              ].join("\n"));
-              await ta.click();
-              await page.keyboard.press("ArrowUp");
-              await page.keyboard.press("ArrowUp");
-              await page.keyboard.press("ArrowUp");
-              await page.waitForTimeout(400);
-              await page.screenshot({ path: "docs/screenshots/ncedit.png" });
-              await browser.close();
-              srv.kill();
-            })();
-          '
+        run: node scripts/screenshot-ncedit.mjs
       - name: Commit screenshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots/ncedit.png
-          git diff --staged --quiet || git commit -m "docs(screenshots): update NCedit screenshot"
-          git push
+          git diff --staged --quiet && exit 0
+          git commit -m "docs(screenshots): update NCedit screenshot"
+          git pull --rebase origin main
+          git push origin HEAD:main
