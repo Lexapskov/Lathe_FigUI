@@ -1229,7 +1229,7 @@ export function NCeditModal({
           <div className="grid grid-cols-[1.45fr_1fr] gap-1.5 flex-1 min-h-0">
             <div className="grid grid-cols-4 grid-rows-4 gap-1 h-full">
               {cmdKeys.map((k) => (
-                <button key={k.label} onClick={k.act} className={`rounded border flex flex-col items-center justify-center p-0.5 font-semibold text-sm active:scale-95 ${k.cls}`}>
+                <button key={k.label} onClick={k.act} className={`rounded border flex flex-col items-center justify-center p-0.5 font-semibold text-base leading-tight active:scale-95 ${k.cls}`}>
                   <span>{k.label}</span>
                   <span className="text-[9px] font-normal text-text-muted leading-none mt-0.5">{k.sub}</span>
                 </button>
@@ -1237,7 +1237,7 @@ export function NCeditModal({
             </div>
             <div className="grid grid-cols-3 grid-rows-5 gap-1 h-full">
               {["7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "."].map((ch) => (
-                <button key={ch} onClick={() => insRaw(ch)} className="rounded border border-border bg-elevated text-text-primary hover:border-border-strong font-semibold text-sm flex items-center justify-center active:scale-95">{ch}</button>
+                <button key={ch} onClick={() => insRaw(ch)} className="rounded border border-border bg-elevated text-text-primary hover:border-border-strong font-semibold text-xl leading-none flex items-center justify-center active:scale-95">{ch}</button>
               ))}
               <button onClick={() => insRaw(" ")} className="rounded border border-border bg-elevated text-text-primary hover:border-border-strong font-semibold text-xs flex items-center justify-center active:scale-95">{__uiText("components.NCeditModal.key_space.1", "Space")}</button>
               <button onClick={bsCode} className="rounded border border-danger/40 bg-danger/20 text-danger hover:bg-danger/30 font-semibold text-xs flex items-center justify-center active:scale-95">DEL</button>
